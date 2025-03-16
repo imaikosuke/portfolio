@@ -1,5 +1,3 @@
 export default function Home() {
-	return (
-		<p>I'm imaikosuke.</p>
-	);
+	return <p>I&apos;m imaikosuke.</p>;
 }
