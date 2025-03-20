@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter as FontSans } from "next/font/google";
 import "./globals.css";
+import { cn } from "@/lib/utils";
+import { ThemeProvider } from "@/components/theme-provider";
+import { Navigation } from "@/features/Navigation/Navigation";
 
-const geistSans = Geist({
-	variable: "--font-geist-sans",
+const fontSans = FontSans({
 	subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-	variable: "--font-geist-mono",
-	subsets: ["latin"],
+	variable: "--font-sans",
 });
 
 export const metadata: Metadata = {
-	title: "imaikosuke",
-	description: "imaikosuke's portfolio showcasing projects and skills",
+	title: "imaikosuke - Portfolio",
+	description: "Software Engineer Portfolio of imaikosuke",
 };
 
 export default function RootLayout({
@@ -23,9 +21,25 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang="ja">
-			<body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-				{children}
+		<html lang="ja" suppressHydrationWarning>
+			<body
+				className={cn(
+					"min-h-screen bg-background font-sans antialiased",
+					fontSans.variable,
+				)}
+				suppressHydrationWarning
+			>
+				<ThemeProvider
+					attribute="class"
+					defaultTheme="system"
+					enableSystem
+					disableTransitionOnChange
+				>
+					<div className="flex min-h-screen flex-col">
+						<Navigation />
+						{children}
+					</div>
+				</ThemeProvider>
 			</body>
 		</html>
 	);
