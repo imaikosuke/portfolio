@@ -22,8 +22,6 @@ export function NavigationToggleTheme({ onClick }: NavigationToggleThemeProps) {
 		if (onClick) onClick();
 	};
 
-	const ThemeIcon = mounted ? (theme === "dark" ? Moon : Sun) : null;
-
 	return (
 		<button
 			onClick={toggleTheme}
