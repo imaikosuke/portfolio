@@ -9,7 +9,6 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { setRequestLocale } from "next-intl/server";
 import "@/app/globals.css";
 
-
 const fontSans = FontSans({
 	subsets: ["latin"],
 	variable: "--font-sans",
