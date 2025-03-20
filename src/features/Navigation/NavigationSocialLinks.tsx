@@ -1,7 +1,7 @@
 // src/features/Navigation/NavigationSocialLinks.tsx
 "use client";
 
-import { Github, Instagram, Linkedin, X } from "lucide-react";
+import { Github, Instagram, Linkedin, Twitter } from "lucide-react";
 import Link from "next/link";
 
 interface SocialLink {
@@ -14,7 +14,7 @@ const socialLinks: SocialLink[] = [
 	{
 		href: "https://twitter.com/imai_code",
 		label: "X (Twitter)",
-		icon: X,
+		icon: Twitter,
 	},
 	{
 		href: "https://github.com/imaikosuke",

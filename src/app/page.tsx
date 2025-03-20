@@ -52,43 +52,6 @@ export default function Home() {
 							modern web frontend development and am passionate about creating
 							applications with a focus on user experience.
 						</p>
-
-						{/* スキルバッジ */}
-						<div className="flex flex-wrap gap-2 py-2">
-							<SkillBadge
-								name="TypeScript"
-								className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-							/>
-							<SkillBadge
-								name="React"
-								className="bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
-							/>
-							<SkillBadge
-								name="Next.js"
-								className="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-							/>
-							<SkillBadge
-								name="Tailwind"
-								className="bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200"
-							/>
-						</div>
-
-						{/* 統計情報 */}
-						<div className="flex justify-between py-2 border-t border-b border-border">
-							<StatItem value="10+" label="Projects" />
-							<StatItem value="2+" label="Years of Experience" />
-							<StatItem value="5+" label="Tech Stack" />
-						</div>
-
-						{/* CTAボタン */}
-						<div className="flex gap-4 pt-2">
-							<Button asChild>
-								<Link href="/projects">View Projects</Link>
-							</Button>
-							<Button variant="outline" asChild>
-								<Link href="/contact">Contact</Link>
-							</Button>
-						</div>
 					</div>
 
 					{/* 右側：画像と回転する線 */}
