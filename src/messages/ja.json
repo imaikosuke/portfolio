@@ -1,0 +1,21 @@
+{
+	"navigation": {
+		"home": "ホーム",
+		"about": "プロフィール",
+		"experience": "経歴",
+		"projects": "プロジェクト",
+		"contact": "お問い合わせ",
+		"theme": "テーマ",
+		"language": "言語"
+	},
+	"home": {
+		"greeting": "私の名前は",
+		"titles": {
+			"softwareEngineer": "ソフトウェアエンジニア",
+			"student": "大学生4年生",
+			"blogger": "ブロガー",
+			"soloDeveloper": "個人開発者"
+		},
+		"description": "私は大学生のソフトウェアエンジニアです。モダンなWebフロントエンド開発を専門とし、ユーザー体験を重視したアプリケーション開発に情熱を注いでいます。"
+	}
+}

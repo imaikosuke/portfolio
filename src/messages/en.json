@@ -1,0 +1,21 @@
+{
+	"navigation": {
+		"home": "Home",
+		"about": "About",
+		"experience": "Experience",
+		"projects": "Projects",
+		"contact": "Contact",
+		"theme": "Theme",
+		"language": "Language"
+	},
+	"home": {
+		"greeting": "My Name is",
+    "titles": {
+      "softwareEngineer": "Software Engineer",
+      "student": "University Student",
+      "blogger": "Blogger",
+      "soloDeveloper": "Solo Developer"
+    },
+		"description": "I am a senior university student and software engineer. I specialize in modern web frontend development and am passionate about creating applications with a focus on user experience."
+	}
+}

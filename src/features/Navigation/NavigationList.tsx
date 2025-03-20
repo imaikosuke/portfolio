@@ -5,40 +5,40 @@ import { Home, User, Briefcase, Code, Mail } from "lucide-react";
 import { NavigationItem } from "./NavigationItem";
 import { NavigationToggleTheme } from "./NavigationToggleTheme";
 import { NavigationSocialLinks } from "./NavigationSocialLinks";
+import { NavigationToggleLanguage } from "./NavigationToggleLanguage";
+import { useTranslations } from "next-intl";
 
-interface NavigationListProps {
-	onItemClick?: (() => void) | undefined;
-}
+export function NavigationList() {
+	const t = useTranslations("navigation");
 
-const routes = [
-	{
-		href: "/",
-		label: "Home",
-		icon: Home,
-	},
-	{
-		href: "/about",
-		label: "About",
-		icon: User,
-	},
-	{
-		href: "/experience",
-		label: "Experience",
-		icon: Briefcase,
-	},
-	{
-		href: "/projects",
-		label: "Projects",
-		icon: Code,
-	},
-	{
-		href: "/contact",
-		label: "Contact",
-		icon: Mail,
-	},
-];
+	const routes = [
+		{
+			href: "/",
+			label: t("home"),
+			icon: Home,
+		},
+		{
+			href: "/about",
+			label: t("about"),
+			icon: User,
+		},
+		{
+			href: "/experience",
+			label: t("experience"),
+			icon: Briefcase,
+		},
+		{
+			href: "/projects",
+			label: t("projects"),
+			icon: Code,
+		},
+		{
+			href: "/contact",
+			label: t("contact"),
+			icon: Mail,
+		},
+	];
 
-export function NavigationList({ onItemClick }: NavigationListProps) {
 	return (
 		<div className="flex flex-col space-y-2">
 			{/* メインメニュー項目 */}
@@ -48,7 +48,6 @@ export function NavigationList({ onItemClick }: NavigationListProps) {
 					href={route.href}
 					label={route.label}
 					icon={route.icon}
-					onClick={onItemClick}
 				/>
 			))}
 
@@ -61,8 +60,11 @@ export function NavigationList({ onItemClick }: NavigationListProps) {
 			{/* セパレーター */}
 			<div className="h-px w-full bg-border my-2"></div>
 
+			{/* 言語切り替えボタン */}
+			<NavigationToggleLanguage />
+
 			{/* テーマ切り替えボタン */}
-			<NavigationToggleTheme onClick={onItemClick} />
+			<NavigationToggleTheme />
 		</div>
 	);
 }

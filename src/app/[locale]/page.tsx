@@ -1,34 +1,21 @@
-"use client";
-
+// src/app/[locale]/page.tsx
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
 import { TypingAnimation } from "@/components/animations/TypingAnimation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { routing } from "@/i18n/routing";
 
-// スキルアイコンコンポーネント
-function SkillBadge({ name, className }: { name: string; className?: string }) {
-	return (
-		<span
-			className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${className}`}
-		>
-			{name}
-		</span>
-	);
-}
+export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+	const { locale } = await params;
+	setRequestLocale(locale);
 
-// 統計情報コンポーネント
-function StatItem({ value, label }: { value: string; label: string }) {
-	return (
-		<div className="text-center">
-			<div className="text-2xl font-bold">{value}</div>
-			<div className="text-sm text-muted-foreground">{label}</div>
-		</div>
-	);
-}
+	const t = await getTranslations("home");
 
-export default function Home() {
-	// タイピングアニメーション用のテキスト
-	const titles = ["Software Engineer", "University Student", "Blogger", "I Love Next.js"];
+	const titles = [
+		t("titles.softwareEngineer"),
+		t("titles.student"),
+		t("titles.blogger"),
+		t("titles.soloDeveloper"),
+	];
 
 	return (
 		<div className="flex-grow flex items-center justify-center md:ml-28">
@@ -36,7 +23,7 @@ export default function Home() {
 				<div className="flex flex-col md:flex-row items-center gap-12">
 					{/* 左側：テキスト情報 */}
 					<div className="md:w-1/2 space-y-6">
-						<p className="text-primary text-lg font-medium">My Name is</p>
+						<p className="text-primary text-lg font-medium">{t("greeting")}</p>
 						<h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight">
 							imaikosuke
 						</h1>
@@ -47,11 +34,7 @@ export default function Home() {
 						</div>
 
 						{/* 自己紹介文 */}
-						<p className="text-muted-foreground">
-							I am a senior university student and software engineer. I specialize in
-							modern web frontend development and am passionate about creating
-							applications with a focus on user experience.
-						</p>
+						<p className="text-muted-foreground">{t("description")}</p>
 					</div>
 
 					{/* 右側：画像と回転する線 */}
@@ -124,4 +107,8 @@ export default function Home() {
 			</div>
 		</div>
 	);
+}
+
+export function generateStaticParams() {
+	return routing.locales.map((locale) => ({ locale }));
 }

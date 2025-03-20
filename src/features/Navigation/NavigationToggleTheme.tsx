@@ -4,12 +4,14 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 interface NavigationToggleThemeProps {
 	onClick?: (() => void) | undefined;
 }
 
 export function NavigationToggleTheme({ onClick }: NavigationToggleThemeProps) {
+	const t = useTranslations("navigation");
 	const { theme, setTheme } = useTheme();
 	const [mounted, setMounted] = useState(false);
 
@@ -37,7 +39,7 @@ export function NavigationToggleTheme({ onClick }: NavigationToggleThemeProps) {
 			) : (
 				<div className="h-5 w-5" />
 			)}
-			<span>Theme</span>
+			<span>{t("theme")}</span>
 		</button>
 	);
 }
