@@ -1,4 +1,4 @@
-// src/app/[locale]/layout.tsx の修正案
+// src/app/[locale]/layout.tsx の最適化版
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
 import { setRequestLocale } from "next-intl/server";
 import "@/app/globals.css";
+import { ParticleBackground } from "@/components/animations/ParticleBackground";
 
 const fontSans = FontSans({
 	subsets: ["latin"],
@@ -29,7 +30,7 @@ export default async function LocaleLayout({
 
 	setRequestLocale(locale);
 
-	// メッセージの読み込み
+	// メッセージの読み込み (try-catch でエラーハンドリング)
 	let messages;
 	try {
 		messages = (await import(`../../messages/${locale}.json`)).default;
@@ -39,6 +40,10 @@ export default async function LocaleLayout({
 
 	return (
 		<html lang={locale} suppressHydrationWarning>
+			<head>
+				{/* パフォーマンス最適化のためのプリロード */}
+				<link rel="preload" href="/imaikosuke-icon-transparent.png" as="image" />
+			</head>
 			<body
 				className={cn(
 					"min-h-screen bg-background font-sans antialiased",
@@ -46,19 +51,31 @@ export default async function LocaleLayout({
 				)}
 				suppressHydrationWarning
 			>
-				<ThemeProvider
-					attribute="class"
-					defaultTheme="system"
-					enableSystem
-					disableTransitionOnChange
-				>
-					<NextIntlClientProvider locale={locale} messages={messages}>
-						<div className="flex min-h-screen flex-col">
-							<Navigation />
-							{children}
+				<NextIntlClientProvider locale={locale} messages={messages}>
+					<ThemeProvider
+						attribute="class"
+						defaultTheme="system"
+						enableSystem
+						disableTransitionOnChange
+					>
+						{/* 背景にわずかなグラデーションを追加 */}
+						<div
+							className="fixed inset-0 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-[#0a0a0f] dark:to-[#0f0f14] pointer-events-none"
+							aria-hidden="true"
+						/>
+
+						<ParticleBackground />
+
+						<div className="flex min-h-screen relative z-10">
+							<aside className="w-64 fixed h-full">
+								<Navigation />
+							</aside>
+							<main className="flex-1 ml-64 flex items-center justify-center min-h-screen">
+								{children}
+							</main>
 						</div>
-					</NextIntlClientProvider>
-				</ThemeProvider>
+					</ThemeProvider>
+				</NextIntlClientProvider>
 			</body>
 		</html>
 	);

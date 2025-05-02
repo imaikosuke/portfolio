@@ -1,8 +1,9 @@
-// src/app/[locale]/page.tsx
-import Image from "next/image";
-import { TypingAnimation } from "@/components/animations/TypingAnimation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { TypingAnimation } from "@/components/animations/TypingAnimation";
+import { HeroIcon } from "@/features/Hero/HeroIcon";
 import { routing } from "@/i18n/routing";
+import { Button } from "@/components/ui/button";
+import { GithubIcon, TwitterIcon, LinkedinIcon } from "lucide-react";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
 	const { locale } = await params;
@@ -18,89 +19,67 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 	];
 
 	return (
-		<div className="flex-grow flex items-center justify-center md:ml-28">
-			<div className="container max-w-5xl px-4 md:px-6">
+		<div className="flex-grow flex items-center justify-center">
+			<div className="container max-w-4xl px-4 md:px-6">
 				<div className="flex flex-col md:flex-row items-center gap-12">
 					{/* 左側：テキスト情報 */}
-					<div className="md:w-1/2 space-y-6">
-						<p className="text-primary text-lg font-medium">{t("greeting")}</p>
-						<h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight">
-							imaikosuke
-						</h1>
+					<div className="md:w-1/2 space-y-8">
+						<div className="space-y-4">
+							<p className="text-primary text-lg font-medium">{t("greeting")}</p>
+							<h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight">
+								imaikosuke
+							</h1>
 
-						{/* タイピングアニメーション */}
-						<div className="h-8">
-							<TypingAnimation titles={titles} />
+							{/* タイピングアニメーション */}
+							<div className="h-8">
+								<TypingAnimation titles={titles} />
+							</div>
 						</div>
 
 						{/* 自己紹介文 */}
-						<p className="text-muted-foreground">{t("description")}</p>
+						<p className="text-muted-foreground text-lg leading-relaxed">
+							{t("description")}
+						</p>
+
+						{/* ソーシャルリンク */}
+						<div className="flex gap-4 pt-4">
+							<Button variant="outline" size="icon" asChild>
+								<a
+									href="https://github.com/imaikosuke"
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									<GithubIcon className="h-5 w-5" />
+								</a>
+							</Button>
+							<Button variant="outline" size="icon" asChild>
+								<a
+									href="https://twitter.com/imaikosuke"
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									<TwitterIcon className="h-5 w-5" />
+								</a>
+							</Button>
+							<Button variant="outline" size="icon" asChild>
+								<a
+									href="https://linkedin.com/in/imaikosuke"
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									<LinkedinIcon className="h-5 w-5" />
+								</a>
+							</Button>
+						</div>
 					</div>
 
-					{/* 右側：画像と回転する線 */}
+					{/* 右側：画像 */}
 					<div className="md:w-1/2 flex justify-center">
-						<div className="relative">
-							{/* 回転する赤い線 */}
-							<div className="absolute inset-0 w-full h-full">
-								<svg className="w-full h-full animate-spin-slow" viewBox="0 0 200 200">
-									<defs>
-										<linearGradient
-											id="circleGradient"
-											x1="0%"
-											y1="0%"
-											x2="100%"
-											y2="100%"
-										>
-											<stop offset="0%" stopColor="hsl(var(--primary))" />
-											<stop offset="100%" stopColor="hsl(var(--primary) / 0.2)" />
-										</linearGradient>
-									</defs>
-									{/* 途切れた円の部分（複数のパスで表現） */}
-									<path
-										d="M100,10 A90,90 0 0,1 180,100"
-										stroke="url(#circleGradient)"
-										strokeWidth="3"
-										fill="none"
-									/>
-									<path
-										d="M180,100 A90,90 0 0,1 130,180"
-										stroke="url(#circleGradient)"
-										strokeWidth="3"
-										fill="none"
-										strokeDasharray="5,5"
-									/>
-									<path
-										d="M130,180 A90,90 0 0,1 40,150"
-										stroke="url(#circleGradient)"
-										strokeWidth="3"
-										fill="none"
-									/>
-									<path
-										d="M40,150 A90,90 0 0,1 20,70"
-										stroke="url(#circleGradient)"
-										strokeWidth="3"
-										fill="none"
-										strokeDasharray="7,7"
-									/>
-									<path
-										d="M20,70 A90,90 0 0,1 100,10"
-										stroke="url(#circleGradient)"
-										strokeWidth="3"
-										fill="none"
-									/>
-								</svg>
-							</div>
-
-							{/* 画像 */}
-							<div className="relative z-10 w-60 h-60 md:w-72 md:h-72 rounded-full overflow-hidden">
-								<Image
-									src="/imaikosuke-icon-transparent.png"
-									alt="Profile picture"
-									fill
-									className="object-contain"
-									priority
-								/>
-							</div>
+						<div className="relative w-72 h-72 md:w-80 md:h-80">
+							<HeroIcon
+								imageUrl="/imaikosuke-icon-transparent.png"
+								alt="Icon of imaikosuke"
+							/>
 						</div>
 					</div>
 				</div>
