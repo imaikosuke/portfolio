@@ -3,7 +3,7 @@ import { TypingAnimation } from "@/components/animations/TypingAnimation";
 import { HeroIcon } from "@/features/Hero/HeroIcon";
 import { routing } from "@/i18n/routing";
 import { Button } from "@/components/ui/button";
-import { GithubIcon, TwitterIcon, LinkedinIcon } from "lucide-react";
+import { GithubIcon, TwitterIcon, LinkedinIcon, InstagramIcon } from "lucide-react";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
 	const { locale } = await params;
@@ -54,7 +54,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 							</Button>
 							<Button variant="outline" size="icon" asChild>
 								<a
-									href="https://twitter.com/imaikosuke"
+									href="https://twitter.com/imai_code"
 									target="_blank"
 									rel="noopener noreferrer"
 								>
@@ -68,6 +68,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 									rel="noopener noreferrer"
 								>
 									<LinkedinIcon className="h-5 w-5" />
+								</a>
+							</Button>
+							<Button variant="outline" size="icon" asChild>
+								<a
+									href="https://instagram.com/imai_smile_"
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									<InstagramIcon className="h-5 w-5" />
 								</a>
 							</Button>
 						</div>

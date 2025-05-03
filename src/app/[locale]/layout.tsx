@@ -60,7 +60,7 @@ export default async function LocaleLayout({
 					>
 						{/* 背景にわずかなグラデーションを追加 */}
 						<div
-							className="fixed inset-0 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-[#0a0a0f] dark:to-[#0f0f14] pointer-events-none"
+							className="fixed inset-0 bg-gradient-to-br from-gray-50 to-gray-400 dark:from-[#040107] dark:to-[#040109] pointer-events-none"
 							aria-hidden="true"
 						/>
 
