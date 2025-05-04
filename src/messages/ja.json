@@ -6,7 +6,8 @@
 		"projects": "プロジェクト",
 		"contact": "お問い合わせ",
 		"theme": "テーマ",
-		"language": "言語"
+		"language": "言語",
+		"menu": "メニュー"
 	},
 	"home": {
 		"greeting": "私の名前は",

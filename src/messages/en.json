@@ -6,7 +6,8 @@
 		"projects": "Projects",
 		"contact": "Contact",
 		"theme": "Theme",
-		"language": "Language"
+		"language": "Language",
+		"menu": "Menu"
 	},
 	"home": {
 		"greeting": "My Name is",
