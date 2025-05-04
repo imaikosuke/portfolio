@@ -54,5 +54,78 @@
 				"description": "30秒以内でルービックキューブを解くことができます。やったことのない人からすると凄いと思うかもしれませんが、実はとても簡単なので、コスパの良い特技です。"
 			}
 		}
+	},
+	"experience": {
+		"title": "経歴",
+		"sections": {
+			"timeline": "学歴・職歴タイムライン"
+		},
+		"experiences": {
+			"iput": {
+				"title": "コンピュータサイエンス学士",
+				"organization": "東京国際工科専門職大学",
+				"description": "ソフトウェア開発とAIに焦点を当てたコンピュータサイエンスを学んでいます。"
+			},
+			"dip": {
+				"title": "業務委託開発者",
+				"organization": "dip株式会社",
+				"description": "ReactとTypeScriptを使用したウェブアプリケーション開発に携わりました。"
+			},
+			"42tokyo": {
+				"title": "学生",
+				"organization": "42Tokyo",
+				"description": "自己ペースでのプログラミングとソフトウェアエンジニアリングの学習。"
+			},
+			"nttpc_intern": {
+				"title": "ソフトウェアエンジニアインターン",
+				"organization": "株式会社NTTPCコミュニケーションズ",
+				"description": "クラウドベースのソリューションとネットワークアプリケーションの開発。"
+			},
+			"michibiku": {
+				"title": "業務委託開発者",
+				"organization": "株式会社Michibiku Group",
+				"description": "最新のフロントエンド技術を用いたウェブアプリケーション開発。"
+			},
+			"live_excitement_hackathon": {
+				"title": "最優秀賞受賞",
+				"organization": "Live Excitement Products Hackathon Tokyo",
+				"description": "ライブイベント体験を向上させる革新的なソリューションを開発しました。"
+			},
+			"layerx_intern": {
+				"title": "サマーインターン",
+				"organization": "株式会社LayerX",
+				"description": "ブロックチェーンとフィンテックソリューションに焦点を当てた2週間の集中プログラム。"
+			},
+			"mercari_hackathon": {
+				"title": "参加者",
+				"organization": "Mercari AI/LLM Hackathon",
+				"description": "大規模言語モデルを使用したAI駆動アプリケーションの作成。"
+			},
+			"kiei": {
+				"title": "業務委託開発者",
+				"organization": "株式会社Kiei",
+				"description": "ビジネスアプリケーションのフロントエンド開発に携わりました。"
+			},
+			"geekten_final": {
+				"title": "決勝進出者",
+				"organization": "技育展2024",
+				"description": "この権威あるテクノロジーコンペティションの決勝で革新的なプロジェクトを発表しました。"
+			},
+			"gdg_devfest": {
+				"title": "スピーカー",
+				"organization": "GDG DevFest Tokyo 2024",
+				"description": "最新のウェブ開発技術と実践についてプレゼンテーションを行いました。"
+			},
+			"mapbox_collab": {
+				"title": "産学連携",
+				"organization": "マップボックス・ジャパン合同会社",
+				"description": "位置情報サービスとマッピング技術に関する取り組み。"
+			},
+			"mercari_intern": {
+				"title": "ソフトウェアエンジニアインターン",
+				"organization": "株式会社メルカリ",
+				"description": "プラットフォーム開発とeコマースソリューションに取り組んでいます。"
+			}
+		}
 	}
 }
