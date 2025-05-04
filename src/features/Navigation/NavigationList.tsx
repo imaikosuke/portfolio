@@ -28,11 +28,6 @@ export function NavigationList() {
 			icon: Briefcase,
 		},
 		{
-			href: "/projects",
-			label: t("projects"),
-			icon: Code,
-		},
-		{
 			href: "/contact",
 			label: t("contact"),
 			icon: Mail,

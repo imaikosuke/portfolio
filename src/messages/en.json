@@ -16,6 +16,42 @@
 			"blogger": "Blogger",
 			"soloDeveloper": "Solo Developer"
 		},
-		"description": "I am a senior university student and software engineer. I specialize in modern web frontend development and am passionate about creating applications with a focus on user experience."
+		"description": "Thank you for visiting my website! I am a fourth-year university student and software engineer. I have participated in several hackathons and internships, primarily focusing on front-end development. To enhance my technical skills, I also run a personal blog. Feel free to connect with me on social media!"
+	},
+	"about": {
+		"title": "About Me",
+		"sections": {
+			"basicProfile": "Basic Profile",
+			"whyEngineer": "Why I Became an Engineer",
+			"skills": "Skills",
+			"hobbies": "Hobbies & Talents"
+		},
+		"profile": {
+			"name": "Kosuke Imai",
+			"age": "Age",
+			"birthday": "Birthday",
+			"university": "University",
+			"universityName": "Tokyo University of Technology",
+			"location": "Location",
+			"locationValue": "Tokyo, Japan"
+		},
+		"engineer": {
+			"story": "I bought a PC for Minecraft when I entered high school, and I was exposed to video editing, 3D graphics, and programming. Among these, I became interested in how applications running on smartphones and PCs work, which led me to pursue a career as a software engineer."
+		},
+		"skills": {
+			"languages": "Programming Languages",
+			"frameworks": "Frameworks & Libraries",
+			"tools": "Tools & Development Environment"
+		},
+		"hobbies": {
+			"poker": {
+				"title": "Poker",
+				"description": "Unlike gambling in horse racing or boat racing, poker involves not only luck but also psychological warfare. I believe the biggest charm of poker is that you can turn a losing situation into a winning one. I hope to visit Las Vegas someday!"
+			},
+			"rubik": {
+				"title": "Rubik's Cube",
+				"description": "I can solve a Rubik's Cube in under 30 seconds. While it may seem impressive to those who have never tried it, it's actually quite simple, making it a cost-effective talent."
+			}
+		}
 	}
 }
