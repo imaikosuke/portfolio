@@ -50,9 +50,14 @@ clean:
 # Run all checks (linting, formatting, secrets)
 check: lint format-check secret-check
 
-# Generate a tree structure of the project excluding certain directories
+# Generate a tree structure and package.json content in llm.txt file, then copy to clipboard
 tree:
-	tree . -a -I "node_modules|.next|.git" | pbcopy
+	echo "# Project Directory Structure" > llm.txt
+	tree . -a -I "node_modules|.next|.git|public" >> llm.txt
+	echo "\n\n# package.json Contents\n" >> llm.txt
+	cat package.json >> llm.txt
+	cat llm.txt | pbcopy
+	@echo "Tree and package.json contents saved to llm.txt and copied to clipboard"
 
 # Help command
 help:
