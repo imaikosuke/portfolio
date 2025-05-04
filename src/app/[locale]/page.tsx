@@ -20,7 +20,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
 	return (
 		<div className="flex-grow flex items-center justify-center">
-			<div className="container max-w-4xl px-4 md:px-6 pt-16 md:pt-0">
+			<div className="container px-4 md:px-6 pt-16 md:pt-0">
 				<div className="flex flex-col md:flex-row items-center gap-12">
 					{/* 左側：テキスト情報 */}
 					<div className="md:w-1/2 space-y-8">
@@ -84,7 +84,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
 					{/* 右側：画像 */}
 					<div className="md:w-1/2 flex justify-center">
-						<div className="relative w-72 h-72 md:w-80 md:h-80">
+						<div className="relative w-80 h-80 md:w-96 md:h-96">
 							<HeroIcon
 								imageUrl="/imaikosuke-icon-transparent.png"
 								alt="Icon of imaikosuke"

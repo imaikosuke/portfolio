@@ -1,7 +1,7 @@
 // src/features/Navigation/NavigationList.tsx
 "use client";
 
-import { Home, User, Briefcase, Code, Mail } from "lucide-react";
+import { Home, User, Briefcase, Mail } from "lucide-react";
 import { NavigationItem } from "./NavigationItem";
 import { NavigationToggleTheme } from "./NavigationToggleTheme";
 import { NavigationSocialLinks } from "./NavigationSocialLinks";

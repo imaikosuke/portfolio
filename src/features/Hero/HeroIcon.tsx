@@ -25,7 +25,7 @@ export const HeroIcon: FC<HeroIconProps> = ({ imageUrl, alt }) => {
 		<div className="relative w-full h-full flex items-center justify-center">
 			{/* 背景の光の円 */}
 			<motion.div
-				className="absolute w-72 h-72 md:w-80 md:h-80 bg-primary/20 rounded-full"
+				className="absolute w-80 h-80 md:w-96 md:h-96 bg-primary/20 rounded-full"
 				animate={{
 					scale: [1, 1.1, 1],
 					opacity: [0.3, 0.5, 0.3],
@@ -62,7 +62,7 @@ export const HeroIcon: FC<HeroIconProps> = ({ imageUrl, alt }) => {
 
 			{/* メインアイコン */}
 			<motion.div
-				className="relative z-10 w-64 h-64 md:w-72 md:h-72"
+				className="relative z-10 w-72 h-72 md:w-88 md:h-88"
 				animate={{
 					y: [0, -10, 0],
 					rotate: [0, 2, 0],

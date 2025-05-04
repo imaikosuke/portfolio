@@ -40,7 +40,7 @@ export default async function AboutPage({
 	];
 
 	return (
-		<div className="container max-w-4xl px-4 md:px-6 py-12">
+		<div className="container px-4 md:px-6 py-12">
 			<h1 className="text-4xl font-bold mb-8">{t("title")}</h1>
 
 			{/* Basic Profile */}

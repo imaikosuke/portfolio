@@ -72,7 +72,7 @@ export default async function LocaleLayout({
 
 							{/* Main content area with proper spacing for both mobile and desktop */}
 							<main className="flex-1 w-full min-h-screen flex items-center justify-center p-4 lg:pl-72">
-								<div className="w-full max-w-4xl">{children}</div>
+								<div className="w-full max-w-6xl">{children}</div>
 							</main>
 						</div>
 					</ThemeProvider>

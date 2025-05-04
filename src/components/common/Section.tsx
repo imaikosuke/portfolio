@@ -7,7 +7,9 @@ interface SectionProps {
 
 export const Section: React.FC<SectionProps> = ({ title, children }) => (
 	<div className="mb-12">
-		<h2 className="text-2xl font-bold mb-4 border-b pb-2">{title}</h2>
+		<h2 className="text-2xl font-bold mb-4 border-b border-zinc-300 dark:border-zinc-700 pb-2">
+			{title}
+		</h2>
 		<div className="space-y-4">{children}</div>
 	</div>
 );
