@@ -18,7 +18,7 @@ const MOUSE_RADIUS = 150;
 const MOUSE_RADIUS_SQ = MOUSE_RADIUS * MOUSE_RADIUS;
 const TARGET_FPS = 30;
 const FRAME_INTERVAL = 1000 / TARGET_FPS;
-const SPEED_MULTIPLIER = 1.7;
+const SPEED_MULTIPLIER = 1.5;
 
 // Only check connections in these relative cell offsets to avoid duplicate draws
 const NEIGHBOR_OFFSETS: [number, number][] = [
@@ -103,8 +103,8 @@ export function ParticleBackground() {
 
 			// Determine draw color based on theme
 			const isDark = theme === "dark";
-			const col = isDark ? 255 : 0;
-			ctx.fillStyle = `rgba(${col},${col},${col},0.5)`;
+			const col = isDark ? 230 : 150;
+			ctx.fillStyle = `rgba(${col},${col},${col},0.3)`;
 			ctx.lineWidth = 1;
 
 			// Update positions and draw particles
