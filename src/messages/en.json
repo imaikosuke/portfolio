@@ -56,76 +56,76 @@
 		}
 	},
 	"experience": {
-    "title": "Experience",
-    "sections": {
-      "timeline": "Academic & Professional Timeline"
-    },
-    "experiences": {
-      "iput": {
-        "title": "Bachelor's Degree in Computer Science",
-        "organization": "International Professional University of Technology",
-        "description": "Studying Computer Science with a focus on software development and AI."
-      },
-      "dip": {
-        "title": "Contract Developer",
-        "organization": "dip Corporation",
-        "description": "Worked on web application development using React and TypeScript."
-      },
-      "42tokyo": {
-        "title": "Student",
-        "organization": "42Tokyo",
-        "description": "Self-paced learning of computer programming and software engineering."
-      },
-      "nttpc_intern": {
-        "title": "Software Engineering Intern",
-        "organization": "NTTPC Communications",
-        "description": "Developed cloud-based solutions and networking applications."
-      },
-      "michibiku": {
-        "title": "Contract Developer",
-        "organization": "Michibiku Group",
-        "description": "Developed web applications with modern frontend technologies."
-      },
-      "live_excitement_hackathon": {
-        "title": "First Prize Winner",
-        "organization": "Live Excitement Products Hackathon Tokyo",
-        "description": "Developed an innovative solution for enhancing live event experiences."
-      },
-      "layerx_intern": {
-        "title": "Summer Intern",
-        "organization": "LayerX",
-        "description": "Two-week intensive program focusing on blockchain and fintech solutions."
-      },
-      "mercari_hackathon": {
-        "title": "Participant",
-        "organization": "Mercari AI/LLM Hackathon",
-        "description": "Created AI-powered applications using large language models."
-      },
-      "kiei": {
-        "title": "Contract Developer",
-        "organization": "Kiei",
-        "description": "Worked on frontend development for business applications."
-      },
-      "geekten_final": {
-        "title": "Finalist",
-        "organization": "Geek-Ten 2024",
-        "description": "Presented innovative project at the finals of this prestigious tech competition."
-      },
-      "gdg_devfest": {
-        "title": "Speaker",
-        "organization": "GDG DevFest Tokyo 2024",
-        "description": "Presented on modern web development techniques and practices."
-      },
-      "mapbox_collab": {
-        "title": "Industry-Academia Collaboration",
-        "organization": "Mapbox Japan",
-        "description": "Working on location-based services and mapping technologies."
-      },
-      "mercari_intern": {
-        "title": "Software Engineering Intern",
-        "organization": "Mercari",
-        "description": "Working on platform development and e-commerce solutions."
-      }
-    }
-  }
+		"title": "Experience",
+		"sections": {
+			"timeline": "Academic & Professional Timeline"
+		},
+		"experiences": {
+			"iput": {
+				"title": "International Professional University of Technology",
+				"organization": "Bachelor's Degree in Computer Science",
+				"description": "Studying Computer Science with a focus on software development and AI."
+			},
+			"dip": {
+				"title": "dip Corporation",
+				"organization": "Contract Developer",
+				"description": "Worked on web application development using React and TypeScript."
+			},
+			"42tokyo": {
+				"title": "42Tokyo",
+				"organization": "Student",
+				"description": "Self-paced learning of computer programming and software engineering."
+			},
+			"nttpc_intern": {
+				"title": "NTTPC Communications",
+				"organization": "Software Engineering Intern",
+				"description": "Developed cloud-based solutions and networking applications."
+			},
+			"michibiku": {
+				"title": "Michibiku Group",
+				"organization": "Contract Developer",
+				"description": "Developed web applications with modern frontend technologies."
+			},
+			"live_excitement_hackathon": {
+				"title": "Live Excitement Products Hackathon Tokyo",
+				"organization": "First Prize Winner",
+				"description": "Developed an innovative solution for enhancing live event experiences."
+			},
+			"layerx_intern": {
+				"title": "LayerX",
+				"organization": "Summer Intern",
+				"description": "Two-week intensive program focusing on blockchain and fintech solutions."
+			},
+			"mercari_hackathon": {
+				"title": "Mercari AI/LLM Hackathon",
+				"organization": "Participant",
+				"description": "Created AI-powered applications using large language models."
+			},
+			"kiei": {
+				"title": "Kiei",
+				"organization": "Contract Developer",
+				"description": "Worked on frontend development for business applications."
+			},
+			"geekten_final": {
+				"title": "Geek-Ten 2024",
+				"organization": "Finalist",
+				"description": "Presented innovative project at the finals of this prestigious tech competition."
+			},
+			"gdg_devfest": {
+				"title": "GDG DevFest Tokyo 2024",
+				"organization": "Speaker",
+				"description": "Presented on modern web development techniques and practices."
+			},
+			"mapbox_collab": {
+				"title": "Mapbox Japan",
+				"organization": "Industry-Academia Collaboration",
+				"description": "Working on location-based services and mapping technologies."
+			},
+			"mercari_intern": {
+				"title": "Mercari",
+				"organization": "Software Engineering Intern",
+				"description": "Working on platform development and e-commerce solutions."
+			}
+		}
+	}
 }
