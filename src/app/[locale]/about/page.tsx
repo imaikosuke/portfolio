@@ -49,7 +49,7 @@ export default async function AboutPage({
 					{/* Profile Image */}
 					<div className="w-48 h-48 relative rounded-xl overflow-hidden border-2 border-primary/20">
 						<Image
-							src="https://placehold.jp/150x150.png"
+							src="/imaikosuke.jpg"
 							alt="Kosuke Imai"
 							fill
 							className="object-cover"
