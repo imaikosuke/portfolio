@@ -127,5 +127,19 @@
 				"description": "株式会社メルカリのメルカリ ハロにフロントエンドエンジニアとしてインターンをしました。ちょうどローンチ1周年のタイミングで参加することができたのが光栄でした。今までハッカソンや短期のインターンに参加してきたのに対して、より実務で求められるスキルを学ぶことができました。"
 			}
 		}
+	},
+	"contact": {
+		"title": "お問い合わせ",
+		"description": "お気軽にご連絡ください。ご意見やご質問をお待ちしております！",
+		"formName": "お名前",
+		"formNamePlaceholder": "お名前を入力してください",
+		"formEmail": "メールアドレス",
+		"formEmailPlaceholder": "メールアドレスを入力してください",
+		"formMessage": "メッセージ",
+		"formMessagePlaceholder": "メッセージを入力してください...",
+		"formSubmit": "送信する",
+		"formSubmitting": "送信中...",
+		"formSubmitSuccess": "メッセージが正常に送信されました！近日中にご連絡いたします。",
+		"formSubmitError": "メッセージの送信に失敗しました。後でもう一度お試しください。"
 	}
 }

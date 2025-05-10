@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import Section from "@/components/common/Section";
 import ExperienceTimeline from "@/features/Experience/ExperienceTimeline";
-import { PageTitle } from "@/components/common/PageTitle"; // Make sure to create this file
+import { PageTitle } from "@/components/common/PageTitle";
 
 export default async function ExperiencePage({
 	params,

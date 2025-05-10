@@ -127,5 +127,19 @@
 				"description": "I interned as a front-end engineer for Mercari Hallo at Mercari, Inc. It was an honor to participate right at the 1-year anniversary of its launch. Compared to my previous experiences with hackathons and short-term internships, this allowed me to learn skills that are more in demand in professional practice."
 			}
 		}
+	},
+	"contact": {
+		"title": "Contact",
+		"description": "Feel free to get in touch with me. I'd love to hear from you!",
+		"formName": "Name",
+		"formNamePlaceholder": "Enter your name",
+		"formEmail": "Email",
+		"formEmailPlaceholder": "Enter your email address",
+		"formMessage": "Message",
+		"formMessagePlaceholder": "Your message...",
+		"formSubmit": "Send Message",
+		"formSubmitting": "Sending...",
+		"formSubmitSuccess": "Your message has been sent successfully! I'll get back to you soon.",
+		"formSubmitError": "Failed to send message. Please try again later."
 	}
 }

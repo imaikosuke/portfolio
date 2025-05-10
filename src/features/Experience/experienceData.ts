@@ -7,7 +7,9 @@ interface Experience {
 	imageSrc?: string | undefined;
 }
 
-export function getExperiences(t: any): Experience[] {
+type TranslationFunction = (key: string) => string;
+
+export function getExperiences(t: TranslationFunction): Experience[] {
 	return [
 		{
 			title: t("experiences.iput.title"),
