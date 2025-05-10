@@ -1,7 +1,7 @@
 // src/features/Navigation/NavigationItem.tsx
 "use client";
 
-import { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { usePathname } from "next/navigation";
 

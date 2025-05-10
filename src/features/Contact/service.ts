@@ -1,4 +1,4 @@
-import { ContactFormValues } from "./schema";
+import type { ContactFormValues } from "./schema";
 
 export async function sendContactForm(
 	data: ContactFormValues,
