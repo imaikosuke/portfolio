@@ -3,7 +3,11 @@ import { TypingAnimation } from "@/components/animations/TypingAnimation";
 import { HeroIcon } from "@/features/Hero/HeroIcon";
 import { routing } from "@/i18n/routing";
 import { Button } from "@/components/ui/button";
-import { GithubIcon, TwitterIcon, LinkedinIcon, InstagramIcon } from "lucide-react";
+import { GithubIcon, InstagramIcon, LinkedinIcon, TwitterIcon } from "lucide-react";
+
+export function generateStaticParams() {
+	return routing.locales.map((locale) => ({ locale }));
+}
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
 	const { locale } = await params;
@@ -43,38 +47,38 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
 						{/* ソーシャルリンク */}
 						<div className="flex gap-4 pt-4">
-							<Button variant="outline" size="icon" asChild>
+							<Button asChild size="icon" variant="outline">
 								<a
 									href="https://github.com/imaikosuke"
-									target="_blank"
 									rel="noopener noreferrer"
+									target="_blank"
 								>
 									<GithubIcon className="h-5 w-5" />
 								</a>
 							</Button>
-							<Button variant="outline" size="icon" asChild>
+							<Button asChild size="icon" variant="outline">
 								<a
 									href="https://twitter.com/imai_code"
-									target="_blank"
 									rel="noopener noreferrer"
+									target="_blank"
 								>
 									<TwitterIcon className="h-5 w-5" />
 								</a>
 							</Button>
-							<Button variant="outline" size="icon" asChild>
+							<Button asChild size="icon" variant="outline">
 								<a
 									href="https://linkedin.com/in/imaikosuke"
-									target="_blank"
 									rel="noopener noreferrer"
+									target="_blank"
 								>
 									<LinkedinIcon className="h-5 w-5" />
 								</a>
 							</Button>
-							<Button variant="outline" size="icon" asChild>
+							<Button asChild size="icon" variant="outline">
 								<a
 									href="https://instagram.com/imai_smile_"
-									target="_blank"
 									rel="noopener noreferrer"
+									target="_blank"
 								>
 									<InstagramIcon className="h-5 w-5" />
 								</a>
@@ -86,8 +90,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 					<div className="md:w-1/2 flex justify-center">
 						<div className="relative w-80 h-80 md:w-96 md:h-96">
 							<HeroIcon
-								imageUrl="/imaikosuke-icon-transparent.png"
 								alt="Icon of imaikosuke"
+								imageUrl="/imaikosuke-icon-transparent.png"
 							/>
 						</div>
 					</div>
@@ -95,8 +99,4 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 			</div>
 		</div>
 	);
-}
-
-export function generateStaticParams() {
-	return routing.locales.map((locale) => ({ locale }));
 }

@@ -7,11 +7,11 @@ import { usePathname } from "next/navigation";
 
 interface NavigationItemProps {
 	href: string;
-	label: string;
 	icon: LucideIcon;
+	label: string;
 }
 
-export function NavigationItem({ href, label, icon: Icon }: NavigationItemProps) {
+export function NavigationItem({ href, icon: Icon, label }: NavigationItemProps) {
 	const pathname = usePathname();
 	const isActive =
 		href === "/"
@@ -20,12 +20,12 @@ export function NavigationItem({ href, label, icon: Icon }: NavigationItemProps)
 
 	return (
 		<Link
-			href={href}
 			className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all relative group ${
 				isActive
 					? "text-foreground font-medium"
 					: "text-muted-foreground hover:text-foreground"
 			}`}
+			href={href}
 		>
 			<span
 				className={`absolute inset-0 rounded-lg -z-10 transition-colors ${
