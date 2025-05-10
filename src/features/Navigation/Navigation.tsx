@@ -1,10 +1,10 @@
 // src/features/Navigation/Navigation.tsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 import { NavigationList } from "@/features/Navigation/NavigationList";
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 
@@ -35,11 +35,11 @@ export function Navigation() {
 				<div className="fixed top-4 right-4 z-50">
 					<Sheet key="right">
 						<SheetTrigger asChild>
-							<Button variant="outline" size="icon" aria-label={t("menu")}>
+							<Button aria-label={t("menu")} size="icon" variant="outline">
 								<Menu className="h-5 w-5" />
 							</Button>
 						</SheetTrigger>
-						<SheetContent side="right" className="w-64 p-0">
+						<SheetContent className="w-64 p-0" side="right">
 							<div className="flex flex-col h-full">
 								<div className="flex-1 flex items-center text-center justify-center pt-8">
 									<div className="w-full">

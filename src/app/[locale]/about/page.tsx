@@ -49,11 +49,11 @@ export default async function AboutPage({
 					{/* Profile Image */}
 					<div className="w-48 h-48 relative rounded-xl overflow-hidden border-2 border-primary/20">
 						<Image
-							src="/imaikosuke.jpg"
 							alt="Kosuke Imai"
-							fill
 							className="object-cover"
+							fill
 							priority
+							src="/imaikosuke.jpg"
 						/>
 					</div>
 
@@ -94,7 +94,7 @@ export default async function AboutPage({
 					<h3 className="text-lg font-semibold mb-2">{t("skills.languages")}</h3>
 					<div className="flex flex-wrap">
 						{languages.map((lang) => (
-							<Badge key={lang} variant="secondary" className="mr-2 mb-2">
+							<Badge className="mr-2 mb-2" key={lang} variant="secondary">
 								{lang}
 							</Badge>
 						))}
@@ -106,7 +106,7 @@ export default async function AboutPage({
 					<h3 className="text-lg font-semibold mb-2">{t("skills.frameworks")}</h3>
 					<div className="flex flex-wrap">
 						{frameworks.map((framework) => (
-							<Badge key={framework} variant="secondary" className="mr-2 mb-2">
+							<Badge className="mr-2 mb-2" key={framework} variant="secondary">
 								{framework}
 							</Badge>
 						))}
@@ -118,7 +118,7 @@ export default async function AboutPage({
 					<h3 className="text-lg font-semibold mb-2">{t("skills.tools")}</h3>
 					<div className="flex flex-wrap">
 						{tools.map((tool) => (
-							<Badge key={tool} variant="secondary" className="mr-2 mb-2">
+							<Badge className="mr-2 mb-2" key={tool} variant="secondary">
 								{tool}
 							</Badge>
 						))}

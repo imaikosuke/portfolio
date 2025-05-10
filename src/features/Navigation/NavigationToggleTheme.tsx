@@ -12,7 +12,7 @@ interface NavigationToggleThemeProps {
 
 export function NavigationToggleTheme({ onClick }: NavigationToggleThemeProps) {
 	const t = useTranslations("navigation");
-	const { theme, setTheme } = useTheme();
+	const { setTheme, theme } = useTheme();
 	const [mounted, setMounted] = useState(false);
 
 	useEffect(() => {
@@ -26,8 +26,8 @@ export function NavigationToggleTheme({ onClick }: NavigationToggleThemeProps) {
 
 	return (
 		<button
-			onClick={toggleTheme}
 			className="flex items-center gap-3 px-4 py-3 rounded-lg transition-all relative group text-muted-foreground hover:text-foreground"
+			onClick={toggleTheme}
 		>
 			<span className="absolute inset-0 rounded-lg -z-10 transition-colors group-hover:bg-primary/5" />
 			{mounted ? (

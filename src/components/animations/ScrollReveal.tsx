@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 interface ScrollRevealProps {
 	children: ReactNode;
 	delay?: number;
-	direction?: "up" | "down" | "left" | "right";
+	direction?: "down" | "left" | "right" | "up";
 }
 
 export function ScrollReveal({
@@ -14,10 +14,10 @@ export function ScrollReveal({
 	direction = "up",
 }: ScrollRevealProps) {
 	const directionVariants = {
-		up: { y: 50 },
 		down: { y: -50 },
 		left: { x: 50 },
 		right: { x: -50 },
+		up: { y: 50 },
 	};
 
 	return (
@@ -26,16 +26,16 @@ export function ScrollReveal({
 				opacity: 0,
 				...directionVariants[direction],
 			}}
+			transition={{
+				delay,
+				duration: 0.6,
+				ease: "easeOut",
+			}}
+			viewport={{ margin: "-100px", once: true }}
 			whileInView={{
 				opacity: 1,
-				y: 0,
 				x: 0,
-			}}
-			viewport={{ once: true, margin: "-100px" }}
-			transition={{
-				duration: 0.6,
-				delay,
-				ease: "easeOut",
+				y: 0,
 			}}
 		>
 			{children}

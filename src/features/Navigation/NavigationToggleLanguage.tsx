@@ -19,8 +19,8 @@ export function NavigationToggleLanguage() {
 
 	return (
 		<button
-			onClick={toggleLanguage}
 			className="flex items-center gap-3 px-4 py-3 rounded-lg transition-all relative group text-muted-foreground hover:text-foreground"
+			onClick={toggleLanguage}
 		>
 			<span className="absolute inset-0 rounded-lg -z-10 transition-colors group-hover:bg-primary/5" />
 			<Globe className="h-5 w-5 text-muted-foreground group-hover:text-foreground" />

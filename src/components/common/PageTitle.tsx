@@ -9,9 +9,9 @@ interface PageTitleProps {
 export function PageTitle({ title }: PageTitleProps) {
 	return (
 		<motion.h1
+			animate={{ opacity: 1, y: 0 }}
 			className="text-4xl font-bold mb-8"
 			initial={{ opacity: 0, y: 30 }}
-			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.6 }}
 		>
 			{title}

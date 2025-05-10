@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle, Loader2, AlertCircle } from "lucide-react";
+import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,17 +24,17 @@ export default function ContactForm() {
 	const t = useTranslations("contact");
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [formStatus, setFormStatus] = useState<{
-		status: "idle" | "success" | "error";
 		message?: string;
+		status: "error" | "idle" | "success";
 	}>({ status: "idle" });
 
 	const form = useForm<ContactFormValues>({
-		resolver: zodResolver(contactFormSchema),
 		defaultValues: {
-			name: "",
 			email: "",
 			message: "",
+			name: "",
 		},
+		resolver: zodResolver(contactFormSchema),
 	});
 
 	async function onSubmit(data: ContactFormValues) {
@@ -46,20 +46,20 @@ export default function ContactForm() {
 
 			if (result.success) {
 				setFormStatus({
-					status: "success",
 					message: t("formSubmitSuccess"),
+					status: "success",
 				});
 				form.reset();
 			} else {
 				setFormStatus({
+					message: result.error ?? t("formSubmitError"),
 					status: "error",
-					message: result.error || t("formSubmitError"),
 				});
 			}
 		} catch {
 			setFormStatus({
-				status: "error",
 				message: t("formSubmitError"),
+				status: "error",
 			});
 		} finally {
 			setIsSubmitting(false);
@@ -68,7 +68,7 @@ export default function ContactForm() {
 
 	return (
 		<Form {...form}>
-			<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+			<form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
 				<FormField
 					control={form.control}
 					name="name"
@@ -90,7 +90,7 @@ export default function ContactForm() {
 						<FormItem>
 							<FormLabel>{t("formEmail")}</FormLabel>
 							<FormControl>
-								<Input type="email" placeholder={t("formEmailPlaceholder")} {...field} />
+								<Input placeholder={t("formEmailPlaceholder")} type="email" {...field} />
 							</FormControl>
 							<FormMessage />
 						</FormItem>
@@ -105,8 +105,8 @@ export default function ContactForm() {
 							<FormLabel>{t("formMessage")}</FormLabel>
 							<FormControl>
 								<Textarea
-									placeholder={t("formMessagePlaceholder")}
 									className="min-h-[150px]"
+									placeholder={t("formMessagePlaceholder")}
 									{...field}
 								/>
 							</FormControl>
@@ -134,7 +134,7 @@ export default function ContactForm() {
 					</div>
 				)}
 
-				<Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
+				<Button className="w-full sm:w-auto" disabled={isSubmitting} type="submit">
 					{isSubmitting ? (
 						<>
 							<Loader2 className="mr-2 h-4 w-4 animate-spin" />

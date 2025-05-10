@@ -1,5 +1,5 @@
 // src/app/[locale]/layout.tsx
-import { NextIntlClientProvider, hasLocale } from "next-intl";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { Navigation } from "@/features/Navigation/Navigation";
@@ -33,7 +33,8 @@ export default async function LocaleLayout({
 	// メッセージの読み込み (try-catch でエラーハンドリング)
 	let messages;
 	try {
-		messages = (await import(`../../messages/${locale}.json`)).default;
+		const imported = await import(`../../messages/${locale}.json`);
+		messages = imported.default as Record<string, string>;
 	} catch {
 		notFound();
 	}
@@ -42,7 +43,7 @@ export default async function LocaleLayout({
 		<html lang={locale} suppressHydrationWarning>
 			<head>
 				{/* パフォーマンス最適化のためのプリロード */}
-				<link rel="preload" href="/imaikosuke-icon-transparent.png" as="image" />
+				<link as="image" href="/imaikosuke-icon-transparent.png" rel="preload" />
 			</head>
 			<body
 				className={cn(
@@ -55,13 +56,13 @@ export default async function LocaleLayout({
 					<ThemeProvider
 						attribute="class"
 						defaultTheme="system"
-						enableSystem
 						disableTransitionOnChange
+						enableSystem
 					>
 						{/* 背景にわずかなグラデーションを追加 */}
 						<div
-							className="fixed inset-0 bg-gradient-to-br from-gray-50 to-gray-300 dark:from-[#090909] dark:to-[#282828] pointer-events-none"
 							aria-hidden="true"
+							className="fixed inset-0 bg-gradient-to-br from-gray-50 to-gray-300 dark:from-[#090909] dark:to-[#282828] pointer-events-none"
 						/>
 
 						<ParticleBackground />

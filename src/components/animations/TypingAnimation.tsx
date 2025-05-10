@@ -1,6 +1,33 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+
+interface TypingAnimationProps {
+	className?: string;
+	cursorClassName?: string;
+	deletingSpeed?: number;
+	pauseDuration?: number;
+	titles: string[];
+	typingSpeed?: number;
+}
+
+export function TypingAnimation({
+	className = "text-xl text-muted-foreground",
+	cursorClassName = "animate-blink",
+	deletingSpeed = 50,
+	pauseDuration = 2000,
+	titles,
+	typingSpeed = 150,
+}: TypingAnimationProps) {
+	const typedText = useTypingEffect(titles, typingSpeed, deletingSpeed, pauseDuration);
+
+	return (
+		<p className={`flex items-center ${className}`}>
+			<span className="mr-2">{typedText}</span>
+			<span className={cursorClassName}>|</span>
+		</p>
+	);
+}
 
 // タイピングアニメーション用のカスタムフック
 function useTypingEffect(
@@ -21,7 +48,7 @@ function useTypingEffect(
 			if (displayText.length < (titles[currentIndex]?.length ?? 0)) {
 				timeout = setTimeout(() => {
 					setDisplayText(
-						titles[currentIndex]?.substring(0, displayText.length + 1) ?? "",
+						titles[currentIndex]?.slice(0, Math.max(0, displayText.length + 1)) ?? "",
 					);
 				}, typingSpeed);
 			} else {
@@ -34,7 +61,7 @@ function useTypingEffect(
 			// 削除中
 			if (displayText.length > 0) {
 				timeout = setTimeout(() => {
-					setDisplayText(displayText.substring(0, displayText.length - 1));
+					setDisplayText(displayText.slice(0, Math.max(0, displayText.length - 1)));
 				}, deletingSpeed);
 			} else {
 				// 削除完了、次のテキストへ
@@ -55,31 +82,4 @@ function useTypingEffect(
 	]);
 
 	return displayText;
-}
-
-interface TypingAnimationProps {
-	titles: string[];
-	typingSpeed?: number;
-	deletingSpeed?: number;
-	pauseDuration?: number;
-	className?: string;
-	cursorClassName?: string;
-}
-
-export function TypingAnimation({
-	titles,
-	typingSpeed = 150,
-	deletingSpeed = 50,
-	pauseDuration = 2000,
-	className = "text-xl text-muted-foreground",
-	cursorClassName = "animate-blink",
-}: TypingAnimationProps) {
-	const typedText = useTypingEffect(titles, typingSpeed, deletingSpeed, pauseDuration);
-
-	return (
-		<p className={`flex items-center ${className}`}>
-			<span className="mr-2">{typedText}</span>
-			<span className={cursorClassName}>|</span>
-		</p>
-	);
 }

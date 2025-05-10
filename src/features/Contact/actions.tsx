@@ -1,6 +1,6 @@
 "use server";
 
-import { z } from "zod";
+import { type z } from "zod";
 import { Resend } from "resend";
 import { ContactFormEmail } from "@/components/email/ContactFormEmail";
 import { contactFormSchema } from "./schema";
@@ -14,40 +14,40 @@ export async function sendContactForm(formData: z.infer<typeof contactFormSchema
 
 	if (!validatedFields.success) {
 		return {
-			success: false,
 			error: "Invalid form data. Please check your inputs.",
+			success: false,
 		};
 	}
 
-	const { name, email, message } = validatedFields.data;
+	const { email, message, name } = validatedFields.data;
 
 	try {
-		const reactNode = <ContactFormEmail name={name} email={email} message={message} />;
+		const reactNode = <ContactFormEmail email={email} message={message} name={name} />;
 		const { data, error } = await resend.emails.send({
 			from: "Portfolio Contact <onboarding@resend.dev>", // You'll change this after domain verification
-			to: "imaikosuke2@gmail.com",
-			subject: `Portfolio Contact: ${name}`,
-			replyTo: email,
 			react: reactNode,
+			replyTo: email,
+			subject: `Portfolio Contact: ${name}`,
+			to: "imaikosuke2@gmail.com",
 		});
 
 		if (error) {
 			console.error("Error sending email:", error);
 			return {
-				success: false,
 				error: "Failed to send email. Please try again later.",
+				success: false,
 			};
 		}
 
 		return {
-			success: true,
 			data,
+			success: true,
 		};
 	} catch (error) {
 		console.error("Error sending email:", error);
 		return {
-			success: false,
 			error: "An unexpected error occurred. Please try again later.",
+			success: false,
 		};
 	}
 }

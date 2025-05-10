@@ -4,11 +4,11 @@ import React, { useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
 
 interface Particle {
-	x: number;
-	y: number;
 	size: number;
 	speedX: number;
 	speedY: number;
+	x: number;
+	y: number;
 }
 
 const BASE_COUNT = 80;
@@ -30,11 +30,11 @@ const NEIGHBOR_OFFSETS: [number, number][] = [
 
 export function ParticleBackground() {
 	const canvasRef = useRef<HTMLCanvasElement | null>(null);
-	const animationRef = useRef<number | null>(null);
+	const animationRef = useRef<null | number>(null);
 	const particlesRef = useRef<Particle[]>([]);
-	const mouseRef = useRef<{ x: number; y: number } | null>(null);
+	const mouseRef = useRef<null | { x: number; y: number }>(null);
 	const { theme } = useTheme();
-	const circlePathRef = useRef<Path2D | null>(null);
+	const circlePathRef = useRef<null | Path2D>(null);
 
 	useEffect(() => {
 		const canvas = canvasRef.current;
@@ -53,11 +53,11 @@ export function ParticleBackground() {
 			const particles: Particle[] = [];
 			for (let i = 0; i < count; i++) {
 				particles.push({
-					x: Math.random() * canvas.width,
-					y: Math.random() * canvas.height,
 					size: Math.random() * 2 + 0.5,
 					speedX: (Math.random() * 0.5 - 0.25) * SPEED_MULTIPLIER,
 					speedY: (Math.random() * 0.5 - 0.25) * SPEED_MULTIPLIER,
+					x: Math.random() * canvas.width,
+					y: Math.random() * canvas.height,
 				});
 			}
 			particlesRef.current = particles;
@@ -87,7 +87,7 @@ export function ParticleBackground() {
 			ctx.clearRect(0, 0, width, height);
 
 			// Build spatial grid once per frame
-			const grid = new Map<string, { x: number; y: number; bucket: Particle[] }>();
+			const grid = new Map<string, { bucket: Particle[]; x: number; y: number }>();
 			const gridSize = CONNECTION_DISTANCE;
 			for (const p of particles) {
 				const gx = Math.floor(p.x / gridSize);
@@ -97,7 +97,7 @@ export function ParticleBackground() {
 				if (cell) {
 					cell.bucket.push(p);
 				} else {
-					grid.set(key, { x: gx, y: gy, bucket: [p] });
+					grid.set(key, { bucket: [p], x: gx, y: gy });
 				}
 			}
 
@@ -135,7 +135,7 @@ export function ParticleBackground() {
 
 			// Draw connections only once per pair
 			for (const cell of grid.values()) {
-				const { x: cx, y: cy, bucket } = cell;
+				const { bucket, x: cx, y: cy } = cell;
 				for (const [ox, oy] of NEIGHBOR_OFFSETS) {
 					const neighbor = grid.get(`${cx + ox},${cy + oy}`);
 					if (!neighbor) continue;
@@ -162,21 +162,21 @@ export function ParticleBackground() {
 		// Initialize and start
 		initCanvas();
 		window.addEventListener("resize", handleResize);
-		window.addEventListener("mousemove", handleMouseMove);
+		globalThis.addEventListener("mousemove", handleMouseMove);
 		animationRef.current = requestAnimationFrame(animate);
 
 		return () => {
 			if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
 			window.removeEventListener("resize", handleResize);
-			window.removeEventListener("mousemove", handleMouseMove);
+			globalThis.removeEventListener("mousemove", handleMouseMove);
 		};
 	}, [theme]);
 
 	return (
 		<canvas
-			ref={canvasRef}
-			className="fixed inset-0 pointer-events-none z-0"
 			aria-hidden
+			className="fixed inset-0 pointer-events-none z-0"
+			ref={canvasRef}
 		/>
 	);
 }

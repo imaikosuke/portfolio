@@ -1,7 +1,7 @@
 // src/features/Navigation/NavigationList.tsx
 "use client";
 
-import { Home, User, Briefcase, Mail } from "lucide-react";
+import { Briefcase, Home, Mail, User } from "lucide-react";
 import { NavigationItem } from "./NavigationItem";
 import { NavigationToggleTheme } from "./NavigationToggleTheme";
 import { NavigationSocialLinks } from "./NavigationSocialLinks";
@@ -14,23 +14,23 @@ export function NavigationList() {
 	const routes = [
 		{
 			href: "/",
-			label: t("home"),
 			icon: Home,
+			label: t("home"),
 		},
 		{
 			href: "/about",
-			label: t("about"),
 			icon: User,
+			label: t("about"),
 		},
 		{
 			href: "/experience",
-			label: t("experience"),
 			icon: Briefcase,
+			label: t("experience"),
 		},
 		{
 			href: "/contact",
-			label: t("contact"),
 			icon: Mail,
+			label: t("contact"),
 		},
 	];
 
@@ -39,10 +39,10 @@ export function NavigationList() {
 			{/* メインメニュー項目 */}
 			{routes.map((route) => (
 				<NavigationItem
-					key={route.href}
 					href={route.href}
-					label={route.label}
 					icon={route.icon}
+					key={route.href}
+					label={route.label}
 				/>
 			))}
 
