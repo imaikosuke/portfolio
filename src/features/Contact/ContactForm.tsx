@@ -1,150 +1,159 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-	Form,
-	FormControl,
-	FormField,
-	FormItem,
-	FormLabel,
-	FormMessage,
-} from "@/components/ui/form";
-import { contactFormSchema, type ContactFormValues } from "./schema";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useForm } from "react-hook-form";
+
+import type { ContactFormValues } from "./schema";
 import { sendContactForm } from "./actions";
+import { contactFormSchema } from "./schema";
 
 export default function ContactForm() {
-	const t = useTranslations("contact");
-	const [isSubmitting, setIsSubmitting] = useState(false);
-	const [formStatus, setFormStatus] = useState<{
-		message?: string;
-		status: "error" | "idle" | "success";
-	}>({ status: "idle" });
+  const t = useTranslations("contact");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formStatus, setFormStatus] = useState<{
+    message?: string;
+    status: "error" | "idle" | "success";
+  }>({ status: "idle" });
 
-	const form = useForm<ContactFormValues>({
-		defaultValues: {
-			email: "",
-			message: "",
-			name: "",
-		},
-		resolver: zodResolver(contactFormSchema),
-	});
+  const form = useForm<ContactFormValues>({
+    defaultValues: {
+      email: "",
+      message: "",
+      name: "",
+    },
+    resolver: zodResolver(contactFormSchema),
+  });
 
-	async function onSubmit(data: ContactFormValues) {
-		setIsSubmitting(true);
-		setFormStatus({ status: "idle" });
+  async function onSubmit(data: ContactFormValues) {
+    setIsSubmitting(true);
+    setFormStatus({ status: "idle" });
 
-		try {
-			const result = await sendContactForm(data);
+    try {
+      const result = await sendContactForm(data);
 
-			if (result.success) {
-				setFormStatus({
-					message: t("formSubmitSuccess"),
-					status: "success",
-				});
-				form.reset();
-			} else {
-				setFormStatus({
-					message: result.error ?? t("formSubmitError"),
-					status: "error",
-				});
-			}
-		} catch {
-			setFormStatus({
-				message: t("formSubmitError"),
-				status: "error",
-			});
-		} finally {
-			setIsSubmitting(false);
-		}
-	}
+      if (result.success) {
+        setFormStatus({
+          message: t("formSubmitSuccess"),
+          status: "success",
+        });
+        form.reset();
+      } else {
+        setFormStatus({
+          message: result.error ?? t("formSubmitError"),
+          status: "error",
+        });
+      }
+    } catch {
+      setFormStatus({
+        message: t("formSubmitError"),
+        status: "error",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
-	return (
-		<Form {...form}>
-			<form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
-				<FormField
-					control={form.control}
-					name="name"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>{t("formName")}</FormLabel>
-							<FormControl>
-								<Input placeholder={t("formNamePlaceholder")} {...field} />
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
+  return (
+    <Form {...form}>
+      <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("formName")}</FormLabel>
+              <FormControl>
+                <Input placeholder={t("formNamePlaceholder")} {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-				<FormField
-					control={form.control}
-					name="email"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>{t("formEmail")}</FormLabel>
-							<FormControl>
-								<Input placeholder={t("formEmailPlaceholder")} type="email" {...field} />
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
+        <FormField
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("formEmail")}</FormLabel>
+              <FormControl>
+                <Input
+                  placeholder={t("formEmailPlaceholder")}
+                  type="email"
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-				<FormField
-					control={form.control}
-					name="message"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>{t("formMessage")}</FormLabel>
-							<FormControl>
-								<Textarea
-									className="min-h-[150px]"
-									placeholder={t("formMessagePlaceholder")}
-									{...field}
-								/>
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
+        <FormField
+          control={form.control}
+          name="message"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("formMessage")}</FormLabel>
+              <FormControl>
+                <Textarea
+                  className="min-h-[150px]"
+                  placeholder={t("formMessagePlaceholder")}
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-				{formStatus.status !== "idle" && (
-					<div
-						className={`p-4 rounded-md ${
-							formStatus.status === "success"
-								? "bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-300"
-								: "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-300"
-						}`}
-					>
-						<div className="flex items-center gap-2">
-							{formStatus.status === "success" ? (
-								<CheckCircle className="h-5 w-5" />
-							) : (
-								<AlertCircle className="h-5 w-5" />
-							)}
-							<p>{formStatus.message}</p>
-						</div>
-					</div>
-				)}
+        {formStatus.status !== "idle" && (
+          <div
+            className={`rounded-md p-4 ${
+              formStatus.status === "success"
+                ? "bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-300"
+                : "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-300"
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              {formStatus.status === "success" ? (
+                <CheckCircle className="h-5 w-5" />
+              ) : (
+                <AlertCircle className="h-5 w-5" />
+              )}
+              <p>{formStatus.message}</p>
+            </div>
+          </div>
+        )}
 
-				<Button className="w-full sm:w-auto" disabled={isSubmitting} type="submit">
-					{isSubmitting ? (
-						<>
-							<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-							{t("formSubmitting")}
-						</>
-					) : (
-						t("formSubmit")
-					)}
-				</Button>
-			</form>
-		</Form>
-	);
+        <Button
+          className="w-full sm:w-auto"
+          disabled={isSubmitting}
+          type="submit"
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              {t("formSubmitting")}
+            </>
+          ) : (
+            t("formSubmit")
+          )}
+        </Button>
+      </form>
+    </Form>
+  );
 }

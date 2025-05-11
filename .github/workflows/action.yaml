@@ -35,7 +35,7 @@ jobs:
         run: pnpm secretlint
 
       - name: Format check
-        run: pnpm prettier-check
+        run: pnpm format
 
       - name: Lint check
         run: pnpm lint

@@ -28,15 +28,15 @@ lint:
 
 # Run linting with auto-fix
 lint-fix:
-	pnpm lint-fix
+	pnpm lint:fix
 
 # Check formatting with Prettier
 format-check:
-	pnpm prettier-check
+	pnpm format
 
 # Fix formatting with Prettier
 format:
-	pnpm prettier-write
+	pnpm format:fix
 
 # Run secretlint to check for leaked secrets
 secret-check:
@@ -44,8 +44,7 @@ secret-check:
 
 # Cleanup
 clean:
-	rm -rf .next
-	rm -rf node_modules
+	pnpm clean
 
 # Run all checks (linting, formatting, secrets)
 check: lint format-check secret-check
