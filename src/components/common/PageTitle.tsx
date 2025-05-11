@@ -3,18 +3,18 @@
 import { motion } from "framer-motion";
 
 interface PageTitleProps {
-	title: string;
+  title: string;
 }
 
 export function PageTitle({ title }: PageTitleProps) {
-	return (
-		<motion.h1
-			animate={{ opacity: 1, y: 0 }}
-			className="text-4xl font-bold mb-8"
-			initial={{ opacity: 0, y: 30 }}
-			transition={{ duration: 0.6 }}
-		>
-			{title}
-		</motion.h1>
-	);
+  return (
+    <motion.h1
+      animate={{ opacity: 1, y: 0 }}
+      className="mb-8 text-4xl font-bold"
+      initial={{ opacity: 0, y: 30 }}
+      transition={{ duration: 0.6 }}
+    >
+      {title}
+    </motion.h1>
+  );
 }

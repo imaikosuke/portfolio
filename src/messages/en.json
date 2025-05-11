@@ -1,145 +1,145 @@
 {
-	"navigation": {
-		"home": "Home",
-		"about": "About",
-		"experience": "Experience",
-		"projects": "Projects",
-		"contact": "Contact",
-		"theme": "Theme",
-		"language": "Language",
-		"menu": "Menu"
-	},
-	"home": {
-		"greeting": "My Name is",
-		"titles": {
-			"softwareEngineer": "Software Engineer",
-			"student": "University Student",
-			"blogger": "Blogger",
-			"soloDeveloper": "Solo Developer"
-		},
-		"description": "Thank you for visiting my website! I am a fourth-year university student and software engineer. I have participated in several hackathons and internships, primarily focusing on front-end development. To enhance my technical skills, I also run a personal blog. Feel free to connect with me on social media!"
-	},
-	"about": {
-		"title": "About Me",
-		"sections": {
-			"basicProfile": "Basic Profile",
-			"whyEngineer": "Why I Became an Engineer",
-			"skills": "Skills",
-			"hobbies": "Hobbies & Talents"
-		},
-		"profile": {
-			"name": "Kosuke Imai",
-			"age": "Age",
-			"birthday": "Birthday",
-			"university": "University",
-			"universityName": "Tokyo University of Technology",
-			"location": "Location",
-			"locationValue": "Tokyo, Japan"
-		},
-		"engineer": {
-			"story": "I bought a PC for Minecraft when I entered high school, and I was exposed to video editing, 3D graphics, and programming. Among these, I became interested in how applications running on smartphones and PCs work, which led me to pursue a career as a software engineer."
-		},
-		"skills": {
-			"languages": "Programming Languages",
-			"frameworks": "Frameworks & Libraries",
-			"tools": "Tools & Development Environment"
-		},
-		"hobbies": {
-			"poker": {
-				"title": "Poker",
-				"description": "Unlike gambling in horse racing or boat racing, poker involves not only luck but also psychological warfare. I believe the biggest charm of poker is that you can turn a losing situation into a winning one. I hope to visit Las Vegas someday!"
-			},
-			"rubik": {
-				"title": "Rubik's Cube",
-				"description": "I can solve a Rubik's Cube in under 30 seconds. While it may seem impressive to those who have never tried it, it's actually quite simple, making it a cost-effective talent."
-			}
-		}
-	},
-	"experience": {
-		"title": "Experience",
-		"sections": {
-			"timeline": "Academic & Professional Timeline"
-		},
-		"experiences": {
-			"iput": {
-				"title": "Tokyo International University of Technology",
-				"organization": "University",
-				"description": "Tokyo International University of Technology is Japan's first 'Professional University of Technology' established in April 2020. It's a four-year private university, not a technical college. Key features include mandatory internships to gain practical development experience and its campus location in Cocoon Tower at Shinjuku West Gate."
-			},
-			"dip": {
-				"title": "dip Corporation",
-				"organization": "Contractor",
-				"description": "AINOW is Japan's largest AI-focused media platform operated by dip Corporation. As a writer and director, I conducted SEO analysis and implemented prompt engineering to optimize article writing efficiency. I started working here as a freshman because I wanted to learn while working."
-			},
-			"42tokyo": {
-				"title": "42Tokyo",
-				"organization": "Student",
-				"description": "42Tokyo is an engineer training institute originating from France. During the entrance examination called 'Piscine', I spent an average of 11 hours daily for 4 weeks tackling challenges using C language. I was surprised by my own dedication to the exam, which reaffirmed my aptitude for engineering."
-			},
-			"nttpc_intern": {
-				"title": "NTTPC Communications, Inc.",
-				"organization": "Intern",
-				"description": "I worked on 'mazucoco', a web service portal site for contracted clients. Development proceeded with a team structure utilizing test-driven development and pair programming."
-			},
-			"michibiku": {
-				"title": "Michibiku Group Inc.",
-				"organization": "Contractor",
-				"description": "Michibiku Group is a startup founded by students. I developed a recruitment scouting support service utilizing generative AI, implemented RPA for business automation, and built workflows with Dify."
-			},
-			"live_excitement_hackathon": {
-				"title": "Live Excitement Products Hackathon Tokyo",
-				"organization": "Hackathon",
-				"description": "I independently developed and participated with an online web game where players guess answers to each other's questions. People who played it at the venue gave feedback like 'It creates communication between people!' and 'I thought this would definitely be exciting to play with friends!' The judges appreciated the UI/UX utilizing generative AI, and I received the grand prize."
-			},
-			"layerx_intern": {
-				"title": "LayerX Inc.",
-				"organization": "Intern",
-				"description": "I participated in LayerX's first-ever summer internship for software engineers. The first half consisted of lectures on LayerX's core values and full-stack development explanations, while the second half involved team development in a hackathon-like format where we applied what we learned through practical output."
-			},
-			"mercari_hackathon": {
-				"title": "Mercari AI/LLM Hackathon",
-				"organization": "Hackathon",
-				"description": "I participated in a hackathon hosted by Mercari Inc. The theme was 'Update Mercari's products and features using generative AI/LLM,' and we developed new features for the existing flea market app. Our team consisted of five people: three engineers, one UI/UX designer, and one prompt designer."
-			},
-			"kiei": {
-				"title": "Kiei Inc.",
-				"organization": "Contractor",
-				"description": "Kiei Inc. is a student-founded startup providing custom AI solution development. I worked as the lead developer on two PoC projects. In the first project, I developed an AI chatbot that reproduces a specific person's phrasing and knowledge. In the second project, I was responsible for developing a matching platform between students and companies for a client in the human resources industry."
-			},
-			"geekten_final": {
-				"title": "Geek-Ten 2024",
-				"organization": "Hackathon",
-				"description": "Geek-Ten is Japan's largest pitch contest for aspiring student engineers, designed to promote output. I participated with a team of four people who all attended different universities and whom I met at a hackathon. We advanced to the finals and got to present at TOKYO NODE HALL, which was an incredibly valuable experience."
-			},
-			"gdg_devfest": {
-				"title": "Google Developer Group DevFest Tokyo 2024",
-				"organization": "Speaker",
-				"description": "GDG DevFest Tokyo is a developer event where you can learn the latest information and practical know-how about Google technologies. As a student speaker, I was responsible for a session on 'Building and Utilizing ChatBots for Q&A with Google Technology and RAG'."
-			},
-			"mapbox_collab": {
-				"title": "Mapbox Japan LLC",
-				"organization": "Industry-Academia Collaboration",
-				"description": "I'm working on an industry-academia collaboration with Mapbox Japan LLC. We're developing a new platform web application that embeds location information in documents to integrate with Mapbox maps."
-			},
-			"mercari_intern": {
-				"title": "Mercari, Inc.",
-				"organization": "Intern",
-				"description": "I interned as a front-end engineer for Mercari Hallo at Mercari, Inc. It was an honor to participate right at the 1-year anniversary of its launch. Compared to my previous experiences with hackathons and short-term internships, this allowed me to learn skills that are more in demand in professional practice."
-			}
-		}
-	},
-	"contact": {
-		"title": "Contact",
-		"description": "Feel free to get in touch with me. I'd love to hear from you!",
-		"formName": "Name",
-		"formNamePlaceholder": "Enter your name",
-		"formEmail": "Email",
-		"formEmailPlaceholder": "Enter your email address",
-		"formMessage": "Message",
-		"formMessagePlaceholder": "Your message...",
-		"formSubmit": "Send Message",
-		"formSubmitting": "Sending...",
-		"formSubmitSuccess": "Your message has been sent successfully! I'll get back to you soon.",
-		"formSubmitError": "Failed to send message. Please try again later."
-	}
+  "navigation": {
+    "home": "Home",
+    "about": "About",
+    "experience": "Experience",
+    "projects": "Projects",
+    "contact": "Contact",
+    "theme": "Theme",
+    "language": "Language",
+    "menu": "Menu"
+  },
+  "home": {
+    "greeting": "My Name is",
+    "titles": {
+      "softwareEngineer": "Software Engineer",
+      "student": "University Student",
+      "blogger": "Blogger",
+      "soloDeveloper": "Solo Developer"
+    },
+    "description": "Thank you for visiting my website! I am a fourth-year university student and software engineer. I have participated in several hackathons and internships, primarily focusing on front-end development. To enhance my technical skills, I also run a personal blog. Feel free to connect with me on social media!"
+  },
+  "about": {
+    "title": "About Me",
+    "sections": {
+      "basicProfile": "Basic Profile",
+      "whyEngineer": "Why I Became an Engineer",
+      "skills": "Skills",
+      "hobbies": "Hobbies & Talents"
+    },
+    "profile": {
+      "name": "Kosuke Imai",
+      "age": "Age",
+      "birthday": "Birthday",
+      "university": "University",
+      "universityName": "Tokyo University of Technology",
+      "location": "Location",
+      "locationValue": "Tokyo, Japan"
+    },
+    "engineer": {
+      "story": "I bought a PC for Minecraft when I entered high school, and I was exposed to video editing, 3D graphics, and programming. Among these, I became interested in how applications running on smartphones and PCs work, which led me to pursue a career as a software engineer."
+    },
+    "skills": {
+      "languages": "Programming Languages",
+      "frameworks": "Frameworks & Libraries",
+      "tools": "Tools & Development Environment"
+    },
+    "hobbies": {
+      "poker": {
+        "title": "Poker",
+        "description": "Unlike gambling in horse racing or boat racing, poker involves not only luck but also psychological warfare. I believe the biggest charm of poker is that you can turn a losing situation into a winning one. I hope to visit Las Vegas someday!"
+      },
+      "rubik": {
+        "title": "Rubik's Cube",
+        "description": "I can solve a Rubik's Cube in under 30 seconds. While it may seem impressive to those who have never tried it, it's actually quite simple, making it a cost-effective talent."
+      }
+    }
+  },
+  "experience": {
+    "title": "Experience",
+    "sections": {
+      "timeline": "Academic & Professional Timeline"
+    },
+    "experiences": {
+      "iput": {
+        "title": "Tokyo International University of Technology",
+        "organization": "University",
+        "description": "Tokyo International University of Technology is Japan's first 'Professional University of Technology' established in April 2020. It's a four-year private university, not a technical college. Key features include mandatory internships to gain practical development experience and its campus location in Cocoon Tower at Shinjuku West Gate."
+      },
+      "dip": {
+        "title": "dip Corporation",
+        "organization": "Contractor",
+        "description": "AINOW is Japan's largest AI-focused media platform operated by dip Corporation. As a writer and director, I conducted SEO analysis and implemented prompt engineering to optimize article writing efficiency. I started working here as a freshman because I wanted to learn while working."
+      },
+      "42tokyo": {
+        "title": "42Tokyo",
+        "organization": "Student",
+        "description": "42Tokyo is an engineer training institute originating from France. During the entrance examination called 'Piscine', I spent an average of 11 hours daily for 4 weeks tackling challenges using C language. I was surprised by my own dedication to the exam, which reaffirmed my aptitude for engineering."
+      },
+      "nttpc_intern": {
+        "title": "NTTPC Communications, Inc.",
+        "organization": "Intern",
+        "description": "I worked on 'mazucoco', a web service portal site for contracted clients. Development proceeded with a team structure utilizing test-driven development and pair programming."
+      },
+      "michibiku": {
+        "title": "Michibiku Group Inc.",
+        "organization": "Contractor",
+        "description": "Michibiku Group is a startup founded by students. I developed a recruitment scouting support service utilizing generative AI, implemented RPA for business automation, and built workflows with Dify."
+      },
+      "live_excitement_hackathon": {
+        "title": "Live Excitement Products Hackathon Tokyo",
+        "organization": "Hackathon",
+        "description": "I independently developed and participated with an online web game where players guess answers to each other's questions. People who played it at the venue gave feedback like 'It creates communication between people!' and 'I thought this would definitely be exciting to play with friends!' The judges appreciated the UI/UX utilizing generative AI, and I received the grand prize."
+      },
+      "layerx_intern": {
+        "title": "LayerX Inc.",
+        "organization": "Intern",
+        "description": "I participated in LayerX's first-ever summer internship for software engineers. The first half consisted of lectures on LayerX's core values and full-stack development explanations, while the second half involved team development in a hackathon-like format where we applied what we learned through practical output."
+      },
+      "mercari_hackathon": {
+        "title": "Mercari AI/LLM Hackathon",
+        "organization": "Hackathon",
+        "description": "I participated in a hackathon hosted by Mercari Inc. The theme was 'Update Mercari's products and features using generative AI/LLM,' and we developed new features for the existing flea market app. Our team consisted of five people: three engineers, one UI/UX designer, and one prompt designer."
+      },
+      "kiei": {
+        "title": "Kiei Inc.",
+        "organization": "Contractor",
+        "description": "Kiei Inc. is a student-founded startup providing custom AI solution development. I worked as the lead developer on two PoC projects. In the first project, I developed an AI chatbot that reproduces a specific person's phrasing and knowledge. In the second project, I was responsible for developing a matching platform between students and companies for a client in the human resources industry."
+      },
+      "geekten_final": {
+        "title": "Geek-Ten 2024",
+        "organization": "Hackathon",
+        "description": "Geek-Ten is Japan's largest pitch contest for aspiring student engineers, designed to promote output. I participated with a team of four people who all attended different universities and whom I met at a hackathon. We advanced to the finals and got to present at TOKYO NODE HALL, which was an incredibly valuable experience."
+      },
+      "gdg_devfest": {
+        "title": "Google Developer Group DevFest Tokyo 2024",
+        "organization": "Speaker",
+        "description": "GDG DevFest Tokyo is a developer event where you can learn the latest information and practical know-how about Google technologies. As a student speaker, I was responsible for a session on 'Building and Utilizing ChatBots for Q&A with Google Technology and RAG'."
+      },
+      "mapbox_collab": {
+        "title": "Mapbox Japan LLC",
+        "organization": "Industry-Academia Collaboration",
+        "description": "I'm working on an industry-academia collaboration with Mapbox Japan LLC. We're developing a new platform web application that embeds location information in documents to integrate with Mapbox maps."
+      },
+      "mercari_intern": {
+        "title": "Mercari, Inc.",
+        "organization": "Intern",
+        "description": "I interned as a front-end engineer for Mercari Hallo at Mercari, Inc. It was an honor to participate right at the 1-year anniversary of its launch. Compared to my previous experiences with hackathons and short-term internships, this allowed me to learn skills that are more in demand in professional practice."
+      }
+    }
+  },
+  "contact": {
+    "title": "Contact",
+    "description": "Feel free to get in touch with me. I'd love to hear from you!",
+    "formName": "Name",
+    "formNamePlaceholder": "Enter your name",
+    "formEmail": "Email",
+    "formEmailPlaceholder": "Enter your email address",
+    "formMessage": "Message",
+    "formMessagePlaceholder": "Your message...",
+    "formSubmit": "Send Message",
+    "formSubmitting": "Sending...",
+    "formSubmitSuccess": "Your message has been sent successfully! I'll get back to you soon.",
+    "formSubmitError": "Failed to send message. Please try again later."
+  }
 }
