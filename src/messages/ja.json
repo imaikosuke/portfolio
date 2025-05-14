@@ -24,8 +24,9 @@
     "sections": {
       "basicProfile": "基本プロフィール",
       "whyEngineer": "なぜエンジニアを目指したのか",
-      "skills": "主な使用技術",
-      "hobbies": "趣味・特技"
+      "technology": "主な使用技術",
+      "hobby": "趣味",
+      "skill": "特技"
     },
     "profile": {
       "name": "今井 宏輔",
