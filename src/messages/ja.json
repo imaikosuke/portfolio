@@ -24,7 +24,7 @@
     "sections": {
       "basicProfile": "基本プロフィール",
       "whyEngineer": "なぜエンジニアを目指したのか",
-      "skills": "スキルセット",
+      "skills": "主な使用技術",
       "hobbies": "趣味・特技"
     },
     "profile": {
@@ -40,9 +40,7 @@
       "story": "高校入学と同時にMinecraftのためにPCを買ったが、他にも動画編集、3DCG、プログラミングに触れました。その中で、スマートフォンやPCで動いているアプリケーションはどのような仕組みになっているのだろうと興味を持ち、ソフトウェアエンジニアを目指すようになりました。"
     },
     "skills": {
-      "languages": "プログラミング言語",
-      "frameworks": "フレームワーク・ライブラリ",
-      "tools": "ツール・開発環境"
+      "experienceYear": "年"
     },
     "hobbies": {
       "poker": {

@@ -24,7 +24,7 @@
     "sections": {
       "basicProfile": "Basic Profile",
       "whyEngineer": "Why I Became an Engineer",
-      "skills": "Skills",
+      "skills": "Main Skills",
       "hobbies": "Hobbies & Talents"
     },
     "profile": {
@@ -40,9 +40,7 @@
       "story": "I bought a PC for Minecraft when I entered high school, and I was exposed to video editing, 3D graphics, and programming. Among these, I became interested in how applications running on smartphones and PCs work, which led me to pursue a career as a software engineer."
     },
     "skills": {
-      "languages": "Programming Languages",
-      "frameworks": "Frameworks & Libraries",
-      "tools": "Tools & Development Environment"
+      "experienceYear": "year"
     },
     "hobbies": {
       "poker": {
