@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Section from "@/components/common/Section";
-import { Badge } from "@/components/ui/badge";
+import SkillList from "@/features/Skill/SkillList";
 import { routing } from "@/i18n/routing";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
@@ -13,31 +13,6 @@ export default async function AboutPage({
   setRequestLocale(locale);
 
   const t = await getTranslations("about");
-
-  // Programming Languages
-  const languages = ["TypeScript", "JavaScript", "Python", "Go", "Java", "SQL"];
-
-  // Frameworks & Libraries
-  const frameworks = [
-    "React",
-    "Next.js",
-    "Node.js",
-    "Express",
-    "Django",
-    "Spring Boot",
-    "TailwindCSS",
-  ];
-
-  // Tools & Development Environment
-  const tools = [
-    "Git",
-    "Docker",
-    "AWS",
-    "Firebase",
-    "VS Code",
-    "GitHub Actions",
-    "Figma",
-  ];
 
   return (
     <div className="container px-4 py-12 md:px-6">
@@ -90,45 +65,7 @@ export default async function AboutPage({
 
       {/* Skills */}
       <Section title={t("sections.skills")}>
-        {/* Programming Languages */}
-        <div className="mb-6">
-          <h3 className="mb-2 text-lg font-semibold">
-            {t("skills.languages")}
-          </h3>
-          <div className="flex flex-wrap">
-            {languages.map((lang) => (
-              <Badge className="mr-2 mb-2" key={lang} variant="secondary">
-                {lang}
-              </Badge>
-            ))}
-          </div>
-        </div>
-
-        {/* Frameworks & Libraries */}
-        <div className="mb-6">
-          <h3 className="mb-2 text-lg font-semibold">
-            {t("skills.frameworks")}
-          </h3>
-          <div className="flex flex-wrap">
-            {frameworks.map((framework) => (
-              <Badge className="mr-2 mb-2" key={framework} variant="secondary">
-                {framework}
-              </Badge>
-            ))}
-          </div>
-        </div>
-
-        {/* Tools & Development Environment */}
-        <div>
-          <h3 className="mb-2 text-lg font-semibold">{t("skills.tools")}</h3>
-          <div className="flex flex-wrap">
-            {tools.map((tool) => (
-              <Badge className="mr-2 mb-2" key={tool} variant="secondary">
-                {tool}
-              </Badge>
-            ))}
-          </div>
-        </div>
+        <SkillList />
       </Section>
 
       {/* Hobbies */}
