@@ -64,7 +64,7 @@ export default function RubiksCube() {
         <Center>
           <Model />
         </Center>
-        <OrbitControls />
+        <OrbitControls enableZoom={false} enablePan={false} />
       </Suspense>
     </Canvas>
   );
