@@ -24,8 +24,9 @@
     "sections": {
       "basicProfile": "Basic Profile",
       "whyEngineer": "Why I Became an Engineer",
-      "skills": "Main Skills",
-      "hobbies": "Hobbies & Talents"
+      "technology": "Main Technologies",
+      "hobby": "Hobby",
+      "skill": "Skill"
     },
     "profile": {
       "name": "Kosuke Imai",

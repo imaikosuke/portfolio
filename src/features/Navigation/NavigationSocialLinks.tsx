@@ -1,18 +1,19 @@
 // src/features/Navigation/NavigationSocialLinks.tsx
 "use client";
 
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Github, Instagram, Linkedin, Twitter } from "lucide-react";
 
 interface SocialLink {
   href: string;
-  icon: React.ElementType;
+  icon: LucideIcon;
   label: string;
 }
 
 const socialLinks: SocialLink[] = [
   {
-    href: "https://twitter.com/imai_code",
+    href: "https://twitter.com/imaikosuke_",
     icon: Twitter,
     label: "X (Twitter)",
   },
