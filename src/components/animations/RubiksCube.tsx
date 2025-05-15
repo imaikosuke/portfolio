@@ -54,9 +54,9 @@ export default function RubiksCube() {
       shadows
     >
       {/* Lights */}
-      <hemisphereLight color="#ffffff" groundColor="#444444" intensity={0.9} />
-      <directionalLight position={[25, 25, 25]} intensity={2} castShadow />
-      <ambientLight intensity={0.9} />
+      <hemisphereLight color="#ffffff" groundColor="#444444" intensity={1.2} />
+      <directionalLight position={[15, 15, 15]} intensity={2.5} castShadow />
+      <ambientLight intensity={1.2} />
 
       {/* Model */}
       <Suspense fallback={null}>
