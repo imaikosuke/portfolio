@@ -1,5 +1,6 @@
 import Image from "next/image";
 import PlayingCardsFanAnimation from "@/components/animations/PlayingCardsAnimation";
+import RubiksCube from "@/components/animations/RubiksCube";
 import Section from "@/components/common/Section";
 import SkillList from "@/features/Skill/SkillList";
 import { routing } from "@/i18n/routing";
@@ -64,7 +65,7 @@ export default async function AboutPage({
         </p>
       </Section>
 
-      {/* Skills */}
+      {/* Technology */}
       <Section title={t("sections.technology")}>
         <SkillList />
       </Section>
@@ -90,12 +91,19 @@ export default async function AboutPage({
       {/* Skill */}
       <Section title={t("sections.skill")}>
         {/* Rubik's Cube */}
-        <h3 className="mb-2 text-xl font-semibold">
-          {t("hobbies.rubik.title")}
-        </h3>
-        <p className="text-muted-foreground">
-          {t("hobbies.rubik.description")}
-        </p>
+        <div className="flex flex-col gap-8 md:flex-row md:items-center">
+          <div className="flex-1">
+            <h3 className="mb-2 text-xl font-semibold">
+              {t("hobbies.rubik.title")}
+            </h3>
+            <p className="text-muted-foreground">
+              {t("hobbies.rubik.description")}
+            </p>
+          </div>
+          <div className="h-[300px] flex-1">
+            <RubiksCube />
+          </div>
+        </div>
       </Section>
     </div>
   );
