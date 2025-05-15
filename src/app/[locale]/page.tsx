@@ -69,7 +69,7 @@ export default async function Home({
               </Button>
               <Button asChild size="icon" variant="outline">
                 <a
-                  href="https://twitter.com/imai_code"
+                  href="https://twitter.com/imaikosuke_"
                   rel="noopener noreferrer"
                   target="_blank"
                 >
