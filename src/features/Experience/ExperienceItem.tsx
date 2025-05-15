@@ -1,12 +1,14 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
+import { motion, useInView } from "framer-motion";
 
 export interface ExperienceItemProps {
   date: string;
   description: string;
-  imageSrc: string | undefined; // Optional image source
+  imageSrc: string | undefined;
   index: number;
   organization: string;
   title: string;
@@ -20,31 +22,34 @@ export function ExperienceItem({
   organization,
   title,
 }: ExperienceItemProps) {
-  // Format date to display in diagonal layout if it contains a hyphen
-  const formattedDate = date.includes("-") ? (
-    <div className="flex flex-col">
-      <div className="mb-1 text-left">{date.split("-")[0]?.trim() ?? ""}</div>
-      <div className="text-right">- {date.split("-")[1]?.trim() ?? ""}</div>
-    </div>
-  ) : (
-    date
-  );
+  const isEven = index % 2 === 0;
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
+
+  const variants = {
+    hidden: {
+      opacity: 0,
+      x: isEven ? -50 : 50,
+    },
+    visible: {
+      opacity: 1,
+      x: 0,
+      transition: {
+        duration: 0.8,
+        ease: "easeOut",
+      },
+    },
+  };
 
   return (
     <motion.div
-      className="flex"
-      initial={{ opacity: 0, y: 50 }}
-      transition={{ delay: index * 0.1, duration: 0.5 }}
-      viewport={{ margin: "-100px", once: true }}
-      whileInView={{ opacity: 1, y: 0 }}
+      ref={ref}
+      className="relative flex w-full items-center"
+      initial="hidden"
+      animate={isInView ? "visible" : "hidden"}
+      variants={variants}
     >
-      {/* Date on the left side with diagonal layout for ranges */}
-      <div className="text-muted-foreground w-24 pt-4 pr-4 text-sm font-medium md:w-32">
-        {formattedDate}
-      </div>
-
-      {/* Content on the right side */}
-      <div className="ml-6 flex-1 py-4">
+      <div className={cn("w-[48%]", isEven ? "ml-auto pl-8" : "mr-auto pr-8")}>
         <motion.div
           className="bg-card rounded-lg p-5 shadow-sm dark:bg-zinc-800/50"
           transition={{ stiffness: 300, type: "spring" }}
@@ -62,6 +67,10 @@ export function ExperienceItem({
               />
             </div>
           )}
+
+          <div className="text-muted-foreground mb-3 text-sm font-medium">
+            {date}
+          </div>
 
           <div className="flex flex-wrap items-start justify-between gap-2">
             <h3 className="text-lg font-medium">{title}</h3>

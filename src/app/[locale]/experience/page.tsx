@@ -15,7 +15,7 @@ export default async function ExperiencePage({
   const t = await getTranslations("experience");
 
   return (
-    <div className="container px-4 py-12 md:px-6">
+    <div className="container py-12">
       <PageTitle title={t("title")} />
       <Section title={t("sections.timeline")}>
         <ExperienceTimeline />
