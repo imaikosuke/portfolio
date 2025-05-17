@@ -19,11 +19,11 @@ export default function ExperienceTimeline() {
   return (
     <div className="relative mx-auto min-h-screen" ref={containerRef}>
       {/* Base timeline line (gray) */}
-      <div className="absolute top-0 bottom-0 left-1/2 z-0 w-0.5 -translate-x-1/2 bg-zinc-300 dark:bg-zinc-700" />
+      <div className="absolute top-0 bottom-0 left-1/2 z-0 hidden w-0.5 -translate-x-1/2 bg-zinc-300 lg:block dark:bg-zinc-700" />
 
       {/* Progress timeline line (blue) */}
       <motion.div
-        className="absolute top-0 left-1/2 z-[1] w-0.5 -translate-x-1/2 bg-blue-500"
+        className="absolute top-0 left-1/2 z-[1] hidden w-0.5 -translate-x-1/2 bg-blue-500 lg:block"
         style={{
           scaleY: scrollYProgress,
           height: "100%",

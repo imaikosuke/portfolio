@@ -29,11 +29,11 @@ export function ExperienceTimelineItem({
 
   return (
     <div
-      className={`relative ${index !== 0 ? "-mt-32" : ""}`}
+      className={`relative ${index !== 0 ? "mt-8 lg:-mt-32" : ""}`}
       key={`${experience.title}-${index}`}
     >
       {/* Circle and horizontal line container */}
-      <div className="absolute top-1/2 left-1/2 z-20 -translate-x-1/2 -translate-y-1/2 transform">
+      <div className="absolute top-1/2 left-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 transform lg:block">
         {/* Circle */}
         <div className="dark:bg-background border-primary relative h-4 w-4 rounded-full border-2 bg-white" />
 
