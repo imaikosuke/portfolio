@@ -17,7 +17,7 @@ export default async function AboutPage({
   const t = await getTranslations("about");
 
   return (
-    <div className="container px-4 py-12 md:px-6">
+    <div className="container py-12">
       <h1 className="mb-8 text-4xl font-bold">{t("title")}</h1>
 
       {/* Basic Profile */}
