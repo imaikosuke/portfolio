@@ -49,7 +49,12 @@ export function ExperienceItem({
       animate={isInView ? "visible" : "hidden"}
       variants={variants}
     >
-      <div className={cn("w-[48%]", isEven ? "ml-auto pl-8" : "mr-auto pr-8")}>
+      <div
+        className={cn(
+          "w-full px-4 lg:w-[48%]",
+          isEven ? "lg:ml-auto lg:pl-8" : "lg:mr-auto lg:pr-8",
+        )}
+      >
         <motion.div
           className="bg-card rounded-lg p-5 shadow-sm dark:bg-zinc-800/50"
           transition={{ stiffness: 300, type: "spring" }}

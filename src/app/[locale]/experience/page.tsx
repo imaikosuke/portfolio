@@ -1,4 +1,3 @@
-import { PageTitle } from "@/components/common/PageTitle";
 import Section from "@/components/common/Section";
 import ExperienceTimeline from "@/features/Experience/ExperienceTimeline";
 import { routing } from "@/i18n/routing";
@@ -16,7 +15,7 @@ export default async function ExperiencePage({
 
   return (
     <div className="container py-12">
-      <PageTitle title={t("title")} />
+      <h1 className="mb-8 text-4xl font-bold">{t("title")}</h1>
       <Section title={t("sections.timeline")}>
         <ExperienceTimeline />
       </Section>
