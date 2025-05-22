@@ -18,8 +18,36 @@ import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 
 import type { ContactFormValues } from "./schema";
-import { sendContactForm } from "./actions";
 import { contactFormSchema } from "./schema";
+
+type ContactFormResponse = {
+  id: string;
+  error?: string;
+};
+
+async function sendContactForm(
+  data: ContactFormValues,
+): Promise<ContactFormResponse> {
+  const response = await fetch("/api/contact-email", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: "Portfolio Contact <onboarding@imaikosuke.com>",
+      to: "imaikosuke2@gmail.com",
+      name: data.name,
+      email: data.email,
+      message: data.message,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to send contact form");
+  }
+
+  return response.json() as Promise<ContactFormResponse>;
+}
 
 export default function ContactForm() {
   const t = useTranslations("contact");
@@ -45,7 +73,7 @@ export default function ContactForm() {
     try {
       const result = await sendContactForm(data);
 
-      if (result.success) {
+      if (result.id) {
         setFormStatus({
           message: t("formSubmitSuccess"),
           status: "success",
@@ -53,7 +81,7 @@ export default function ContactForm() {
         form.reset();
       } else {
         setFormStatus({
-          message: result.error ?? t("formSubmitError"),
+          message: t("formSubmitError"),
           status: "error",
         });
       }
@@ -75,9 +103,15 @@ export default function ContactForm() {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t("formName")}</FormLabel>
+              <FormLabel className="text-base font-medium">
+                {t("formName")}
+              </FormLabel>
               <FormControl>
-                <Input placeholder={t("formNamePlaceholder")} {...field} />
+                <Input
+                  className="transition-all focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
+                  placeholder={t("formNamePlaceholder")}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -89,9 +123,12 @@ export default function ContactForm() {
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t("formEmail")}</FormLabel>
+              <FormLabel className="text-base font-medium">
+                {t("formEmail")}
+              </FormLabel>
               <FormControl>
                 <Input
+                  className="transition-all focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
                   placeholder={t("formEmailPlaceholder")}
                   type="email"
                   {...field}
@@ -107,10 +144,12 @@ export default function ContactForm() {
           name="message"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t("formMessage")}</FormLabel>
+              <FormLabel className="text-base font-medium">
+                {t("formMessage")}
+              </FormLabel>
               <FormControl>
                 <Textarea
-                  className="min-h-[150px]"
+                  className="min-h-[150px] resize-none transition-all focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
                   placeholder={t("formMessagePlaceholder")}
                   {...field}
                 />
@@ -122,7 +161,7 @@ export default function ContactForm() {
 
         {formStatus.status !== "idle" && (
           <div
-            className={`rounded-md p-4 ${
+            className={`rounded-lg p-4 transition-all duration-300 ease-in-out ${
               formStatus.status === "success"
                 ? "bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-300"
                 : "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-300"
@@ -140,7 +179,7 @@ export default function ContactForm() {
         )}
 
         <Button
-          className="w-full sm:w-auto"
+          className="w-full hover:cursor-pointer sm:w-auto"
           disabled={isSubmitting}
           type="submit"
         >
