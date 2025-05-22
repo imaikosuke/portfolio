@@ -18,8 +18,36 @@ import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 
 import type { ContactFormValues } from "./schema";
-import { sendContactForm } from "./actions";
 import { contactFormSchema } from "./schema";
+
+type ContactFormResponse = {
+  id: string;
+  error?: string;
+};
+
+async function sendContactForm(
+  data: ContactFormValues,
+): Promise<ContactFormResponse> {
+  const response = await fetch("/api/contact-email", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: "Portfolio Contact <onboarding@imaikosuke.com>",
+      to: "imaikosuke2@gmail.com",
+      name: data.name,
+      email: data.email,
+      message: data.message,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to send contact form");
+  }
+
+  return response.json() as Promise<ContactFormResponse>;
+}
 
 export default function ContactForm() {
   const t = useTranslations("contact");
@@ -45,7 +73,7 @@ export default function ContactForm() {
     try {
       const result = await sendContactForm(data);
 
-      if (result.success) {
+      if (result.id) {
         setFormStatus({
           message: t("formSubmitSuccess"),
           status: "success",
@@ -53,7 +81,7 @@ export default function ContactForm() {
         form.reset();
       } else {
         setFormStatus({
-          message: result.error ?? t("formSubmitError"),
+          message: t("formSubmitError"),
           status: "error",
         });
       }
