@@ -19,6 +19,7 @@ const MOUSE_RADIUS_SQ = MOUSE_RADIUS * MOUSE_RADIUS;
 const TARGET_FPS = 30;
 const FRAME_INTERVAL = 1000 / TARGET_FPS;
 const SPEED_MULTIPLIER = 1.5;
+const MAX_FRAME_SKIP = 3;
 
 // Only check connections in these relative cell offsets to avoid duplicate draws
 const NEIGHBOR_OFFSETS: [number, number][] = [
@@ -76,8 +77,14 @@ export function ParticleBackground() {
     const animate = (time: number) => {
       animationRef.current = requestAnimationFrame(animate);
       const delta = time - lastTime;
+
+      // フレームスキップの処理
       if (delta < FRAME_INTERVAL) return;
-      lastTime = time;
+      const frameSkip = Math.min(
+        Math.floor(delta / FRAME_INTERVAL),
+        MAX_FRAME_SKIP,
+      );
+      lastTime = time - (delta % FRAME_INTERVAL);
 
       const width = canvas.width;
       const height = canvas.height;
@@ -125,9 +132,9 @@ export function ParticleBackground() {
           }
         }
 
-        // Move with wrapping
-        p.x = (p.x + p.speedX + width) % width;
-        p.y = (p.y + p.speedY + height) % height;
+        // Move with wrapping and apply frame skip
+        p.x = (p.x + p.speedX * frameSkip + width) % width;
+        p.y = (p.y + p.speedY * frameSkip + height) % height;
 
         // Draw particle using cached Path2D
         ctx.save();
