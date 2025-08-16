@@ -39,7 +39,7 @@ export default async function AboutPage({
             <h3 className="mb-2 text-xl font-semibold">{t("profile.name")}</h3>
             <ul className="text-muted-foreground space-y-2">
               <li>
-                <span className="font-medium">{t("profile.age")}:</span> 22
+                <span className="font-medium">{t("profile.age")}:</span> 21
               </li>
               <li>
                 <span className="font-medium">{t("profile.birthday")}:</span>{" "}
