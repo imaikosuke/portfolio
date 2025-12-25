@@ -1,7 +1,7 @@
 # Portfolio Project Makefile
 # Requires pnpm to be installed
 
-.PHONY: all install dev build start lint lint-fix format-check format clean check secret-check help tree
+.PHONY: all install dev build start lint lint-fix format-check format clean check secret-check help
 
 # Default target
 all: help
@@ -49,20 +49,9 @@ clean:
 # Run all checks (linting, formatting, secrets)
 check: lint format-check secret-check
 
-# Generate a tree structure and package.json content in llm.txt file, then copy to clipboard
-tree:
-	echo "# Project Directory Structure" > llm.txt
-	tree . -a -I "node_modules|.next|.git|public" >> llm.txt
-	echo "\n\n# package.json Contents\n" >> llm.txt
-	cat package.json >> llm.txt
-	cat llm.txt | pbcopy
-	@echo "Tree and package.json contents saved to llm.txt and copied to clipboard"
-
 # Help command
 help:
-	@echo "Portfolio Project Makefile"
-	@echo ""
-	@echo "Usage:"
+	@echo "Commands:"
 	@echo "  make install       Install dependencies"
 	@echo "  make dev           Start development server with turbopack"
 	@echo "  make build         Build production application"
@@ -74,5 +63,4 @@ help:
 	@echo "  make secret-check  Run secretlint to check for leaked secrets"
 	@echo "  make clean         Remove built artifacts and dependencies"
 	@echo "  make check         Run all checks (lint, format, secrets)"
-	@echo "  make tree          Generate a tree structure of the project"
 	@echo "  make help          Show this help message"
