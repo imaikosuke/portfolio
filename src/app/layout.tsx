@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Portfolio",
-  description: "Portfolio website",
+  title: "imaikosuke",
+  description:
+    "A personal portfolio built with Next.js + Tailwind, designed around modern Bento Grids.",
 };
 
 export default function RootLayout({
@@ -14,7 +15,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <body>{children}</body>
+      <body className="bg-background text-foreground min-h-screen antialiased">
+        {children}
+      </body>
     </html>
   );
 }
