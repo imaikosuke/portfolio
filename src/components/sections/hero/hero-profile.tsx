@@ -104,7 +104,7 @@ export function HeroProfile({
             alt={name}
             fill
             sizes="144px"
-            className="object-cover grayscale transition-all duration-300 group-hover:grayscale-0"
+            className="object-cover grayscale-0 transition-all duration-300 dark:grayscale group-hover:dark:grayscale-0"
             priority
           />
         </div>
