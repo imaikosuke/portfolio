@@ -21,7 +21,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       variant="outline"
       size="icon"
-      className={cn("rounded-full", className)}
+      className={cn("rounded-full cursor-pointer", className)}
       aria-label="Toggle theme"
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
