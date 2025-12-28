@@ -56,7 +56,7 @@ function buildSmoothQuadraticPath(points: Array<{ x: number; y: number }>) {
   return d;
 }
 
-function renderBulbSvg() {
+function renderBulbSvg(powered: boolean) {
   // Local coords: origin (0,0) is where the rope meets the socket.
   // +Y is down.
   return (
@@ -90,21 +90,24 @@ function renderBulbSvg() {
       </g>
 
       {/* Bulb glass */}
-      <g filter="url(#bulbGlow)">
+      <g filter={powered ? "url(#bulbGlow)" : undefined}>
         <path
           d="M 0 30
              C 18 30 28 44 28 60
              C 28 80 14 94 0 98
              C -14 94 -28 80 -28 60
              C -28 44 -18 30 0 30 Z"
-          fill="rgb(255 210 110 / 0.10)"
+          fill={powered ? "rgb(255 210 110 / 0.22)" : "rgb(255 210 110 / 0.06)"}
           stroke="currentColor"
-          strokeOpacity={0.22}
+          strokeOpacity={powered ? 0.28 : 0.18}
           strokeWidth={2}
         />
+        {powered ? (
+          <circle cx={0} cy={68} r={18} fill="rgb(255 235 190 / 0.25)" />
+        ) : null}
         <path
           d="M -10 45 C -18 56 -18 70 -8 82"
-          stroke="rgb(255 240 200 / 0.25)"
+          stroke={powered ? "rgb(255 240 200 / 0.35)" : "rgb(255 240 200 / 0.12)"}
           strokeWidth={3}
           strokeLinecap="round"
         />
@@ -113,11 +116,11 @@ function renderBulbSvg() {
       {/* Filament hint */}
       <path
         d="M -8 62 C -3 56 3 56 8 62"
-        stroke="rgb(255 220 140 / 0.35)"
+        stroke={powered ? "rgb(255 220 140 / 0.65)" : "rgb(255 220 140 / 0.18)"}
         strokeWidth={2.5}
         strokeLinecap="round"
         fill="none"
-        opacity={0.9}
+        opacity={powered ? 1 : 0.6}
       />
 
       {/* Small cap */}
@@ -134,10 +137,12 @@ export function HangingBulbOverlay({
   className,
   anchor = { x: 100, y: 0 },
   ropeLength = 240,
+  powered = false,
 }: {
   className?: string;
   anchor?: { x: number; y: number };
   ropeLength?: number;
+  powered?: boolean;
 }) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [draggingUi, setDraggingUi] = React.useState(false);
@@ -397,7 +402,7 @@ export function HangingBulbOverlay({
                 touchAction: "none",
               }}
             />
-            {renderBulbSvg()}
+            {renderBulbSvg(powered)}
           </g>
         </g>
       </svg>
