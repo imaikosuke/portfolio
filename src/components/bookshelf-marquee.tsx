@@ -38,7 +38,7 @@ export function BookshelfMarquee({ books }: { books: readonly BookItem[] }) {
                   alt={copy === "a" ? b.title : ""}
                   fill
                   sizes="96px"
-                  className="object-cover"
+                  className="object-cover filter transition duration-150 dark:grayscale dark:group-hover:grayscale-0"
                 />
               </div>
             </Link>
