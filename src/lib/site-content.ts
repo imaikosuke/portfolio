@@ -121,6 +121,7 @@ export const siteContent = {
         description:
           "A plugin that automatically displays the daily notes in the sidebar of Obsidian.",
         tags: ["TypeScript", "Obsidian API"],
+        href: "https://github.com/imaikosuke/obsidian-today-pane",
       },
       {
         title: "Moon Phase",
@@ -128,12 +129,14 @@ export const siteContent = {
         description:
           "A plugin that displays the phase information of the current month in Obsidian.",
         tags: ["TypeScript", "Obsidian API"],
+        href: "https://github.com/imaikosuke/obsidian-moon-phase",
       },
       {
         title: "dotfiles",
         subtitle: "CLI",
         description: "Optimized for speed and minimalistic UI with Ghostty",
         tags: ["Shell", "Zsh", "Ghostty"],
+        href: "https://github.com/imaikosuke/dotfiles",
       },
     ] satisfies ProjectItem[],
     hackathon: [
