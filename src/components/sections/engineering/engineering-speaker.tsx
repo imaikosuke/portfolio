@@ -1,9 +1,10 @@
+import type { SpeakerItem } from "@/lib/site-content";
 import { Mic } from "lucide-react";
 
 export function EngineeringSpeaker({
   speaker,
 }: {
-  speaker: readonly string[];
+  speaker: readonly SpeakerItem[];
 }) {
   return (
     <div className="space-y-3">
@@ -12,11 +13,23 @@ export function EngineeringSpeaker({
           <Mic className="text-muted-foreground size-4" />
           <h3 className="text-lg font-semibold tracking-tight">Speaker</h3>
         </div>
-        <p className="text-muted-foreground mt-1 text-sm">登壇</p>
+        <p className="text-muted-foreground mt-1 text-sm">
+          Speaking engagements
+        </p>
       </div>
       <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm">
         {speaker.map((s) => (
-          <li key={s}>{s}</li>
+          <li key={`${s.date}-${s.name}`}>
+            <a
+              href={s.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline"
+            >
+              {s.name}
+            </a>
+            <span className="text-muted-foreground"> — {s.date}</span>
+          </li>
         ))}
       </ul>
     </div>

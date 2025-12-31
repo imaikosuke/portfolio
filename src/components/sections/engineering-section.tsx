@@ -1,4 +1,9 @@
-import type { ProjectItem, TimelineItem } from "@/lib/site-content";
+import type {
+  HackathonItem,
+  ProjectItem,
+  SpeakerItem,
+  TimelineItem,
+} from "@/lib/site-content";
 import { EngineeringHackathon } from "@/components/sections/engineering/engineering-hackathon";
 import { EngineeringProjects } from "@/components/sections/engineering/engineering-projects";
 import { EngineeringSpeaker } from "@/components/sections/engineering/engineering-speaker";
@@ -13,8 +18,8 @@ export function EngineeringSection({
 }: {
   timeline: readonly TimelineItem[];
   projects: readonly ProjectItem[];
-  hackathon: readonly string[];
-  speaker: readonly string[];
+  hackathon: readonly HackathonItem[];
+  speaker: readonly SpeakerItem[];
 }) {
   return (
     <section id="engineering" className="scroll-mt-24 pt-16">

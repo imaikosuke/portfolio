@@ -31,6 +31,18 @@ export type BookItem = {
   coverUrl: string;
 };
 
+export type HackathonItem = {
+  date: string;
+  name: string;
+  url: string;
+};
+
+export type SpeakerItem = {
+  date: string;
+  name: string;
+  url: string;
+};
+
 const generateBooks = (count: number) =>
   Array.from({ length: count }).map((_, i) => ({
     id: i + 1,
@@ -125,13 +137,39 @@ export const siteContent = {
       },
     ] satisfies ProjectItem[],
     hackathon: [
-      "Raycast Hackathon",
-      "2024/11/10 Geek-Ten 2024 Hackathon",
-      "2024/09/27 – 2024/09/30 Mercari AI/LLM Hackathon",
-      "2024/08/30 Live Excitement Products Hackathon Tokyo",
-      "パーティクル検知クエスト",
-    ],
-    speaker: ["2024/11/30 Google Developer Group DevFest Tokyo 2024 Speaker"],
+      {
+        date: "2025/10/30",
+        name: "Tokyo AI Hackathon",
+        url: "https://raycast.connpass.com/event/369928/",
+      },
+      {
+        date: "2024/11/10",
+        name: "技育展2024",
+        url: "https://talent.supporterz.jp/geekten/2024/",
+      },
+      {
+        date: "2024/09/27-2024/09/30",
+        name: "Mercari AI/LLM Hackathon",
+        url: "https://note.com/imaikosuke/n/nc940976b8dbf",
+      },
+      {
+        date: "2024/08/30",
+        name: "Live Excitement Products Hackathon Tokyo",
+        url: "https://www.craftstadium.com/blog/hilight-RR240831",
+      },
+      {
+        date: "2023/12/15",
+        name: "パーティクル検知クエスト2023",
+        url: "https://42tokyo.jp/news/2023-12-22-nb2tjqr9d/",
+      },
+    ] satisfies HackathonItem[],
+    speaker: [
+      {
+        date: "2024/11/30",
+        name: "Google Developer Group DevFest Tokyo 2024",
+        url: "https://gdg-tokyo.connpass.com/event/335192/",
+      },
+    ] satisfies SpeakerItem[],
   },
   lifestyle: {
     music: {
