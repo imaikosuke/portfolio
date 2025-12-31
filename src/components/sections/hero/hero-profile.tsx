@@ -1,5 +1,8 @@
+"use client";
+
 import type { SocialLink } from "@/lib/site-content";
 import type { ComponentType } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import {
@@ -94,17 +97,40 @@ export function HeroProfile({
   socials: SocialLink[];
 }) {
   const age = calculateAge(birthDateISO);
+  const [overlayVisible, setOverlayVisible] = useState(false);
 
   return (
     <div className="flex flex-1 flex-col justify-center">
       <div className="mt-10 grid gap-8 md:grid-cols-[160px_1fr] md:items-start">
-        <div className="bg-background/30 ring-foreground/10 group relative size-36 overflow-hidden rounded-full border shadow-2xl ring-1 dark:shadow-none dark:drop-shadow-[0_0_25px_rgba(255,255,255,0.3)]">
+        <div
+          tabIndex={0}
+          onClick={() => setOverlayVisible((v) => !v)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setOverlayVisible((v) => !v);
+            }
+          }}
+          className="bg-background/30 ring-foreground/10 group relative size-36 overflow-hidden rounded-full border shadow-2xl ring-1 dark:shadow-none dark:drop-shadow-[0_0_25px_rgba(255,255,255,0.3)]"
+        >
+          {/* Base avatar image (no grayscale) */}
           <Image
             src={avatarSrc}
             alt={name}
             fill
             sizes="144px"
-            className="object-cover grayscale-0 transition-all duration-300 dark:grayscale group-hover:dark:grayscale-0"
+            className="absolute inset-0 transform-gpu rounded-full object-cover transition-all duration-300"
+            priority
+          />
+
+          {/* Hover overlay: fades in `astronut-back-icon.png` on group hover (both light/dark) */}
+          <Image
+            src="/astronut-back-icon.png"
+            alt=""
+            aria-hidden={true}
+            fill
+            sizes="144px"
+            className={`absolute inset-0 transform-gpu rounded-full object-cover transition-opacity duration-300 will-change-[opacity] group-hover:opacity-100 ${overlayVisible ? "opacity-100" : "opacity-0"}`}
             priority
           />
         </div>
