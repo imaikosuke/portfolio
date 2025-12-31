@@ -87,7 +87,7 @@ export function FloatingDock({ className }: { className?: string }) {
             </TooltipContent>
           </Tooltip>
 
-          <DrawerContent>
+          <DrawerContent className="z-9999">
             <DrawerHeader>
               <DrawerTitle>Music Player</DrawerTitle>
               <DrawerDescription>Suno demo UI (no audio yet)</DrawerDescription>
