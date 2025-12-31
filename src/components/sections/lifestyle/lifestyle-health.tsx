@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { HeartPulse } from "lucide-react";
 
 export function LifestyleHealth({
   health,
@@ -14,7 +15,12 @@ export function LifestyleHealth({
   return (
     <div id="health" className="scroll-mt-24 space-y-4">
       <div>
-        <h3 className="text-lg font-semibold tracking-tight">{health.title}</h3>
+        <div className="flex items-center gap-2">
+          <HeartPulse className="text-muted-foreground size-4" />
+          <h3 className="text-lg font-semibold tracking-tight">
+            {health.title}
+          </h3>
+        </div>
         <p className="text-muted-foreground mt-1 text-sm">
           API連携を想定したウィジェット
         </p>

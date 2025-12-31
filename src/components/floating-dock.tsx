@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/tooltip";
 import { siteContent } from "@/lib/site-content";
 import { cn } from "@/lib/utils";
-import { Book, Code2, Play, User } from "lucide-react";
+import { Code2, Coffee, Play, User } from "lucide-react";
 
 type DockItem = {
   id: string;
@@ -29,8 +29,13 @@ type DockItem = {
 
 const dockItems: DockItem[] = [
   { id: "user", label: "User", href: "#identity", Icon: User },
-  { id: "code", label: "Code", href: "#engineering", Icon: Code2 },
-  { id: "book", label: "Book", href: "#books", Icon: Book },
+  {
+    id: "engineering",
+    label: "Engineering",
+    href: "#engineering",
+    Icon: Code2,
+  },
+  { id: "lifestyle", label: "Lifestyle", href: "#lifestyle", Icon: Coffee },
 ];
 
 function DockLink({ item }: { item: DockItem }) {
