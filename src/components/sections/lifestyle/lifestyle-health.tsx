@@ -9,7 +9,6 @@ export function LifestyleHealth({
     title: string;
     readinessScore: number;
     message: string;
-    note?: string;
   };
 }) {
   return (
@@ -42,7 +41,6 @@ export function LifestyleHealth({
       </div>
       <div className="space-y-2">
         <Progress value={health.readinessScore} />
-        <div className="text-muted-foreground text-xs">{health.note}</div>
       </div>
     </div>
   );
