@@ -8,7 +8,7 @@ import { EngineeringHackathon } from "@/components/sections/engineering/engineer
 import { EngineeringProjects } from "@/components/sections/engineering/engineering-projects";
 import { EngineeringSpeaker } from "@/components/sections/engineering/engineering-speaker";
 import { EngineeringTimeline } from "@/components/sections/engineering/engineering-timeline";
-import { Sparkles } from "lucide-react";
+import { Code2 } from "lucide-react";
 
 export function EngineeringSection({
   timeline,
@@ -22,9 +22,9 @@ export function EngineeringSection({
   speaker: readonly SpeakerItem[];
 }) {
   return (
-    <section id="engineering" className="scroll-mt-24 pt-16">
+    <section id="engineering" className="pt-16">
       <div className="flex items-center gap-2">
-        <Sparkles className="text-muted-foreground size-4" />
+        <Code2 className="text-muted-foreground size-4" />
         <h2 className="text-2xl font-semibold tracking-tight">Engineering</h2>
       </div>
       <p className="text-muted-foreground mt-2 text-sm">

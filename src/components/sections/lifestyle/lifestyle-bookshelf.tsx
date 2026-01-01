@@ -10,7 +10,7 @@ export function LifestyleBookshelf({
   books: { title: string; items: readonly BookItem[]; note?: string };
 }) {
   return (
-    <div id="books" className="min-w-0 scroll-mt-24 space-y-4">
+    <div id="books" className="min-w-0 space-y-4">
       <div>
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">

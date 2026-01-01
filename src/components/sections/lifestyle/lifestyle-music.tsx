@@ -8,7 +8,7 @@ export function LifestyleMusic({
   music: { title: string; tracks: readonly MusicTrack[] };
 }) {
   return (
-    <section id="music" className="min-w-0 scroll-mt-24 space-y-4">
+    <section id="music" className="min-w-0 space-y-4">
       <div>
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">

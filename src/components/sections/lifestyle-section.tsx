@@ -18,7 +18,7 @@ export function LifestyleSection({
   music: { title: string; tracks: readonly MusicTrack[] };
 }) {
   return (
-    <section id="lifestyle" className="scroll-mt-24 pt-16">
+    <section id="lifestyle" className="pt-16">
       <div className="flex items-center gap-2">
         <Coffee className="text-muted-foreground size-4" />
         <h2 className="text-2xl font-semibold tracking-tight">Lifestyle</h2>

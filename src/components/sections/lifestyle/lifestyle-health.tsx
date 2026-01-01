@@ -12,7 +12,7 @@ export function LifestyleHealth({
   };
 }) {
   return (
-    <div id="health" className="scroll-mt-24 space-y-4">
+    <div id="health" className="space-y-4">
       <div>
         <div className="flex items-center gap-2">
           <HeartPulse className="text-muted-foreground size-4" />
