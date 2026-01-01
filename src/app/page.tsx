@@ -15,6 +15,7 @@ export default function Home() {
         <LifestyleSection
           books={siteContent.lifestyle.books}
           health={siteContent.lifestyle.health}
+          music={siteContent.lifestyle.music}
         />
       </main>
       <FloatingDock />

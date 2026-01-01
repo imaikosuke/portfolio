@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 
 import "./globals.css";
 
+import { MusicProvider } from "@/components/music-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { ThemeProvider } from "@/components/theme-provider";
+import { siteContent } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "imaikosuke",
@@ -26,10 +28,12 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <div className="flex min-h-screen flex-col">
-            <div className="flex-1">{children}</div>
-            <SiteFooter />
-          </div>
+          <MusicProvider tracks={siteContent.lifestyle.music.tracks}>
+            <div className="flex min-h-screen flex-col">
+              <div className="flex-1">{children}</div>
+              <SiteFooter />
+            </div>
+          </MusicProvider>
         </ThemeProvider>
       </body>
     </html>

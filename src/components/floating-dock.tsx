@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import {
   Drawer,
   DrawerContent,
-  DrawerDescription,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
@@ -18,7 +17,7 @@ import {
 } from "@/components/ui/tooltip";
 import { siteContent } from "@/lib/site-content";
 import { cn } from "@/lib/utils";
-import { Code2, Coffee, Play, User } from "lucide-react";
+import { Code2, Coffee, Music, User } from "lucide-react";
 
 type DockItem = {
   id: string;
@@ -83,7 +82,7 @@ export function FloatingDock({ className }: { className?: string }) {
                   className="rounded-xl"
                   aria-label="Open player"
                 >
-                  <Play />
+                  <Music />
                 </Button>
               </DrawerTrigger>
             </TooltipTrigger>
@@ -95,13 +94,9 @@ export function FloatingDock({ className }: { className?: string }) {
           <DrawerContent className="z-9999">
             <DrawerHeader>
               <DrawerTitle>Music Player</DrawerTitle>
-              <DrawerDescription>Suno demo UI (no audio yet)</DrawerDescription>
             </DrawerHeader>
             <div className="px-4 pb-6">
-              <MusicPlayer
-                tracks={siteContent.lifestyle.music.tracks}
-                note={siteContent.lifestyle.music.note}
-              />
+              <MusicPlayer tracks={siteContent.lifestyle.music.tracks} />
             </div>
           </DrawerContent>
         </Drawer>
