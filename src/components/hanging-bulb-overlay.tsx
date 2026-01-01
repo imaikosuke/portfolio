@@ -107,7 +107,9 @@ function renderBulbSvg(powered: boolean) {
         ) : null}
         <path
           d="M -10 45 C -18 56 -18 70 -8 82"
-          stroke={powered ? "rgb(255 240 200 / 0.35)" : "rgb(255 240 200 / 0.12)"}
+          stroke={
+            powered ? "rgb(255 240 200 / 0.35)" : "rgb(255 240 200 / 0.12)"
+          }
           strokeWidth={3}
           strokeLinecap="round"
         />
