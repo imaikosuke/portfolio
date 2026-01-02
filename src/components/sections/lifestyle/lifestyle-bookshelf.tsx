@@ -1,15 +1,30 @@
-import type { BookItem } from "@/lib/site-content";
+import type { BookItem, BookSeed } from "@/lib/site-content";
 import Link from "next/link";
 import { BookshelfMarquee } from "@/components/bookshelf-marquee";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { Button } from "@/components/ui/button";
 import { BookOpen } from "lucide-react";
+import { fetchGoogleBooksByIsbn } from "@/lib/google-books";
 
-export function LifestyleBookshelf({
+export async function LifestyleBookshelf({
   books,
 }: {
-  books: { title: string; items: readonly BookItem[]; note?: string };
+  books: { title: string; items: readonly BookSeed[]; note?: string };
 }) {
+  const resolved: BookItem[] = await Promise.all(
+    books.items.map(async (b) => {
+      const info = await fetchGoogleBooksByIsbn(b.isbn);
+      return {
+        id: b.id,
+        isbn: info.isbn,
+        title: info.title,
+        author: info.author,
+        coverUrl: info.coverUrl,
+        googleBooksVolumeId: info.googleBooksVolumeId,
+      };
+    }),
+  );
+
   return (
     <div id="books" className="min-w-0 space-y-4">
       <div>
@@ -33,7 +48,7 @@ export function LifestyleBookshelf({
           This is a list of books I've read.
         </SectionDescription>
       </div>
-      <BookshelfMarquee books={books.items} />
+      <BookshelfMarquee books={resolved} />
     </div>
   );
 }

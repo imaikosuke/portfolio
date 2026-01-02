@@ -28,11 +28,18 @@ export type MusicTrack = {
   license?: string;
 };
 
+export type BookSeed = {
+  id: number;
+  isbn: string;
+};
+
 export type BookItem = {
   id: number;
+  isbn: string;
   title: string;
   author: string;
   coverUrl: string;
+  googleBooksVolumeId?: string;
 };
 
 export type HackathonItem = {
@@ -47,14 +54,16 @@ export type SpeakerItem = {
   url: string;
 };
 
-const generateBooks = (count: number) =>
-  Array.from({ length: count }).map((_, i) => ({
-    id: i + 1,
-    title: `Sample Book ${i + 1}`,
-    author: `Author ${i + 1}`,
-    // placeholder covers via picsum; using seed makes them stable
-    coverUrl: `https://picsum.photos/seed/book${i + 1}/400/600`,
-  })) satisfies BookItem[];
+const readBooksIsbns = [
+  "9784041098790",
+  "9784799315323",
+  "9784297140618",
+  "9784492042694",
+  "9784774142043",
+  "9784297127473",
+  "9784295200307",
+  "9784295202905",
+] as const;
 
 export const siteContent = {
   identity: {
@@ -218,7 +227,7 @@ export const siteContent = {
     },
     books: {
       title: "Bookshelf",
-      items: generateBooks(30),
+      items: readBooksIsbns.map((isbn, i) => ({ id: i + 1, isbn })),
     },
     health: {
       title: "Health Status",

@@ -1,4 +1,4 @@
-import type { BookItem, MusicTrack } from "@/lib/site-content";
+import type { BookSeed, MusicTrack } from "@/lib/site-content";
 import H2 from "@/components/common/H2";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { LifestyleBookshelf } from "@/components/sections/lifestyle/lifestyle-bookshelf";
@@ -11,7 +11,7 @@ export function LifestyleSection({
   health,
   music,
 }: {
-  books: { title: string; items: readonly BookItem[]; note?: string };
+  books: { title: string; items: readonly BookSeed[]; note?: string };
   health: {
     title: string;
     readinessScore: number;
