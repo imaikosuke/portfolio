@@ -1,4 +1,5 @@
 import type { BookItem, MusicTrack } from "@/lib/site-content";
+import H2 from "@/components/common/H2";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { LifestyleBookshelf } from "@/components/sections/lifestyle/lifestyle-bookshelf";
 import { LifestyleHealth } from "@/components/sections/lifestyle/lifestyle-health";
@@ -21,7 +22,7 @@ export function LifestyleSection({
     <section id="lifestyle" className="pt-16">
       <div className="flex items-center gap-2">
         <Coffee className="text-muted-foreground size-4" />
-        <h2 className="text-2xl font-semibold tracking-tight">Lifestyle</h2>
+        <H2>Lifestyle</H2>
       </div>
       <SectionDescription>Music / Bookshelf / Health</SectionDescription>
       <div className="mt-10 grid gap-10">
