@@ -1,52 +1,72 @@
-import Image from "next/image";
+import type { BookItem } from "@/lib/site-content";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buttonVariants } from "@/components/ui/button";
+import { BookDetail } from "@/components/book/BookDetail";
+import { Button } from "@/components/ui/button";
+import { fetchGoogleBooksByIsbn } from "@/lib/google-books";
 import { siteContent } from "@/lib/site-content";
+import { ArrowLeft } from "lucide-react";
 
-export default async function BookDetailPage({
-  params,
-}: {
+type PageProps = {
   params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  const bookId = Number(id);
-  if (!Number.isFinite(bookId)) notFound();
+};
 
-  const book = siteContent.lifestyle.books.items.find((b) => b.id === bookId);
+async function resolveBookById(idRaw: string): Promise<BookItem | null> {
+  const id = Number(idRaw);
+  if (!Number.isFinite(id)) return null;
+
+  const seed = siteContent.lifestyle.books.items.find((b) => b.id === id);
+  if (!seed) return null;
+
+  const info = await fetchGoogleBooksByIsbn(seed.isbn);
+  return {
+    id: seed.id,
+    isbn: info.isbn,
+    title: info.title,
+    author: info.author,
+    coverUrl: info.coverUrl,
+    googleBooksVolumeId: info.googleBooksVolumeId,
+  };
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { id } = await params;
+  const book = await resolveBookById(id);
+  if (!book) return { title: "Book | imaikosuke" };
+
+  return {
+    title: `${book.title} | Books | imaikosuke`,
+    description: book.author
+      ? `${book.author} — ISBN ${book.isbn}`
+      : `ISBN ${book.isbn}`,
+  };
+}
+
+export default async function BookDetailPage({ params }: PageProps) {
+  const { id } = await params;
+  const book = await resolveBookById(id);
   if (!book) notFound();
 
   return (
-    <main className="container mx-auto px-4 py-10">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">
-            {book.title}
-          </h1>
-          <p className="text-muted-foreground mt-1 text-sm">{book.author}</p>
-        </div>
-        <Link href="/books" className={buttonVariants({ variant: "ghost" })}>
-          一覧へ戻る
-        </Link>
+    <main className="mx-auto w-full max-w-3xl px-6 pb-28">
+      <div className="pt-10">
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="text-muted-foreground hover:text-foreground -ml-2"
+        >
+          <Link href="/books">
+            <ArrowLeft className="mr-1 size-4" />
+            Books
+          </Link>
+        </Button>
       </div>
 
-      <section className="mt-8 grid gap-6 sm:grid-cols-[240px_1fr]">
-        <div className="bg-muted relative aspect-2/3 w-full overflow-hidden rounded-lg border sm:w-60">
-          <Image
-            src={book.coverUrl}
-            alt={book.title}
-            fill
-            sizes="240px"
-            className="object-cover"
-          />
-        </div>
-        <div className="space-y-3">
-          <div className="text-sm font-medium">About</div>
-          <p className="text-muted-foreground text-sm leading-relaxed">
-            ここに本のメモ/感想/リンクなどを追加予定です。
-          </p>
-        </div>
-      </section>
+      <BookDetail book={book} />
     </main>
   );
 }
