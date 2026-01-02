@@ -3,8 +3,8 @@ import Link from "next/link";
 import { BookshelfMarquee } from "@/components/bookshelf-marquee";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { Button } from "@/components/ui/button";
-import { BookOpen } from "lucide-react";
 import { fetchGoogleBooksByIsbn } from "@/lib/google-books";
+import { BookOpen } from "lucide-react";
 
 export async function LifestyleBookshelf({
   books,
