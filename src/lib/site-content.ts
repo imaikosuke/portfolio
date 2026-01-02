@@ -185,7 +185,7 @@ export const siteContent = {
         {
           id: "hero",
           title: "Hero",
-          artist: "Kosuke Imai",
+          artist: "Gracie Myers",
           durationSec: 165, // 2m45s
           src: "/music/audio/hero.mp3",
           coverUrl: "/music/cover-art/hero.jpeg",
@@ -193,7 +193,7 @@ export const siteContent = {
         {
           id: "fragments-of-days",
           title: "日々のかけら",
-          artist: "風間 奏",
+          artist: "Kanade Kazama",
           durationSec: 294, // 4m54s
           src: "/music/audio/fragments-of-days.mp3",
           coverUrl: "/music/cover-art/fragments-of-days.jpeg",
@@ -201,7 +201,7 @@ export const siteContent = {
         {
           id: "let-me-fly",
           title: "Let me fly",
-          artist: "Kosuke Imai",
+          artist: "Seraphina Gold",
           durationSec: 257, // 4m17s
           src: "/music/audio/let-me-fly.mp3",
           coverUrl: "/music/cover-art/let-me-fly.jpeg",
@@ -209,7 +209,7 @@ export const siteContent = {
         {
           id: "neon-skyline",
           title: "Neon Skyline",
-          artist: "Kosuke Imai",
+          artist: "mirrai",
           durationSec: 179, // 2m59s
           src: "/music/audio/neon-skyline.mp3",
           coverUrl: "/music/cover-art/neon-skyline.jpeg",
