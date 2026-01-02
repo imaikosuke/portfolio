@@ -27,7 +27,7 @@ type DockItem = {
 };
 
 const dockItems: DockItem[] = [
-  { id: "user", label: "User", href: "#identity", Icon: User },
+  { id: "user", label: "User", href: "#user", Icon: User },
   {
     id: "engineering",
     label: "Engineering",

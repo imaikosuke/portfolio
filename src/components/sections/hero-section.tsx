@@ -21,7 +21,7 @@ export function HeroSection({
   socials: SocialLink[];
 }) {
   return (
-    <section id="identity" className="flex min-h-screen flex-col py-12">
+    <section id="user" className="flex min-h-screen flex-col py-12">
       <HeroHeader />
       <HeroProfile
         name={name}
