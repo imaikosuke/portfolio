@@ -1,6 +1,5 @@
 import { SectionDescription } from "@/components/common/SectionDescription";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+// import { Progress } from "@/components/ui/progress";
 import { HeartPulse } from "lucide-react";
 
 export function LifestyleHealth({
@@ -25,20 +24,16 @@ export function LifestyleHealth({
         </SectionDescription>
       </div>
 
-      <div className="flex items-start justify-between gap-6">
-        <div>
-          <div className="text-muted-foreground text-sm">Readiness Score</div>
-          <div className="mt-1 text-4xl font-semibold">
-            {health.readinessScore}
-          </div>
+      {/* <div>
+        <div className="text-muted-foreground text-sm">Readiness Score</div>
+        <div className="mt-1 text-4xl font-semibold">
+          {health.readinessScore}
         </div>
-        <Badge variant="secondary" className="mt-1">
-          Oura Ring 4
-        </Badge>
       </div>
       <div className="space-y-2">
         <Progress value={health.readinessScore} />
-      </div>
+      </div> */}
+      <div className="text-muted-foreground">comming soon...</div>
     </div>
   );
 }
