@@ -1,4 +1,5 @@
 import type { HackathonItem } from "@/lib/site-content";
+import { SectionDescription } from "@/components/common/SectionDescription";
 import { Trophy } from "lucide-react";
 
 export function EngineeringHackathon({
@@ -13,7 +14,7 @@ export function EngineeringHackathon({
           <Trophy className="text-muted-foreground size-4" />
           <h3 className="text-lg font-semibold tracking-tight">Hackathon</h3>
         </div>
-        <p className="text-muted-foreground mt-1 text-sm">Events attended</p>
+        <SectionDescription>Events attended</SectionDescription>
       </div>
       <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm">
         {hackathon.map((h) => (

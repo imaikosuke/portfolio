@@ -4,6 +4,7 @@ import type {
   SpeakerItem,
   TimelineItem,
 } from "@/lib/site-content";
+import { SectionDescription } from "@/components/common/SectionDescription";
 import { EngineeringHackathon } from "@/components/sections/engineering/engineering-hackathon";
 import { EngineeringProjects } from "@/components/sections/engineering/engineering-projects";
 import { EngineeringSpeaker } from "@/components/sections/engineering/engineering-speaker";
@@ -27,9 +28,9 @@ export function EngineeringSection({
         <Code2 className="text-muted-foreground size-4" />
         <h2 className="text-2xl font-semibold tracking-tight">Engineering</h2>
       </div>
-      <p className="text-muted-foreground mt-2 text-sm">
+      <SectionDescription>
         Timeline / Hackathon / Speaker / Projects
-      </p>
+      </SectionDescription>
 
       <div className="mt-10 grid gap-10">
         <EngineeringTimeline timeline={timeline} />

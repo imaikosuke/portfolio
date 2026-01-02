@@ -1,4 +1,5 @@
 import type { BookItem, MusicTrack } from "@/lib/site-content";
+import { SectionDescription } from "@/components/common/SectionDescription";
 import { LifestyleBookshelf } from "@/components/sections/lifestyle/lifestyle-bookshelf";
 import { LifestyleHealth } from "@/components/sections/lifestyle/lifestyle-health";
 import { LifestyleMusic } from "@/components/sections/lifestyle/lifestyle-music";
@@ -13,7 +14,6 @@ export function LifestyleSection({
   health: {
     title: string;
     readinessScore: number;
-    message: string;
   };
   music: { title: string; tracks: readonly MusicTrack[] };
 }) {
@@ -23,9 +23,7 @@ export function LifestyleSection({
         <Coffee className="text-muted-foreground size-4" />
         <h2 className="text-2xl font-semibold tracking-tight">Lifestyle</h2>
       </div>
-      <p className="text-muted-foreground mt-2 text-sm">
-        Music / Bookshelf / Health
-      </p>
+      <SectionDescription>Music / Bookshelf / Health</SectionDescription>
       <div className="mt-10 grid gap-10">
         <LifestyleMusic music={music} />
         <LifestyleBookshelf books={books} />

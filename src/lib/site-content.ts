@@ -221,9 +221,8 @@ export const siteContent = {
       items: generateBooks(30),
     },
     health: {
-      title: "Health Status (Oura Ring 4)",
+      title: "Health Status",
       readinessScore: 85,
-      message: "Optimal for Coding",
     },
   },
 } as const;

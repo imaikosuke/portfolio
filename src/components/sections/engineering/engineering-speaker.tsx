@@ -1,4 +1,5 @@
 import type { SpeakerItem } from "@/lib/site-content";
+import { SectionDescription } from "@/components/common/SectionDescription";
 import { Mic } from "lucide-react";
 
 export function EngineeringSpeaker({
@@ -13,9 +14,7 @@ export function EngineeringSpeaker({
           <Mic className="text-muted-foreground size-4" />
           <h3 className="text-lg font-semibold tracking-tight">Speaker</h3>
         </div>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Speaking engagements
-        </p>
+        <SectionDescription>Speaking engagements</SectionDescription>
       </div>
       <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm">
         {speaker.map((s) => (

@@ -1,3 +1,4 @@
+import { SectionDescription } from "@/components/common/SectionDescription";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { HeartPulse } from "lucide-react";
@@ -8,7 +9,6 @@ export function LifestyleHealth({
   health: {
     title: string;
     readinessScore: number;
-    message: string;
   };
 }) {
   return (
@@ -20,9 +20,9 @@ export function LifestyleHealth({
             {health.title}
           </h3>
         </div>
-        <p className="text-muted-foreground mt-1 text-sm">
-          API連携を想定したウィジェット
-        </p>
+        <SectionDescription>
+          My health status measured by Oura Ring 4
+        </SectionDescription>
       </div>
 
       <div className="flex items-start justify-between gap-6">
@@ -30,9 +30,6 @@ export function LifestyleHealth({
           <div className="text-muted-foreground text-sm">Readiness Score</div>
           <div className="mt-1 text-4xl font-semibold">
             {health.readinessScore}
-          </div>
-          <div className="text-muted-foreground mt-1 text-sm">
-            {health.message}
           </div>
         </div>
         <Badge variant="secondary" className="mt-1">

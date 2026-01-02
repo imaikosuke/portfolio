@@ -1,6 +1,7 @@
 import type { BookItem } from "@/lib/site-content";
 import Link from "next/link";
 import { BookshelfMarquee } from "@/components/bookshelf-marquee";
+import { SectionDescription } from "@/components/common/SectionDescription";
 import { Button } from "@/components/ui/button";
 import { BookOpen } from "lucide-react";
 
@@ -28,9 +29,9 @@ export function LifestyleBookshelf({
             <Link href="/books">See more</Link>
           </Button>
         </div>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <SectionDescription>
           This is a list of books I've read.
-        </p>
+        </SectionDescription>
       </div>
       <BookshelfMarquee books={books.items} />
     </div>

@@ -1,4 +1,5 @@
 import type { TimelineItem } from "@/lib/site-content";
+import { SectionDescription } from "@/components/common/SectionDescription";
 import { CalendarDays } from "lucide-react";
 
 export function EngineeringTimeline({
@@ -13,9 +14,9 @@ export function EngineeringTimeline({
           <CalendarDays className="text-muted-foreground size-4" />
           <h3 className="text-lg font-semibold tracking-tight">Timeline</h3>
         </div>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <SectionDescription>
           Internship / Contractor / Student / Industry-Academia Collaboration
-        </p>
+        </SectionDescription>
       </div>
 
       <ol className="relative space-y-6">

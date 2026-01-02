@@ -1,4 +1,5 @@
 import type { ProjectItem } from "@/lib/site-content";
+import { SectionDescription } from "@/components/common/SectionDescription";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -21,9 +22,7 @@ export function EngineeringProjects({
           <BriefcaseBusiness className="text-muted-foreground size-4" />
           <h3 className="text-lg font-semibold tracking-tight">Projects</h3>
         </div>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Web / Obsidian Plugin / CLI
-        </p>
+        <SectionDescription>Web / Obsidian Plugin / CLI</SectionDescription>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">

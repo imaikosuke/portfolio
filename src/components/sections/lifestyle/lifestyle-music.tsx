@@ -1,4 +1,5 @@
 import type { MusicTrack } from "@/lib/site-content";
+import { SectionDescription } from "@/components/common/SectionDescription";
 import { MusicPlayer } from "@/components/music-player";
 import { Music } from "lucide-react";
 
@@ -18,9 +19,9 @@ export function LifestyleMusic({
             </h3>
           </div>
         </div>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <SectionDescription>
           These are songs I created using generative AI.
-        </p>
+        </SectionDescription>
       </div>
 
       <div className="mt-2">
