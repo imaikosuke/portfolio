@@ -27,69 +27,72 @@ export function EngineeringProjects({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {projects.map((p) => (
-          <Card
-            key={p.title}
-            className="transform-gpu py-4 transition-transform hover:scale-[1.01] hover:shadow-lg"
-          >
-            <CardHeader className="px-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <CardTitle className="truncate text-base">
+        {projects.map((p) => {
+          const inner = (
+            <Card className="h-full">
+              <CardHeader className="px-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <CardTitle className="truncate text-base">
+                      {p.title}
+                    </CardTitle>
+                    <CardDescription className="truncate">
+                      {p.subtitle}
+                    </CardDescription>
+                  </div>
+                  <div className="flex items-center gap-2">
                     {p.href ? (
-                      <a
-                        href={p.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:underline"
-                      >
-                        {p.title}
-                      </a>
+                      // When the whole card is a link, avoid nested anchors:
+                      <span className="text-muted-foreground hover:text-foreground">
+                        <Github className="size-4" />
+                      </span>
                     ) : (
-                      p.title
+                      <Badge variant="outline" className="shrink-0">
+                        Private
+                      </Badge>
                     )}
-                  </CardTitle>
-                  <CardDescription className="truncate">
-                    {p.subtitle}
-                  </CardDescription>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  {p.href ? (
-                    <a
-                      href={p.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Open ${p.title} repository`}
-                      className="text-muted-foreground hover:text-foreground"
+              </CardHeader>
+              <CardContent className="px-4">
+                <p className="text-muted-foreground mb-3 text-sm">
+                  {p.description}
+                </p>
+                <div className="mt-1 flex flex-wrap gap-2">
+                  {p.tags.map((t) => (
+                    <Badge
+                      key={t}
+                      variant="secondary"
+                      className="px-2 py-1 text-xs"
                     >
-                      <Github className="size-4" />
-                    </a>
-                  ) : (
-                    <Badge variant="outline" className="shrink-0">
-                      Private
+                      {t}
                     </Badge>
-                  )}
+                  ))}
                 </div>
-              </div>
-            </CardHeader>
-            <CardContent className="px-4">
-              <p className="text-muted-foreground mb-3 text-sm">
-                {p.description}
-              </p>
-              <div className="mt-1 flex flex-wrap gap-2">
-                {p.tags.map((t) => (
-                  <Badge
-                    key={t}
-                    variant="secondary"
-                    className="px-2 py-1 text-xs"
-                  >
-                    {t}
-                  </Badge>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          );
+
+          return p.href ? (
+            <a
+              key={p.title}
+              href={p.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open ${p.title} repository`}
+              className="block transform-gpu py-4 transition-transform hover:scale-[1.01] hover:shadow-lg"
+            >
+              {inner}
+            </a>
+          ) : (
+            <div
+              key={p.title}
+              className="transform-gpu py-4 transition-transform hover:scale-[1.01] hover:shadow-lg"
+            >
+              {inner}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
