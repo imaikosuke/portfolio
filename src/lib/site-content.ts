@@ -86,36 +86,40 @@ export const siteContent = {
   engineering: {
     timeline: [
       {
-        period: "2025.10 – 2026.03",
+        period: "2025.10 - 2026.03",
         org: "monopo Tokyo, Inc.",
         role: "Internship",
       },
       {
-        period: "2025.03 – 2025.04",
+        period: "2025.03 - 2025.04",
         org: "Mercari, Inc.",
         role: "Internship",
       },
       {
-        period: "2024.12 – 2025.06",
+        period: "2024.12 - 2025.06",
         org: "Mapbox Japan LLC",
-        role: "Industry–Academia Collaboration",
+        role: "Industry-Academia Collaboration",
       },
-      { period: "2024.10 – 2024.11", org: "Kiei Inc.", role: "Contractor" },
-      { period: "2024.09", org: "LayerX Inc.", role: "Internship" },
+      { period: "2024.10 - 2024.11", org: "Kiei Inc.", role: "Contractor" },
       {
-        period: "2024.07 – 2024.08",
+        period: "2024.09.02 - 09.13",
+        org: "LayerX Inc.",
+        role: "Internship",
+      },
+      {
+        period: "2024.07 - 2024.08",
         org: "Michibiku Group, Inc.",
         role: "Contractor",
       },
       {
-        period: "2024.01 – 2024.02",
+        period: "2024.01 - 2024.02",
         org: "NTTPC Communications, Inc.",
         role: "Internship",
       },
-      { period: "2023.08 – 2025.03", org: "42Tokyo", role: "Student" },
-      { period: "2022.08 – 2023.08", org: "dip, Inc.", role: "Contractor" },
+      { period: "2023.08 - 2025.03", org: "42Tokyo", role: "Student" },
+      { period: "2022.08 - 2023.08", org: "dip, Inc.", role: "Contractor" },
       {
-        period: "2022.04 – 2026.03",
+        period: "2022.04 - 2026.03",
         org: "IPUT",
         role: "Student",
       },
