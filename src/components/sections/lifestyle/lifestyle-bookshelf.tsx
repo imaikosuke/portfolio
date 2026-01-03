@@ -33,14 +33,14 @@ export async function LifestyleBookshelf({
             {books.title}
           </h3>
         </div>
-        <SectionDescription>
-          This is a list of books I've read.
-        </SectionDescription>
+        <div className="flex items-center justify-between">
+          <SectionDescription>
+            This is a list of books I've read.
+          </SectionDescription>
+          <SeeMoreButton href="/books" />
+        </div>
       </div>
       <BookshelfMarquee books={resolved} />
-      <div className="flex justify-end">
-        <SeeMoreButton href="/books" />
-      </div>
     </div>
   );
 }
