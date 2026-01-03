@@ -8,7 +8,6 @@ on:
 env:
   NODE_VERSION: "22.14.0"
   PNPM_VERSION: "10.6.3"
-  NODE_ENV: "test"
 
 jobs:
   setup:
@@ -32,10 +31,6 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           pnpm-version: ${{ env.PNPM_VERSION }}
       - run: pnpm run lint
-        env:
-          DEBUG_MESSAGE: ${{ secrets.PREVIEW_DEBUG_MESSAGE }}
-          NODE_ENV: ${{ env.NODE_ENV }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
 
   format:
     needs: setup
