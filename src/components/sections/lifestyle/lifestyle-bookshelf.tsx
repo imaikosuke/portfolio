@@ -1,5 +1,6 @@
 import type { BookItem, BookSeed } from "@/lib/site-content";
 import { BookshelfMarquee } from "@/components/bookshelf-marquee";
+import { H3 } from "@/components/common/H3";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { SeeMoreButton } from "@/components/common/SeeMoreButton";
 import { fetchGoogleBooksByIsbn } from "@/lib/google-books";
@@ -29,9 +30,7 @@ export async function LifestyleBookshelf({
       <div>
         <div className="flex items-center gap-2">
           <BookOpen className="text-muted-foreground size-4" />
-          <h3 className="text-lg font-semibold tracking-tight">
-            {books.title}
-          </h3>
+          <H3>{books.title}</H3>
         </div>
         <div className="flex items-center justify-between">
           <SectionDescription>

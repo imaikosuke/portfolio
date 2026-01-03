@@ -1,4 +1,5 @@
 import type { HackathonItem } from "@/lib/site-content";
+import { H3 } from "@/components/common/H3";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { Trophy } from "lucide-react";
 
@@ -12,7 +13,7 @@ export function EngineeringHackathon({
       <div>
         <div className="flex items-center gap-2">
           <Trophy className="text-muted-foreground size-4" />
-          <h3 className="text-lg font-semibold tracking-tight">Hackathon</h3>
+          <H3>Hackathon</H3>
         </div>
         <SectionDescription>Events attended</SectionDescription>
       </div>

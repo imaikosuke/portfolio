@@ -1,3 +1,4 @@
+import { H3 } from "@/components/common/H3";
 import { SectionDescription } from "@/components/common/SectionDescription";
 // import { Progress } from "@/components/ui/progress";
 import { HeartPulse } from "lucide-react";
@@ -15,9 +16,7 @@ export function LifestyleHealth({
       <div>
         <div className="flex items-center gap-2">
           <HeartPulse className="text-muted-foreground size-4" />
-          <h3 className="text-lg font-semibold tracking-tight">
-            {health.title}
-          </h3>
+          <H3>{health.title}</H3>
         </div>
         <SectionDescription>
           My health status measured by Oura Ring 4

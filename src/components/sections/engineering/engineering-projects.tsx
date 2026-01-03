@@ -1,4 +1,5 @@
 import type { ProjectItem } from "@/lib/site-content";
+import { H3 } from "@/components/common/H3";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -20,7 +21,7 @@ export function EngineeringProjects({
       <div>
         <div className="flex items-center gap-2">
           <BriefcaseBusiness className="text-muted-foreground size-4" />
-          <h3 className="text-lg font-semibold tracking-tight">Projects</h3>
+          <H3>Projects</H3>
         </div>
         <SectionDescription>Web / Obsidian Plugin / CLI</SectionDescription>
       </div>

@@ -1,4 +1,5 @@
 import type { MusicTrack } from "@/lib/site-content";
+import { H3 } from "@/components/common/H3";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { MusicPlayer } from "@/components/music-player";
 import { Music } from "lucide-react";
@@ -14,9 +15,7 @@ export function LifestyleMusic({
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <Music className="text-muted-foreground size-4" />
-            <h3 className="text-lg font-semibold tracking-tight">
-              {music.title}
-            </h3>
+            <H3>{music.title}</H3>
           </div>
         </div>
         <SectionDescription>

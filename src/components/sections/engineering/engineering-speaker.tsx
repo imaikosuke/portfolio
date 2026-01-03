@@ -1,4 +1,5 @@
 import type { SpeakerItem } from "@/lib/site-content";
+import { H3 } from "@/components/common/H3";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { Mic } from "lucide-react";
 
@@ -12,7 +13,7 @@ export function EngineeringSpeaker({
       <div>
         <div className="flex items-center gap-2">
           <Mic className="text-muted-foreground size-4" />
-          <h3 className="text-lg font-semibold tracking-tight">Speaker</h3>
+          <H3>Speaker</H3>
         </div>
         <SectionDescription>Speaking engagements</SectionDescription>
       </div>
