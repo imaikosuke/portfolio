@@ -1,4 +1,19 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
 export function SiteFooter() {
+  const pathname = usePathname();
+
+  const wordmarkText =
+    pathname === "/"
+      ? "imaikosuke"
+      : pathname === "/books" || pathname.startsWith("/books/")
+        ? "Bookshelf"
+        : pathname === "/health" || pathname.startsWith("/health/")
+          ? "Health"
+          : "imaikosuke";
+
   return (
     <footer className="relative overflow-hidden pt-16 pb-20">
       {/* Big faint wordmark */}
@@ -9,7 +24,7 @@ export function SiteFooter() {
         <div className="flex justify-center overflow-hidden">
           <div className="translate-y-[0.28em] text-[clamp(4.5rem,18vw,16rem)] leading-none font-semibold tracking-tighter whitespace-nowrap">
             <span className="from-foreground/12 bg-linear-to-b to-transparent bg-clip-text text-transparent">
-              imaikosuke
+              {wordmarkText}
             </span>
           </div>
         </div>
