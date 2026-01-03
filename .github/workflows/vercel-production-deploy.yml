@@ -6,7 +6,7 @@ on:
       - main
 
 env:
-  NODE_VERSION: "22.14.0"
+  NODE_VERSION: "20.19.0"
   PNPM_VERSION: "10.6.3"
 
 permissions:
@@ -30,8 +30,7 @@ jobs:
         run: pnpm add --global vercel@latest
 
       - name: Pull Vercel Environment Information
-        run:
-          vercel pull --yes --environment=production --token=${{
+        run: vercel pull --yes --environment=production --token=${{
           secrets.VERCEL_TOKEN }}
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
