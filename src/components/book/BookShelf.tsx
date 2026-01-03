@@ -2,7 +2,7 @@
 
 import type { BookItem } from "@/lib/site-content";
 import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
+import { BookCover } from "@/components/book/BookCover";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -157,15 +157,12 @@ export function BookShelf({ books }: { books: readonly BookItem[] }) {
               <Card className="transform-gpu overflow-hidden py-0 transition-transform hover:scale-[1.01] hover:shadow-lg">
                 <CardContent className="p-0">
                   <div className="flex">
-                    <div className="bg-muted relative h-32 w-24 shrink-0 overflow-hidden border-r">
-                      <Image
-                        src={b.coverUrl}
-                        alt={b.title}
-                        fill
-                        sizes="96px"
-                        className="object-cover filter transition duration-150"
-                      />
-                    </div>
+                    <BookCover
+                      src={b.coverUrl}
+                      title={b.title}
+                      className="shrink-0 border-r"
+                      sizeClasses="h-32 w-24"
+                    />
                     <div className="min-w-0 p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -196,12 +193,11 @@ export function BookShelf({ books }: { books: readonly BookItem[] }) {
                 )}
               >
                 <ItemMedia variant="image" className="bg-muted size-10 border">
-                  <Image
+                  <BookCover
                     src={b.coverUrl}
-                    alt={b.title}
-                    width={40}
-                    height={40}
-                    className="object-cover"
+                    title={b.title}
+                    sizeClasses="h-10 w-10"
+                    className=""
                   />
                 </ItemMedia>
                 <ItemContent className="min-w-0">

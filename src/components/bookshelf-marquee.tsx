@@ -1,8 +1,8 @@
 "use client";
 
 import type { BookItem } from "@/lib/site-content";
-import Image from "next/image";
 import Link from "next/link";
+import { BookCover } from "@/components/book/BookCover";
 import { Marquee } from "@/components/marquee";
 
 export function BookshelfMarquee({ books }: { books: readonly BookItem[] }) {
@@ -26,21 +26,16 @@ export function BookshelfMarquee({ books }: { books: readonly BookItem[] }) {
               aria-hidden={copy === "b"}
               tabIndex={copy === "b" ? -1 : undefined}
             >
-              <div
+              <BookCover
+                src={b.coverUrl}
+                title={copy === "a" ? b.title : ""}
                 className={
                   copy === "a"
-                    ? "bg-muted relative h-28 w-20 overflow-hidden rounded-md border shadow-sm transition-transform group-hover:-translate-y-0.5 group-hover:shadow-md sm:h-32 sm:w-24"
-                    : "bg-muted relative h-28 w-20 overflow-hidden rounded-md border shadow-sm sm:h-32 sm:w-24"
+                    ? "rounded-none border-0 bg-transparent shadow-none transition-transform group-hover:-translate-y-0.5"
+                    : "rounded-none border-0 bg-transparent shadow-none"
                 }
-              >
-                <Image
-                  src={b.coverUrl}
-                  alt={copy === "a" ? b.title : ""}
-                  fill
-                  sizes="96px"
-                  className="object-cover filter transition duration-150 dark:grayscale dark:group-hover:grayscale-0"
-                />
-              </div>
+                imgClassName="dark:grayscale dark:group-hover:grayscale-0"
+              />
             </Link>
           )}
         />

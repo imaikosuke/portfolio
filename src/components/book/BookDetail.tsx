@@ -1,5 +1,5 @@
 import type { BookItem } from "@/lib/site-content";
-import Image from "next/image";
+import { BookCover } from "@/components/book/BookCover";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,15 +26,13 @@ export function BookDetail({ book }: { book: BookItem }) {
       <Card className="py-0">
         <CardContent className="p-0">
           <div className="grid gap-0 sm:grid-cols-[160px_1fr]">
-            <div className="bg-muted relative h-56 w-full overflow-hidden border-b sm:h-full sm:border-r sm:border-b-0">
-              <Image
-                src={book.coverUrl}
-                alt={book.title}
-                fill
-                sizes="(max-width: 640px) 100vw, 160px"
-                className="object-cover filter transition duration-150 dark:grayscale"
-              />
-            </div>
+            <BookCover
+              src={book.coverUrl}
+              title={book.title}
+              sizeClasses="h-56 w-full sm:h-full"
+              className="overflow-hidden border-b sm:border-r sm:border-b-0"
+              imgClassName="dark:grayscale"
+            />
             <div className="space-y-4 p-5">
               <div className="flex flex-wrap gap-2">
                 <Badge variant="outline" className="gap-1">
