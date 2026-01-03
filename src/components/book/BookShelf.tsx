@@ -2,8 +2,8 @@
 
 import type { BookItem } from "@/lib/site-content";
 import { useEffect, useMemo, useState } from "react";
-import { BookCover } from "@/components/book/BookCover";
 import Link from "next/link";
+import { BookCover } from "@/components/book/BookCover";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
