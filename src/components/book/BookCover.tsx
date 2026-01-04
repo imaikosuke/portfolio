@@ -24,7 +24,7 @@ export function BookCover({
   const isDataUrl = src.startsWith("data:");
   return (
     <div
-      className={`${backgroundClassName} relative overflow-hidden rounded-md border shadow-sm ${sizeClasses} ${className}`}
+      className={`${backgroundClassName} relative overflow-hidden ${sizeClasses} ${className}`}
     >
       <Image
         src={src}

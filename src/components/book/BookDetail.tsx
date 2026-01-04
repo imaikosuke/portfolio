@@ -1,8 +1,6 @@
 import type { BookItem } from "@/contents";
 import { BookCover } from "@/components/book/BookCover";
 import { SectionDescription } from "@/components/common/SectionDescription";
-import { Button } from "@/components/ui/button";
-import { ExternalLink } from "lucide-react";
 
 function googleBooksUrl(book: BookItem): string {
   if (book.googleBooksVolumeId) {
@@ -25,29 +23,21 @@ export function BookDetail({ book }: { book: BookItem }) {
 
       <div className="grid gap-6 lg:grid-cols-[240px_1fr] lg:items-stretch">
         <div className="lg:self-stretch">
-          <div className="space-y-4 lg:sticky lg:top-24">
+          <a
+            href={googleBooksUrl(book)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open ${book.title} in Google Books`}
+            className="block transition-opacity hover:opacity-80"
+          >
             <BookCover
               src={book.coverUrl}
               title={book.title}
-              sizeClasses="h-72 w-full sm:h-80 lg:h-[360px]"
+              sizeClasses="h-72 w-full sm:h-80 lg:h-[320px]"
               backgroundClassName="bg-transparent"
-              className="overflow-hidden rounded-xl border-0 shadow-none"
               fit="contain"
             />
-
-            <div className="flex flex-col gap-2">
-              <Button asChild>
-                <a
-                  href={googleBooksUrl(book)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <ExternalLink className="mr-2 size-4" />
-                  Open in Google Books
-                </a>
-              </Button>
-            </div>
-          </div>
+          </a>
         </div>
 
         <div className="space-y-3 lg:self-stretch">

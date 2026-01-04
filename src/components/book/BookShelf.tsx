@@ -160,7 +160,7 @@ export function BookShelf({ books }: { books: readonly BookItem[] }) {
                     <BookCover
                       src={b.coverUrl}
                       title={b.title}
-                      className="shrink-0 border-r"
+                      className="shrink-0"
                       sizeClasses="h-32 w-24"
                     />
                     <div className="min-w-0 p-4">
