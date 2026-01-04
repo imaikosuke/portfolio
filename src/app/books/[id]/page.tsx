@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookDetail } from "@/components/book/BookDetail";
 import { Button } from "@/components/ui/button";
-import { fetchGoogleBooksByIsbn } from "@/lib/google-books";
+import { fetchBookItemFromSeed } from "@/lib/google-books";
 import { siteContent } from "@/lib/site-content";
 import { ArrowLeft } from "lucide-react";
 
@@ -29,13 +29,13 @@ export async function generateMetadata({
   const { id } = await params;
   const seed = resolveSeedById(id);
   if (!seed) return { title: "Book | imaikosuke" };
-  const info = await fetchGoogleBooksByIsbn(seed.isbn, {
+  const book = await fetchBookItemFromSeed(seed, {
     cache: "force-cache",
   });
 
   return {
-    title: `${info.title} | Books | imaikosuke`,
-    description: info.author || info.title,
+    title: `${book.title} | Books | imaikosuke`,
+    description: book.author || book.title,
   };
 }
 
@@ -43,7 +43,7 @@ export default async function BookDetailPage({ params }: PageProps) {
   const { id } = await params;
   const seed = resolveSeedById(id);
   if (!seed) notFound();
-  const info = await fetchGoogleBooksByIsbn(seed.isbn, {
+  const book = await fetchBookItemFromSeed(seed, {
     cache: "force-cache",
   });
 
@@ -63,17 +63,7 @@ export default async function BookDetailPage({ params }: PageProps) {
         </Button>
       </div>
 
-      <BookDetail
-        book={{
-          id: seed.id,
-          isbn: info.isbn,
-          title: info.title,
-          author: info.author,
-          coverUrl: info.coverUrl,
-          googleBooksVolumeId: info.googleBooksVolumeId,
-          note: seed.note,
-        }}
-      />
+      <BookDetail book={book} />
     </main>
   );
 }

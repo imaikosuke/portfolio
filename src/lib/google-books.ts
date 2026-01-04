@@ -1,3 +1,5 @@
+import type { BookItem, BookSeed } from "@/lib/site-content";
+
 export type GoogleBooksVolume = {
   id?: string;
   volumeInfo?: {
@@ -120,4 +122,27 @@ export async function fetchGoogleBooksByIsbns(
   return Promise.all(
     rawIsbns.map((isbn) => fetchGoogleBooksByIsbn(isbn, init)),
   );
+}
+
+export async function fetchBookItemFromSeed(
+  seed: BookSeed,
+  init?: NextFetchOptions,
+): Promise<BookItem> {
+  const info = await fetchGoogleBooksByIsbn(seed.isbn, init);
+  return {
+    id: seed.id,
+    isbn: info.isbn,
+    title: info.title,
+    author: info.author,
+    coverUrl: info.coverUrl,
+    googleBooksVolumeId: info.googleBooksVolumeId,
+    note: seed.note,
+  };
+}
+
+export async function fetchBookItemsFromSeeds(
+  seeds: readonly BookSeed[],
+  init?: NextFetchOptions,
+): Promise<BookItem[]> {
+  return Promise.all(seeds.map((seed) => fetchBookItemFromSeed(seed, init)));
 }
