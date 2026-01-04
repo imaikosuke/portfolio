@@ -1,4 +1,4 @@
-import type { BookItem } from "@/lib/site-content";
+import type { BookItem } from "@/contents";
 import { BookCover } from "@/components/book/BookCover";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { Button } from "@/components/ui/button";

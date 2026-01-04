@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { BookShelf } from "@/components/book/BookShelf";
 import { BackButton } from "@/components/common/BackButton";
 import { SectionDescription } from "@/components/common/SectionDescription";
+import { books } from "@/contents";
 import { fetchBookItemsFromSeeds } from "@/lib/google-books";
-import { siteContent } from "@/lib/site-content";
 import { BookOpen } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -12,8 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function BooksPage() {
-  const booksSeed = siteContent.lifestyle.books;
-  const books = await fetchBookItemsFromSeeds(booksSeed.items);
+  const booksResolved = await fetchBookItemsFromSeeds(books.items);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-6 pb-28">
@@ -26,7 +25,7 @@ export default async function BooksPage() {
           <div className="flex items-center gap-2">
             <BookOpen className="text-muted-foreground size-4" />
             <h1 className="text-lg font-semibold tracking-tight">
-              {booksSeed.title}
+              {books.title}
             </h1>
           </div>
           <SectionDescription>
@@ -34,7 +33,7 @@ export default async function BooksPage() {
           </SectionDescription>
         </div>
 
-        <BookShelf books={books} />
+        <BookShelf books={booksResolved} />
       </div>
     </main>
   );

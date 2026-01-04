@@ -1,4 +1,4 @@
-import type { BookItem, BookSeed } from "@/lib/site-content";
+import type { BookItem, BookSeed } from "@/contents";
 
 export type GoogleBooksVolume = {
   id?: string;

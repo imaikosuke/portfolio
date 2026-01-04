@@ -1,4 +1,4 @@
-import type { SocialLink } from "@/lib/site-content";
+import type { SocialLink } from "@/contents";
 import { HeroHeader } from "@/components/sections/hero/hero-header";
 import { HeroProfile } from "@/components/sections/hero/hero-profile";
 import { HeroScrollCta } from "@/components/sections/hero/hero-scroll-cta";

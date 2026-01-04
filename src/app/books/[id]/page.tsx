@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookDetail } from "@/components/book/BookDetail";
 import { Button } from "@/components/ui/button";
+import { books } from "@/contents";
 import { fetchBookItemFromSeed } from "@/lib/google-books";
-import { siteContent } from "@/lib/site-content";
 import { ArrowLeft } from "lucide-react";
 
 type PageProps = {
@@ -14,13 +14,13 @@ type PageProps = {
 function resolveSeedById(idRaw: string) {
   const id = Number(idRaw);
   if (!Number.isFinite(id)) return null;
-  return siteContent.lifestyle.books.items.find((b) => b.id === id) ?? null;
+  return books.items.find((b) => b.id === id) ?? null;
 }
 
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  return siteContent.lifestyle.books.items.map((b) => ({ id: String(b.id) }));
+  return books.items.map((b) => ({ id: String(b.id) }));
 }
 
 export async function generateMetadata({

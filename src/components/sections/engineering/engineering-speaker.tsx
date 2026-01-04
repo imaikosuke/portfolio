@@ -1,4 +1,4 @@
-import type { SpeakerItem } from "@/lib/site-content";
+import type { SpeakerItem } from "@/contents";
 import { H3 } from "@/components/common/H3";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { Mic } from "lucide-react";

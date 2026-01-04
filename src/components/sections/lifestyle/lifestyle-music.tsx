@@ -1,4 +1,4 @@
-import type { MusicTrack } from "@/lib/site-content";
+import type { MusicTrack } from "@/contents";
 import { H3 } from "@/components/common/H3";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { MusicPlayer } from "@/components/music-player";

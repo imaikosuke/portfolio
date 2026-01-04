@@ -1,4 +1,4 @@
-import type { BookItem, BookSeed } from "@/lib/site-content";
+import type { BookItem, BookSeed } from "@/contents";
 import { BookshelfMarquee } from "@/components/bookshelf-marquee";
 import { H3 } from "@/components/common/H3";
 import { SectionDescription } from "@/components/common/SectionDescription";

@@ -1,6 +1,6 @@
 "use client";
 
-import type { SocialLink } from "@/lib/site-content";
+import type { SocialLink } from "@/contents";
 import type { ComponentType } from "react";
 import { useState } from "react";
 import Image from "next/image";
