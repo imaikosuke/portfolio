@@ -3,7 +3,7 @@ import type {
   ProjectItem,
   SpeakerItem,
   TimelineItem,
-} from "@/lib/site-content";
+} from "@/contents";
 import H2 from "@/components/common/H2";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { EngineeringHackathon } from "@/components/sections/engineering/engineering-hackathon";

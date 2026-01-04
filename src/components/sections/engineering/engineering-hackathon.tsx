@@ -1,4 +1,4 @@
-import type { HackathonItem } from "@/lib/site-content";
+import type { HackathonItem } from "@/contents";
 import { H3 } from "@/components/common/H3";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { Trophy } from "lucide-react";

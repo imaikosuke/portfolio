@@ -1,6 +1,6 @@
 "use client";
 
-import type { BookItem } from "@/lib/site-content";
+import type { BookItem } from "@/contents";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BookCover } from "@/components/book/BookCover";
