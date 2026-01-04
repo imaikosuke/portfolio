@@ -31,6 +31,7 @@ export type MusicTrack = {
 export type BookSeed = {
   id: number;
   isbn: string;
+  note: string;
 };
 
 export type BookItem = {
@@ -40,6 +41,7 @@ export type BookItem = {
   author: string;
   coverUrl: string;
   googleBooksVolumeId?: string;
+  note: string;
 };
 
 export type HackathonItem = {
@@ -54,19 +56,91 @@ export type SpeakerItem = {
   url: string;
 };
 
-const readBooksIsbns = [
-  "9784041098790",
-  "9784799327661",
-  "9784297140618",
-  "9784492042694",
-  "9784774142043",
-  "9784297127473",
-  "9784295200307",
-  "9784295202905",
-  "9784022518378",
-  "9784344409996",
-  "9784866511245",
-  "9784799113219",
+const readBooks: readonly BookSeed[] = [
+  {
+    id: 1,
+    isbn: "9784041098790",
+    note: `仮メモ（#1）
+- 印象に残ったこと：
+- すぐ試したいこと：`,
+  },
+  {
+    id: 2,
+    isbn: "9784799327661",
+    note: `仮メモ（#2）
+- 印象に残ったこと：
+- すぐ試したいこと：`,
+  },
+  {
+    id: 3,
+    isbn: "9784297140618",
+    note: `仮メモ（#3）
+- 印象に残ったこと：
+- すぐ試したいこと：`,
+  },
+  {
+    id: 4,
+    isbn: "9784492042694",
+    note: `仮メモ（#4）
+- 印象に残ったこと：
+- すぐ試したいこと：`,
+  },
+  {
+    id: 5,
+    isbn: "9784774142043",
+    note: `仮メモ（#5）
+- 印象に残ったこと：
+- すぐ試したいこと：`,
+  },
+  {
+    id: 6,
+    isbn: "9784297127473",
+    note: `仮メモ（#6）
+- 印象に残ったこと：
+- すぐ試したいこと：`,
+  },
+  {
+    id: 7,
+    isbn: "9784295200307",
+    note: `仮メモ（#7）
+- 印象に残ったこと：
+- すぐ試したいこと：`,
+  },
+  {
+    id: 8,
+    isbn: "9784295202905",
+    note: `仮メモ（#8）
+- 印象に残ったこと：
+- すぐ試したいこと：`,
+  },
+  {
+    id: 9,
+    isbn: "9784022518378",
+    note: `仮メモ（#9）
+- 印象に残ったこと：
+- すぐ試したいこと：`,
+  },
+  {
+    id: 10,
+    isbn: "9784344409996",
+    note: `仮メモ（#10）
+- 印象に残ったこと：
+- すぐ試したいこと：`,
+  },
+  {
+    id: 11,
+    isbn: "9784866511245",
+    note: `仮メモ（#11）
+- 印象に残ったこと：
+- すぐ試したいこと：`,
+  },
+  {
+    id: 12,
+    isbn: "9784799113219",
+    note: `仮メモ（#12）
+- 印象に残ったこと：
+- すぐ試したいこと：`,
+  },
 ] as const;
 
 export const siteContent = {
@@ -235,7 +309,7 @@ export const siteContent = {
     },
     books: {
       title: "Bookshelf",
-      items: readBooksIsbns.map((isbn, i) => ({ id: i + 1, isbn })),
+      items: readBooks,
     },
     health: {
       title: "Health Status",

@@ -1,4 +1,3 @@
-import type { BookItem } from "@/lib/site-content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,46 +11,44 @@ type PageProps = {
   params: Promise<{ id: string }>;
 };
 
-async function resolveBookById(idRaw: string): Promise<BookItem | null> {
+function resolveSeedById(idRaw: string) {
   const id = Number(idRaw);
   if (!Number.isFinite(id)) return null;
+  return siteContent.lifestyle.books.items.find((b) => b.id === id) ?? null;
+}
 
-  const seed = siteContent.lifestyle.books.items.find((b) => b.id === id);
-  if (!seed) return null;
+export const dynamicParams = false;
 
-  const info = await fetchGoogleBooksByIsbn(seed.isbn);
-  return {
-    id: seed.id,
-    isbn: info.isbn,
-    title: info.title,
-    author: info.author,
-    coverUrl: info.coverUrl,
-    googleBooksVolumeId: info.googleBooksVolumeId,
-  };
+export async function generateStaticParams() {
+  return siteContent.lifestyle.books.items.map((b) => ({ id: String(b.id) }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  const book = await resolveBookById(id);
-  if (!book) return { title: "Book | imaikosuke" };
+  const seed = resolveSeedById(id);
+  if (!seed) return { title: "Book | imaikosuke" };
+  const info = await fetchGoogleBooksByIsbn(seed.isbn, {
+    cache: "force-cache",
+  });
 
   return {
-    title: `${book.title} | Books | imaikosuke`,
-    description: book.author
-      ? `${book.author} — ISBN ${book.isbn}`
-      : `ISBN ${book.isbn}`,
+    title: `${info.title} | Books | imaikosuke`,
+    description: info.author || info.title,
   };
 }
 
 export default async function BookDetailPage({ params }: PageProps) {
   const { id } = await params;
-  const book = await resolveBookById(id);
-  if (!book) notFound();
+  const seed = resolveSeedById(id);
+  if (!seed) notFound();
+  const info = await fetchGoogleBooksByIsbn(seed.isbn, {
+    cache: "force-cache",
+  });
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 pb-28">
+    <main className="mx-auto w-full max-w-6xl px-6 pb-28">
       <div className="pt-10">
         <Button
           asChild
@@ -66,7 +63,17 @@ export default async function BookDetailPage({ params }: PageProps) {
         </Button>
       </div>
 
-      <BookDetail book={book} />
+      <BookDetail
+        book={{
+          id: seed.id,
+          isbn: info.isbn,
+          title: info.title,
+          author: info.author,
+          coverUrl: info.coverUrl,
+          googleBooksVolumeId: info.googleBooksVolumeId,
+          note: seed.note,
+        }}
+      />
     </main>
   );
 }

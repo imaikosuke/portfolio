@@ -26,6 +26,16 @@ export type BookResolved = {
   googleBooksVolumeId?: string;
 };
 
+type NextFetchOptions = RequestInit & {
+  next?: { revalidate?: number };
+};
+
+const REVALIDATE_WEEK = 60 * 60 * 24 * 7;
+const DEFAULT_NEXT: NonNullable<NextFetchOptions["next"]> = {
+  // Cache on the server and refresh occasionally; covers/titles rarely change.
+  revalidate: REVALIDATE_WEEK,
+};
+
 function normalizeIsbn(raw: string): string {
   // keep digits and X/x (ISBN-10 checksum can be X)
   return raw.replace(/[^0-9Xx]/g, "").toUpperCase();
@@ -59,16 +69,21 @@ function placeholderCoverUrl(isbn: string): string {
   return `https://placehold.jp/eeeeee/666666/400x600.png?text=${text}`;
 }
 
+function buildFetchOptions(init?: NextFetchOptions): NextFetchOptions {
+  if (!init) return { next: DEFAULT_NEXT };
+  // If user explicitly opts into fetch cache modes, don't also attach `next.revalidate`.
+  if (init.cache) return init;
+  return { ...init, next: init.next ?? DEFAULT_NEXT };
+}
+
 export async function fetchGoogleBooksByIsbn(
   rawIsbn: string,
+  init?: NextFetchOptions,
 ): Promise<BookResolved> {
   const isbn = normalizeIsbn(rawIsbn);
   const endpoint = `https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}`;
 
-  const res = await fetch(endpoint, {
-    // Cache on the server and refresh occasionally; covers/titles rarely change.
-    next: { revalidate: 60 * 60 * 24 * 7 },
-  });
+  const res = await fetch(endpoint, buildFetchOptions(init));
 
   if (!res.ok) {
     return {
@@ -96,4 +111,13 @@ export async function fetchGoogleBooksByIsbn(
     coverUrl: ensureHttps(cover),
     googleBooksVolumeId: best?.id,
   };
+}
+
+export async function fetchGoogleBooksByIsbns(
+  rawIsbns: readonly string[],
+  init?: NextFetchOptions,
+): Promise<BookResolved[]> {
+  return Promise.all(
+    rawIsbns.map((isbn) => fetchGoogleBooksByIsbn(isbn, init)),
+  );
 }
