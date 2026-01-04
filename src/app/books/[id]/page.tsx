@@ -29,9 +29,7 @@ export async function generateMetadata({
   const { id } = await params;
   const seed = resolveSeedById(id);
   if (!seed) return { title: "Book | imaikosuke" };
-  const book = await fetchBookItemFromSeed(seed, {
-    cache: "force-cache",
-  });
+  const book = await fetchBookItemFromSeed(seed);
 
   return {
     title: `${book.title} | Books | imaikosuke`,
@@ -43,9 +41,7 @@ export default async function BookDetailPage({ params }: PageProps) {
   const { id } = await params;
   const seed = resolveSeedById(id);
   if (!seed) notFound();
-  const book = await fetchBookItemFromSeed(seed, {
-    cache: "force-cache",
-  });
+  const book = await fetchBookItemFromSeed(seed);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-6 pb-28">

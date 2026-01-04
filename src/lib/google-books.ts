@@ -28,18 +28,7 @@ export type BookResolved = {
   googleBooksVolumeId?: string;
 };
 
-type NextFetchOptions = RequestInit & {
-  next?: { revalidate?: number };
-};
-
-const REVALIDATE_WEEK = 60 * 60 * 24 * 7;
-const DEFAULT_NEXT: NonNullable<NextFetchOptions["next"]> = {
-  // Cache on the server and refresh occasionally; covers/titles rarely change.
-  revalidate: REVALIDATE_WEEK,
-};
-
-function normalizeIsbn(raw: string): string {
-  // keep digits and X/x (ISBN-10 checksum can be X)
+function normalizeExternalIsbnIdentifier(raw: string): string {
   return raw.replace(/[^0-9Xx]/g, "").toUpperCase();
 }
 
@@ -51,7 +40,10 @@ function ensureHttps(url: string): string {
 
 function volumeMatchesIsbn(volume: GoogleBooksVolume, isbnNormalized: string) {
   const ids = volume.volumeInfo?.industryIdentifiers ?? [];
-  return ids.some((x) => normalizeIsbn(x.identifier ?? "") === isbnNormalized);
+  return ids.some(
+    (x) =>
+      normalizeExternalIsbnIdentifier(x.identifier ?? "") === isbnNormalized,
+  );
 }
 
 function pickBestVolume(
@@ -60,32 +52,30 @@ function pickBestVolume(
 ): GoogleBooksVolume | undefined {
   if (!volumes?.length) return undefined;
   return (
-    volumes.find((v) => volumeMatchesIsbn(v, isbnNormalized)) ??
-    // fallback to first item (Google often returns exactly 1)
-    volumes[0]
+    volumes.find((v) => volumeMatchesIsbn(v, isbnNormalized)) ?? volumes[0]
   );
 }
 
-function placeholderCoverUrl(isbn: string): string {
-  const text = encodeURIComponent(`No cover\n${isbn}`);
-  return `https://placehold.jp/eeeeee/666666/400x600.png?text=${text}`;
+function placeholderCoverUrl(_isbn: string): string {
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
+  <rect width="100%" height="100%" fill="#cccccc" />
+  <text x="50%" y="50%" fill="#666666" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="28" text-anchor="middle">No cover</text>
+</svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-function buildFetchOptions(init?: NextFetchOptions): NextFetchOptions {
-  if (!init) return { next: DEFAULT_NEXT };
-  // If user explicitly opts into fetch cache modes, don't also attach `next.revalidate`.
-  if (init.cache) return init;
-  return { ...init, next: init.next ?? DEFAULT_NEXT };
-}
-
+/**
+ * Fetches a book from Google Books by ISBN.
+ * Assumes the ISBN argument is already normalized.
+ * Uses `cache: "force-cache"` for stable book metadata.
+ */
 export async function fetchGoogleBooksByIsbn(
-  rawIsbn: string,
-  init?: NextFetchOptions,
+  isbn: string,
 ): Promise<BookResolved> {
-  const isbn = normalizeIsbn(rawIsbn);
   const endpoint = `https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}`;
 
-  const res = await fetch(endpoint, buildFetchOptions(init));
+  const res = await fetch(endpoint, { cache: "force-cache" });
 
   if (!res.ok) {
     return {
@@ -115,20 +105,16 @@ export async function fetchGoogleBooksByIsbn(
   };
 }
 
+/** Fetches books from Google Books by ISBNs (in parallel). */
 export async function fetchGoogleBooksByIsbns(
-  rawIsbns: readonly string[],
-  init?: NextFetchOptions,
+  isbns: readonly string[],
 ): Promise<BookResolved[]> {
-  return Promise.all(
-    rawIsbns.map((isbn) => fetchGoogleBooksByIsbn(isbn, init)),
-  );
+  return Promise.all(isbns.map((isbn) => fetchGoogleBooksByIsbn(isbn)));
 }
 
-export async function fetchBookItemFromSeed(
-  seed: BookSeed,
-  init?: NextFetchOptions,
-): Promise<BookItem> {
-  const info = await fetchGoogleBooksByIsbn(seed.isbn, init);
+/** Creates a `BookItem` by resolving a `BookSeed` via Google Books. */
+export async function fetchBookItemFromSeed(seed: BookSeed): Promise<BookItem> {
+  const info = await fetchGoogleBooksByIsbn(seed.isbn);
   return {
     id: seed.id,
     isbn: info.isbn,
@@ -140,9 +126,9 @@ export async function fetchBookItemFromSeed(
   };
 }
 
+/** Creates `BookItem`s by resolving `BookSeed`s via Google Books (in parallel). */
 export async function fetchBookItemsFromSeeds(
   seeds: readonly BookSeed[],
-  init?: NextFetchOptions,
 ): Promise<BookItem[]> {
-  return Promise.all(seeds.map((seed) => fetchBookItemFromSeed(seed, init)));
+  return Promise.all(seeds.map((seed) => fetchBookItemFromSeed(seed)));
 }

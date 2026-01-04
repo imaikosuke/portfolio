@@ -21,6 +21,7 @@ export function BookCover({
   fit = "contain",
 }: BookCoverProps) {
   const objectFitClass = fit === "cover" ? "object-cover" : "object-contain";
+  const isDataUrl = src.startsWith("data:");
   return (
     <div
       className={`${backgroundClassName} relative overflow-hidden rounded-md border shadow-sm ${sizeClasses} ${className}`}
@@ -30,6 +31,8 @@ export function BookCover({
         alt={title ?? "book cover"}
         fill
         sizes="96px"
+        // Data URLs don't benefit from Next's optimization pipeline; avoid extra work.
+        unoptimized={isDataUrl}
         className={`${objectFitClass} filter transition duration-150 ${imgClassName}`}
       />
     </div>
