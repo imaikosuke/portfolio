@@ -37,6 +37,9 @@ export async function LifestyleBookshelf({
         </div>
       </div>
       <BookshelfMarquee books={resolved} />
+      <div className="mt-2 flex justify-end">
+        <p className="text-muted-foreground text-xs">Powered by Google</p>
+      </div>
     </div>
   );
 }

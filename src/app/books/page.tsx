@@ -34,6 +34,9 @@ export default async function BooksPage() {
         </div>
 
         <BookShelf books={booksResolved} />
+        <div className="mt-2 flex justify-center">
+          <p className="text-muted-foreground text-xs">Powered by Google</p>
+        </div>
       </div>
     </main>
   );
