@@ -1,6 +1,6 @@
 "use client";
 
-import type { MusicTrack } from "@/lib/site-content";
+import type { MusicTrack } from "@/contents";
 import React, { useRef, useState } from "react";
 import Image from "next/image";
 import { useMusic } from "@/components/music-provider";

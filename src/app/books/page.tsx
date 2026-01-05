@@ -1,10 +1,9 @@
-import type { BookItem } from "@/lib/site-content";
 import type { Metadata } from "next";
 import { BookShelf } from "@/components/book/BookShelf";
 import { BackButton } from "@/components/common/BackButton";
 import { SectionDescription } from "@/components/common/SectionDescription";
-import { fetchGoogleBooksByIsbn } from "@/lib/google-books";
-import { siteContent } from "@/lib/site-content";
+import { books } from "@/contents";
+import { fetchBookItemsFromSeeds } from "@/lib/google-books";
 import { BookOpen } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -13,21 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function BooksPage() {
-  const booksSeed = siteContent.lifestyle.books;
-
-  const resolved: BookItem[] = await Promise.all(
-    booksSeed.items.map(async (b) => {
-      const info = await fetchGoogleBooksByIsbn(b.isbn);
-      return {
-        id: b.id,
-        isbn: info.isbn,
-        title: info.title,
-        author: info.author,
-        coverUrl: info.coverUrl,
-        googleBooksVolumeId: info.googleBooksVolumeId,
-      };
-    }),
-  );
+  const booksResolved = await fetchBookItemsFromSeeds(books.items);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-6 pb-28">
@@ -40,7 +25,7 @@ export default async function BooksPage() {
           <div className="flex items-center gap-2">
             <BookOpen className="text-muted-foreground size-4" />
             <h1 className="text-lg font-semibold tracking-tight">
-              {booksSeed.title}
+              {books.title}
             </h1>
           </div>
           <SectionDescription>
@@ -48,7 +33,10 @@ export default async function BooksPage() {
           </SectionDescription>
         </div>
 
-        <BookShelf books={resolved} />
+        <BookShelf books={booksResolved} />
+        <div className="mt-2 flex justify-center">
+          <p className="text-muted-foreground text-xs">Powered by Google</p>
+        </div>
       </div>
     </main>
   );

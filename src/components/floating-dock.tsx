@@ -15,7 +15,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { siteContent } from "@/lib/site-content";
+import { music } from "@/contents";
 import { cn } from "@/lib/utils";
 import { Code2, Coffee, Music, User } from "lucide-react";
 
@@ -96,7 +96,7 @@ export function FloatingDock({ className }: { className?: string }) {
               <DrawerTitle>Music Player</DrawerTitle>
             </DrawerHeader>
             <div className="px-4 pb-6">
-              <MusicPlayer tracks={siteContent.lifestyle.music.tracks} />
+              <MusicPlayer tracks={music.tracks} />
             </div>
           </DrawerContent>
         </Drawer>

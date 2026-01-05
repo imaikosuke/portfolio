@@ -1,4 +1,4 @@
-import type { TimelineItem } from "@/lib/site-content";
+import type { TimelineItem } from "@/contents";
 import { H3 } from "@/components/common/H3";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { CalendarDays } from "lucide-react";

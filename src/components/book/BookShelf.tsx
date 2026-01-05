@@ -1,6 +1,6 @@
 "use client";
 
-import type { BookItem } from "@/lib/site-content";
+import type { BookItem } from "@/contents";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BookCover } from "@/components/book/BookCover";
@@ -160,7 +160,7 @@ export function BookShelf({ books }: { books: readonly BookItem[] }) {
                     <BookCover
                       src={b.coverUrl}
                       title={b.title}
-                      className="shrink-0 border-r"
+                      className="shrink-0"
                       sizeClasses="h-32 w-24"
                     />
                     <div className="min-w-0 p-4">

@@ -5,7 +5,7 @@ import "./globals.css";
 import { MusicProvider } from "@/components/music-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { ThemeProvider } from "@/components/theme-provider";
-import { siteContent } from "@/lib/site-content";
+import { music } from "@/contents";
 
 export const metadata: Metadata = {
   title: "imaikosuke",
@@ -28,7 +28,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <MusicProvider tracks={siteContent.lifestyle.music.tracks}>
+          <MusicProvider tracks={music.tracks}>
             <div className="flex min-h-screen flex-col">
               <div className="flex-1">{children}</div>
               <SiteFooter />

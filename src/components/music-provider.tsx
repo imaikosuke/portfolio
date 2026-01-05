@@ -1,6 +1,6 @@
 "use client";
 
-import type { MusicTrack } from "@/lib/site-content";
+import type { MusicTrack } from "@/contents";
 import * as React from "react";
 
 type MusicContextValue = {

@@ -1,4 +1,4 @@
-import type { BookSeed, MusicTrack } from "@/lib/site-content";
+import type { BookSeed, MusicTrack } from "@/contents";
 import H2 from "@/components/common/H2";
 import { SectionDescription } from "@/components/common/SectionDescription";
 import { LifestyleBookshelf } from "@/components/sections/lifestyle/lifestyle-bookshelf";
