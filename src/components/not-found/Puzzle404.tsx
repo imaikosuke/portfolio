@@ -7,8 +7,13 @@ import { cn } from "@/lib/utils";
 
 const BOARD_SIZE = 3;
 const TILE_COUNT = BOARD_SIZE * BOARD_SIZE; // 9
-const BLANK = TILE_COUNT - 1; // 8
+const BLANK_TILE = TILE_COUNT - 1; // 8
+const IMAGE_SRC = "/404.png";
+const STAGGER_MS = 40;
 
+/**
+ * Returns true when all tiles are in their goal positions.
+ */
 function isSolved(tiles: number[]) {
   return tiles.every((t, i) => t === i);
 }
@@ -20,6 +25,9 @@ function indexToRowCol(index: number) {
   };
 }
 
+/**
+ * Returns true if index `a` is orthogonally adjacent to index `b`.
+ */
 function isAdjacent(a: number, b: number) {
   const ar = indexToRowCol(a);
   const br = indexToRowCol(b);
@@ -28,54 +36,145 @@ function isAdjacent(a: number, b: number) {
   return dr + dc === 1;
 }
 
+/**
+ * Counts inversions ignoring the blank tile.
+ * For a 3x3 puzzle, solvable permutations have an even inversion count.
+ */
 function countInversions(tiles: number[]) {
-  const arr = tiles.filter((t) => t !== BLANK);
-  let inv = 0;
-  for (let i = 0; i < arr.length; i++) {
-    for (let j = i + 1; j < arr.length; j++) {
-      if (arr[i]! > arr[j]!) inv++;
-    }
-  }
-  return inv;
+  const arr = tiles.filter((t) => t !== BLANK_TILE);
+  // functional count without mutation
+  return arr.reduce((acc, val, idx) => {
+    const laterCount = arr.slice(idx + 1).filter((x) => val > x).length;
+    return acc + laterCount;
+  }, 0);
 }
 
 function shuffleArray<T>(input: T[]) {
-  const a = [...input];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j]!, a[i]!];
+  // Stable, allocation-based shuffle without using mutable loop variables.
+  return [...input]
+    .map((v) => ({ v, r: Math.random() }))
+    .sort((a, b) => a.r - b.r)
+    .map(({ v }) => v);
+}
+
+/**
+ * Generate an initial base tile array [0..TILE_COUNT-1].
+ */
+function generateBaseTiles() {
+  return Array.from({ length: TILE_COUNT }, (_, i) => i);
+}
+
+function ensureNotSolved(tiles: number[]) {
+  if (isSolved(tiles)) return shuffleArray(generateBaseTiles());
+  return tiles;
+}
+
+function fixParityIfNeeded(tiles: number[]) {
+  const inv = countInversions(tiles);
+  if (inv % 2 === 0) return tiles;
+  // find first two non-blank indices immutably (no 'let')
+  const nonBlankIndices = tiles.reduce<number[]>((acc, t, idx) => {
+    if (t !== BLANK_TILE && acc.length < 2) acc.push(idx);
+    return acc;
+  }, []);
+  if (nonBlankIndices.length === 2) {
+    const [i, j] = nonBlankIndices as [number, number];
+    const swapped = [...tiles];
+    swapped[i] = tiles[j]!;
+    swapped[j] = tiles[i]!;
+    return swapped;
   }
-  return a;
+  return tiles;
 }
 
 function makeSolvableShuffle() {
   // 3x3: solvable iff inversion count is even (blank row does not matter)
-  const base = Array.from({ length: TILE_COUNT }, (_, i) => i);
-  let tiles = shuffleArray(base);
+  const base = generateBaseTiles();
+  const shuffled = shuffleArray(base);
+  const notSolved = ensureNotSolved(shuffled);
+  const finalTiles = fixParityIfNeeded(notSolved);
+  return finalTiles;
+}
 
-  // avoid trivially solved state
-  if (isSolved(tiles)) {
-    tiles = shuffleArray(base);
-  }
+/** Small presentational component for each tile button. Kept in-file for simplicity. */
+function TileButton({
+  value,
+  tileIndex,
+  blankIndex,
+  tryMoveAtIndex,
+  solved,
+}: {
+  value: number;
+  tileIndex: number;
+  blankIndex: number;
+  tryMoveAtIndex: (i: number) => void;
+  solved: boolean;
+}) {
+  const isBlank = value === BLANK_TILE;
+  const solvedRowCol = indexToRowCol(value);
+  const bgPos = `${solvedRowCol.col * 50}% ${solvedRowCol.row * 50}%`;
 
-  const inv = countInversions(tiles);
-  if (inv % 2 === 1) {
-    // swap any two non-blank tiles to flip parity
-    const idxs = tiles
-      .map((t, idx) => ({ t, idx }))
-      .filter(({ t }) => t !== BLANK)
-      .slice(0, 2)
-      .map(({ idx }) => idx);
-    if (idxs.length === 2) {
-      const i = idxs[0];
-      const j = idxs[1];
-      if (i !== undefined && j !== undefined) {
-        [tiles[i], tiles[j]] = [tiles[j]!, tiles[i]!];
-      }
+  const baseStyle: React.CSSProperties | undefined = React.useMemo(
+    () =>
+      isBlank
+        ? undefined
+        : {
+            backgroundImage: `url('${IMAGE_SRC}')`,
+            backgroundSize: "300% 300%",
+            backgroundPosition: bgPos,
+            backgroundRepeat: "no-repeat",
+          },
+    [isBlank, bgPos],
+  );
+
+  const staggerDelay = `${tileIndex * STAGGER_MS}ms`;
+
+  const tileClass = cn(
+    "relative aspect-square w-full rounded-lg border transition-opacity transition-transform duration-700 ease-out select-none",
+    "focus-visible:ring-ring/50 focus-visible:ring-2 focus-visible:outline-none",
+    isBlank
+      ? "bg-muted/40 border-dashed"
+      : "bg-muted hover:brightness-105 disabled:opacity-100",
+    !isBlank &&
+      isAdjacent(tileIndex, blankIndex) &&
+      !solved &&
+      "cursor-pointer",
+    solved ? "opacity-0" : "opacity-100",
+  );
+
+  const colIndex = tileIndex % BOARD_SIZE;
+  const rowIndex = Math.floor(tileIndex / BOARD_SIZE);
+  const center = (BOARD_SIZE - 1) / 2;
+  const deltaX = (center - colIndex) * 110;
+  const deltaY = (center - rowIndex) * 110;
+  const joinTransform = `translate(${deltaX}%, ${deltaY}%) scale(0.9)`;
+
+  const mergedStyle: React.CSSProperties | undefined = React.useMemo(() => {
+    if (baseStyle == null) {
+      return {
+        transitionDelay: staggerDelay,
+        transform: solved ? joinTransform : undefined,
+      };
     }
-  }
+    return {
+      ...baseStyle,
+      transitionDelay: staggerDelay,
+      transform: solved ? joinTransform : undefined,
+    };
+  }, [baseStyle, staggerDelay, solved, joinTransform]);
 
-  return tiles;
+  return (
+    <button
+      type="button"
+      onClick={() => tryMoveAtIndex(tileIndex)}
+      disabled={isBlank || solved || !isAdjacent(tileIndex, blankIndex)}
+      aria-label={isBlank ? "Empty space" : `Tile ${value + 1}`}
+      className={tileClass}
+      style={mergedStyle}
+    >
+      <span className="sr-only">{isBlank ? "Empty" : `Tile ${value + 1}`}</span>
+    </button>
+  );
 }
 
 export function Puzzle404() {
@@ -84,7 +183,7 @@ export function Puzzle404() {
   );
 
   const solved = React.useMemo(() => isSolved(tiles), [tiles]);
-  const blankIndex = React.useMemo(() => tiles.indexOf(BLANK), [tiles]);
+  const blankIndex = React.useMemo(() => tiles.indexOf(BLANK_TILE), [tiles]);
 
   const tryMoveAtIndex = React.useCallback(
     (tileIndex: number) => {
@@ -118,16 +217,15 @@ export function Puzzle404() {
       const { row, col } = indexToRowCol(blankIndex);
 
       // Move the blank in the pressed direction (swap with tile in that direction if exists)
-      let targetIndex: number | null = null;
-      if (e.key === "ArrowUp" && row > 0) {
-        targetIndex = blankIndex - BOARD_SIZE;
-      } else if (e.key === "ArrowDown" && row < BOARD_SIZE - 1) {
-        targetIndex = blankIndex + BOARD_SIZE;
-      } else if (e.key === "ArrowLeft" && col > 0) {
-        targetIndex = blankIndex - 1;
-      } else if (e.key === "ArrowRight" && col < BOARD_SIZE - 1) {
-        targetIndex = blankIndex + 1;
-      }
+      const targetIndex: number | null = (() => {
+        if (e.key === "ArrowUp" && row > 0) return blankIndex - BOARD_SIZE;
+        if (e.key === "ArrowDown" && row < BOARD_SIZE - 1)
+          return blankIndex + BOARD_SIZE;
+        if (e.key === "ArrowLeft" && col > 0) return blankIndex - 1;
+        if (e.key === "ArrowRight" && col < BOARD_SIZE - 1)
+          return blankIndex + 1;
+        return null;
+      })();
 
       if (targetIndex == null) return;
       e.preventDefault();
@@ -152,77 +250,16 @@ export function Puzzle404() {
 
         <div className="relative">
           <div className="grid grid-cols-3 gap-2">
-            {tiles.map((t, tileIndex) => {
-              const isBlank = t === BLANK;
-              const solvedRowCol = indexToRowCol(t);
-              const bgPos = `${solvedRowCol.col * 50}% ${solvedRowCol.row * 50}%`;
-
-              // base background style for non-blank tiles
-              const baseStyle: React.CSSProperties | undefined = isBlank
-                ? undefined
-                : {
-                    backgroundImage: "url('/404.PNG')",
-                    backgroundSize: "300% 300%",
-                    backgroundPosition: bgPos,
-                    backgroundRepeat: "no-repeat",
-                  };
-
-              // staggered delay so tiles appear to join together
-              const staggerDelay = `${tileIndex * 40}ms`;
-
-              const tileClass = cn(
-                "relative aspect-square w-full rounded-lg border transition-opacity transition-transform duration-700 ease-out select-none",
-                "focus-visible:ring-ring/50 focus-visible:ring-2 focus-visible:outline-none",
-                isBlank
-                  ? "bg-muted/40 border-dashed"
-                  : "bg-muted hover:brightness-105 disabled:opacity-100",
-                !isBlank &&
-                  isAdjacent(tileIndex, blankIndex) &&
-                  !solved &&
-                  "cursor-pointer",
-                // base opacity during normal state
-                solved ? "opacity-0" : "opacity-100",
-              );
-
-              // Stronger join transform: move tiles toward center cell by 110% per tile step
-              const colIndex = tileIndex % BOARD_SIZE;
-              const rowIndex = Math.floor(tileIndex / BOARD_SIZE);
-              const center = (BOARD_SIZE - 1) / 2;
-              const deltaX = (center - colIndex) * 110; // percentage per tile
-              const deltaY = (center - rowIndex) * 110;
-
-              const joinTransform = `translate(${deltaX}%, ${deltaY}%) scale(0.9)`;
-
-              const mergedStyle: React.CSSProperties | undefined =
-                baseStyle == null
-                  ? {
-                      transitionDelay: staggerDelay,
-                      transform: solved ? joinTransform : undefined,
-                    }
-                  : {
-                      ...baseStyle,
-                      transitionDelay: staggerDelay,
-                      transform: solved ? joinTransform : undefined,
-                    };
-
-              return (
-                <button
-                  key={`${t}-${tileIndex}`}
-                  type="button"
-                  onClick={() => tryMoveAtIndex(tileIndex)}
-                  disabled={
-                    isBlank || solved || !isAdjacent(tileIndex, blankIndex)
-                  }
-                  aria-label={isBlank ? "Empty space" : `Tile ${t + 1}`}
-                  className={tileClass}
-                  style={mergedStyle}
-                >
-                  <span className="sr-only">
-                    {isBlank ? "Empty" : `Tile ${t + 1}`}
-                  </span>
-                </button>
-              );
-            })}
+            {tiles.map((t, tileIndex) => (
+              <TileButton
+                key={`${t}-${tileIndex}`}
+                value={t}
+                tileIndex={tileIndex}
+                blankIndex={blankIndex}
+                tryMoveAtIndex={tryMoveAtIndex}
+                solved={solved}
+              />
+            ))}
           </div>
 
           {/* overlay image that fades/scales in when solved to show the joined image */}
@@ -233,7 +270,7 @@ export function Puzzle404() {
               solved ? "scale-100 opacity-100" : "scale-95 opacity-0",
             )}
             style={{
-              backgroundImage: "url('/404.PNG')",
+              backgroundImage: `url('${IMAGE_SRC}')`,
               backgroundSize: "100% 100%",
               backgroundRepeat: "no-repeat",
               backgroundPosition: "center",
@@ -251,7 +288,7 @@ export function Puzzle404() {
                 size="lg"
                 onClick={restart}
                 aria-label="Restart puzzle"
-                className="w-full sm:w-auto"
+                className="w-full cursor-pointer sm:w-auto"
               >
                 Restart Puzzle
               </Button>
