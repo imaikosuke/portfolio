@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 import { MusicProvider } from "@/components/music-provider";
-import { SiteFooter } from "@/components/site-footer";
 import { ThemeProvider } from "@/components/theme-provider";
 import { music } from "@/contents";
 
@@ -31,7 +30,6 @@ export default function RootLayout({
           <MusicProvider tracks={music.tracks}>
             <div className="flex min-h-screen flex-col">
               <div className="flex-1">{children}</div>
-              <SiteFooter />
             </div>
           </MusicProvider>
         </ThemeProvider>
