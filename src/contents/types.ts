@@ -7,6 +7,7 @@ export type TimelineItem = {
   period: string;
   org: string;
   role: string;
+  url: string;
 };
 
 export type ProjectItem = {
