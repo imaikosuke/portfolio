@@ -33,7 +33,14 @@ export function EngineeringTimeline({
                 {item.period}
               </div>
               <div className="mt-1 min-w-0 font-medium md:mt-0 md:w-56 md:shrink-0 md:truncate">
-                {item.org}
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-transparent hover:decoration-current"
+                >
+                  {item.org}
+                </a>
               </div>
               <div className="text-muted-foreground mt-1 min-w-0 text-sm md:mt-0 md:flex-1 md:truncate">
                 {item.role}
