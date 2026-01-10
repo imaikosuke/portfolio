@@ -1,83 +1,13 @@
 "use client";
 
 import type { SocialLink } from "@/contents";
-import type { ComponentType } from "react";
 import { useState } from "react";
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { calculateAge } from "@/lib/date";
-import { Cake, Github, Instagram, Linkedin, MapPin, X } from "lucide-react";
+import { Cake, MapPin } from "lucide-react";
 
-const iconByLabel: Record<string, ComponentType<{ className?: string }>> = {
-  X,
-  GitHub: Github,
-  LinkedIn: Linkedin,
-  Instagram,
-};
-
-function SocialIcon({ link }: { link: SocialLink }) {
-  const Icon = iconByLabel[link.label] ?? X;
-  const isNote = link.label === "note";
-  const isSuno = link.label === "Suno";
-
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          asChild
-          variant="ghost"
-          size="icon-sm"
-          className="text-muted-foreground hover:text-foreground rounded-full"
-        >
-          <a href={link.href} target="_blank" rel="noreferrer">
-            {isNote ? (
-              <span
-                aria-hidden
-                className="inline-block size-[28px] bg-current opacity-90"
-                style={{
-                  WebkitMaskImage: "url(/note-logo.svg)",
-                  maskImage: "url(/note-logo.svg)",
-                  WebkitMaskRepeat: "no-repeat",
-                  maskRepeat: "no-repeat",
-                  WebkitMaskPosition: "center",
-                  maskPosition: "center",
-                  WebkitMaskSize: "contain",
-                  maskSize: "contain",
-                }}
-              />
-            ) : isSuno ? (
-              <span
-                aria-hidden
-                className="inline-block size-[18px] bg-current opacity-90"
-                style={{
-                  WebkitMaskImage: "url(/suno-logo.svg)",
-                  maskImage: "url(/suno-logo.svg)",
-                  WebkitMaskRepeat: "no-repeat",
-                  maskRepeat: "no-repeat",
-                  WebkitMaskPosition: "center",
-                  maskPosition: "center",
-                  WebkitMaskSize: "contain",
-                  maskSize: "contain",
-                }}
-              />
-            ) : (
-              <Icon className="size-5" />
-            )}
-            <span className="sr-only">{link.label}</span>
-          </a>
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={8}>
-        {link.label}
-      </TooltipContent>
-    </Tooltip>
-  );
-}
+import { ShareButton } from "./share-button";
+import { SocialIcon } from "./social-icon";
 
 export function HeroProfile({
   name,
@@ -163,6 +93,7 @@ export function HeroProfile({
             {socials.map((s) => (
               <SocialIcon key={s.href} link={s} />
             ))}
+            <ShareButton />
           </div>
         </div>
       </div>
