@@ -5,6 +5,7 @@ export { books } from "./bookshelf";
 export { health } from "./health";
 
 export type {
+  SocialLabel,
   SocialLink,
   TimelineItem,
   ProjectItem,
