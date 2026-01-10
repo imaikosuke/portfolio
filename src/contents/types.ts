@@ -1,5 +1,13 @@
+export type SocialLabel =
+  | "X"
+  | "GitHub"
+  | "LinkedIn"
+  | "Instagram"
+  | "note"
+  | "Suno";
+
 export type SocialLink = {
-  label: string;
+  label: SocialLabel;
   href: string;
 };
 

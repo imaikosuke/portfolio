@@ -1,6 +1,7 @@
 import type { ProjectItem } from "@/contents";
 import { H3 } from "@/components/common/H3";
 import { SectionDescription } from "@/components/common/SectionDescription";
+import { GithubIcon } from "@/components/social-icon";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -9,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { BriefcaseBusiness, Github } from "lucide-react";
+import { BriefcaseBusiness } from "lucide-react";
 
 export function EngineeringProjects({
   projects,
@@ -44,7 +45,7 @@ export function EngineeringProjects({
                     {p.href ? (
                       // When the whole card is a link, avoid nested anchors:
                       <span className="text-muted-foreground hover:text-foreground">
-                        <Github className="size-4" />
+                        <GithubIcon className="size-4" />
                       </span>
                     ) : (
                       <Badge variant="outline" className="shrink-0">
