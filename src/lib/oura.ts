@@ -1,3 +1,5 @@
+import { kv } from "@vercel/kv";
+
 export type OuraDailyReadiness = {
   id: string;
   day: string;
@@ -17,6 +19,37 @@ type OuraTokenResponse = {
   refresh_token: string;
 };
 
+const REFRESH_TOKEN_KEY = "oura:refresh_token";
+
+/**
+ * Gets the current refresh token from Vercel KV or environment variables.
+ */
+async function getRefreshToken(): Promise<string | null> {
+  try {
+    // Try to get from KV first
+    const kvToken = await kv.get<string>(REFRESH_TOKEN_KEY);
+    if (kvToken) {
+      return kvToken;
+    }
+  } catch (error) {
+    console.error("Failed to get Oura refresh token from KV:", error);
+  }
+
+  // Fallback to environment variable
+  return process.env.OURA_REFRESH_TOKEN ?? null;
+}
+
+/**
+ * Saves a new refresh token to Vercel KV.
+ */
+export async function saveRefreshToken(token: string): Promise<void> {
+  try {
+    await kv.set(REFRESH_TOKEN_KEY, token);
+  } catch (error) {
+    console.error("Failed to save Oura refresh token to KV:", error);
+  }
+}
+
 // In-memory cache for access token
 let cachedAccessToken: string | null = null;
 let tokenExpiresAt = 0;
@@ -28,12 +61,12 @@ let tokenExpiresAt = 0;
 async function getAccessToken(): Promise<string | null> {
   const clientId = process.env.OURA_CLIENT_ID;
   const clientSecret = process.env.OURA_CLIENT_SECRET;
-  const refreshToken = process.env.OURA_REFRESH_TOKEN;
+  const refreshToken = await getRefreshToken();
 
   if (!clientId || !clientSecret || !refreshToken) {
     if (process.env.NODE_ENV === "development") {
       console.warn(
-        "Oura OAuth credentials not set. Required: OURA_CLIENT_ID, OURA_CLIENT_SECRET, OURA_REFRESH_TOKEN",
+        "Oura OAuth credentials not set. Required: OURA_CLIENT_ID, OURA_CLIENT_SECRET, (OURA_REFRESH_TOKEN env or KV)",
       );
     }
     return null;
@@ -71,6 +104,9 @@ async function getAccessToken(): Promise<string | null> {
     cachedAccessToken = data.access_token;
     tokenExpiresAt = now + data.expires_in * 1000;
 
+    // Save the new refresh token (single-use)
+    await saveRefreshToken(data.refresh_token);
+
     return cachedAccessToken;
   } catch (error) {
     console.error("Failed to refresh Oura access token:", error);
@@ -104,7 +140,7 @@ export async function fetchDailyReadiness(): Promise<{ score: number | null }> {
         Authorization: `Bearer ${token}`,
       },
       next: {
-        revalidate: 3600, // Cache for 1 hour
+        revalidate: 43200, // 12 hours
       },
     });
 
