@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { kv } from "@vercel/kv";
 
 export type OuraDailyReadiness = {
@@ -25,6 +26,7 @@ const REFRESH_TOKEN_KEY = "oura:refresh_token";
  * Gets the current refresh token from Vercel KV or environment variables.
  */
 async function getRefreshToken(): Promise<string | null> {
+  await connection();
   try {
     // Try to get from KV first
     const kvToken = await kv.get<string>(REFRESH_TOKEN_KEY);
@@ -43,6 +45,7 @@ async function getRefreshToken(): Promise<string | null> {
  * Saves a new refresh token to Vercel KV.
  */
 export async function saveRefreshToken(token: string): Promise<void> {
+  await connection();
   try {
     await kv.set(REFRESH_TOKEN_KEY, token);
   } catch (error) {
@@ -59,6 +62,7 @@ let tokenExpiresAt = 0;
  * Caches the token until it expires.
  */
 async function getAccessToken(): Promise<string | null> {
+  await connection();
   const clientId = process.env.OURA_CLIENT_ID;
   const clientSecret = process.env.OURA_CLIENT_SECRET;
   const refreshToken = await getRefreshToken();
@@ -198,6 +202,7 @@ export function getOuraAuthUrl(state: string): string {
 export async function exchangeCodeForTokens(
   code: string,
 ): Promise<OuraTokenResponse | null> {
+  await connection();
   const clientId = process.env.OURA_CLIENT_ID;
   const clientSecret = process.env.OURA_CLIENT_SECRET;
   const redirectUri = process.env.OURA_REDIRECT_URI;
