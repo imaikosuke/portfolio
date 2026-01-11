@@ -11,7 +11,7 @@ export default function PrivacyPolicyPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-6 pb-28">
       <div className="pt-10">
-        <BackButton href="/" />
+        <BackButton href="/#legal" />
       </div>
 
       <div className="mt-6 space-y-8">

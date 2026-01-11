@@ -3,7 +3,7 @@ import { Separator } from "@/components/ui/separator";
 
 export function LegalSection() {
   return (
-    <section className="pt-16 pb-8">
+    <section id="legal" className="pt-16 pb-8">
       <Separator className="mb-8 opacity-40" />
       <div className="text-muted-foreground/50 flex flex-col items-center justify-between gap-y-4 px-2 text-[10px] tracking-widest uppercase sm:flex-row">
         <p>© 2026 Kosuke Imai</p>
