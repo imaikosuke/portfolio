@@ -1,6 +1,6 @@
 import { H3 } from "@/components/common/H3";
 import { SectionDescription } from "@/components/common/SectionDescription";
-// import { Progress } from "@/components/ui/progress";
+import { Progress } from "@/components/ui/progress";
 import { HeartPulse } from "lucide-react";
 
 export function LifestyleHealth({
@@ -8,7 +8,7 @@ export function LifestyleHealth({
 }: {
   health: {
     title: string;
-    readinessScore: number;
+    readinessScore: number | null;
   };
 }) {
   return (
@@ -23,16 +23,15 @@ export function LifestyleHealth({
         </SectionDescription>
       </div>
 
-      {/* <div>
+      <div>
         <div className="text-muted-foreground text-sm">Readiness Score</div>
         <div className="mt-1 text-4xl font-semibold">
-          {health.readinessScore}
+          {health.readinessScore ?? "--"}
         </div>
       </div>
       <div className="space-y-2">
-        <Progress value={health.readinessScore} />
-      </div> */}
-      <div className="text-muted-foreground">comming soon...</div>
+        <Progress value={health.readinessScore ?? 0} />
+      </div>
     </div>
   );
 }

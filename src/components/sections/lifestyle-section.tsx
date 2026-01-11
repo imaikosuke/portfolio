@@ -14,7 +14,7 @@ export function LifestyleSection({
   books: { title: string; items: readonly BookSeed[]; note?: string };
   health: {
     title: string;
-    readinessScore: number;
+    readinessScore: number | null;
   };
   music: { title: string; tracks: readonly MusicTrack[] };
 }) {
