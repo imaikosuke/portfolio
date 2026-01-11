@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BackButton } from "@/components/common/BackButton";
-import { Scale } from "lucide-react";
+import { ForwardButton } from "@/components/common/ForwardButton";
+import { Scale, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Terms of Service | imaikosuke",
@@ -10,8 +11,11 @@ export const metadata: Metadata = {
 export default function TermsOfServicePage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-6 pb-28">
-      <div className="pt-10">
+      <div className="flex items-center justify-between pt-10">
         <BackButton href="/#legal" />
+        <ForwardButton href="/privacy" icon={ShieldCheck}>
+          Privacy Policy
+        </ForwardButton>
       </div>
 
       <div className="mt-6 space-y-8">
