@@ -12,7 +12,11 @@ export function SiteFooter() {
         ? "Bookshelf"
         : pathname === "/health" || pathname.startsWith("/health/")
           ? "Health"
-          : "imaikosuke";
+          : pathname === "/privacy"
+            ? "Privacy Policy"
+            : pathname === "/terms"
+              ? "Terms of Service"
+              : "imaikosuke";
 
   return (
     <footer className="relative overflow-hidden pt-16 pb-20">
