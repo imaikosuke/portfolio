@@ -1,15 +1,29 @@
 import type { NextRequest } from "next/server";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { exchangeCodeForTokens, saveRefreshToken } from "@/lib/oura";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const code = searchParams.get("code");
+  const state = searchParams.get("state");
   const error = searchParams.get("error");
 
   if (error) {
     return NextResponse.json(
       { error: `OAuth error: ${error}` },
+      { status: 400 },
+    );
+  }
+
+  // Verify state for CSRF protection
+  const cookieStore = await cookies();
+  const savedState = cookieStore.get("oura_oauth_state")?.value;
+  cookieStore.delete("oura_oauth_state");
+
+  if (!state || state !== savedState) {
+    return NextResponse.json(
+      { error: "Invalid state parameter" },
       { status: 400 },
     );
   }
