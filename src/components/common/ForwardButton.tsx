@@ -1,17 +1,20 @@
+import type { LucideIcon } from "lucide-react";
 import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
 
-export function SeeMoreButton({
+export function ForwardButton({
   href,
   children = "See more",
   className,
+  icon: Icon,
 }: {
   href: string;
   children?: React.ReactNode;
   className?: string;
+  icon?: LucideIcon;
 }) {
   return (
     <Button
@@ -25,6 +28,7 @@ export function SeeMoreButton({
       )}
     >
       <Link href={href} className="flex items-center gap-2">
+        {Icon && <Icon className="size-4" />}
         <span>{children}</span>
         <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
       </Link>
@@ -32,4 +36,4 @@ export function SeeMoreButton({
   );
 }
 
-export default SeeMoreButton;
+export default ForwardButton;

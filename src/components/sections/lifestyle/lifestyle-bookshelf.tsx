@@ -1,8 +1,8 @@
 import type { BookItem, BookSeed } from "@/contents";
 import { BookshelfMarquee } from "@/components/bookshelf-marquee";
+import { ForwardButton } from "@/components/common/ForwardButton";
 import { H3 } from "@/components/common/H3";
 import { SectionDescription } from "@/components/common/SectionDescription";
-import { SeeMoreButton } from "@/components/common/SeeMoreButton";
 import { fetchGoogleBooksByIsbns } from "@/lib/google-books";
 import { BookOpen } from "lucide-react";
 
@@ -33,7 +33,7 @@ export async function LifestyleBookshelf({
           <SectionDescription>
             This is a list of books I've read.
           </SectionDescription>
-          <SeeMoreButton href="/books" />
+          <ForwardButton href="/books" />
         </div>
       </div>
       <BookshelfMarquee books={resolved} />
