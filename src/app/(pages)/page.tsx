@@ -5,22 +5,15 @@ import { HeroSection } from "@/components/sections/hero-section";
 import { LegalSection } from "@/components/sections/legal-section";
 import { LifestyleSection } from "@/components/sections/lifestyle-section";
 import { books, engineering, health, identity, music } from "@/contents";
-import { fetchDailyReadiness } from "@/lib/oura";
 
 export default async function Home() {
-  const { score } = await fetchDailyReadiness();
-
   return (
     <>
       <HomeOverlays />
       <main className="mx-auto w-full max-w-3xl px-6 pb-28">
         <HeroSection {...identity} />
         <EngineeringSection {...engineering} />
-        <LifestyleSection
-          books={books}
-          health={{ ...health, readinessScore: score }}
-          music={music}
-        />
+        <LifestyleSection books={books} health={health} music={music} />
         <LegalSection />
       </main>
       <FloatingDock />

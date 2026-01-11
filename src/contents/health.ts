@@ -1,4 +1,4 @@
 export const health = {
-  title: "Health Status",
+  title: "Health",
   readinessScore: null as number | null,
 } as const;
