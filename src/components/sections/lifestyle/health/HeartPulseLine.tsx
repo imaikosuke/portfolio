@@ -87,7 +87,7 @@ export function HeartPulseLine({ className }: HeartPulseLineProps) {
             d={path}
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
+            strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
             className="text-rose-500/60"
