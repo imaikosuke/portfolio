@@ -6,7 +6,7 @@ import { LegalSection } from "@/components/sections/legal-section";
 import { LifestyleSection } from "@/components/sections/lifestyle-section";
 import { books, engineering, health, identity, music } from "@/contents";
 
-export default function Home() {
+export default async function Home() {
   return (
     <>
       <HomeOverlays />
