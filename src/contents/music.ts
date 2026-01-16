@@ -11,7 +11,7 @@ export const music = {
       artist: "Gracie Myers",
       durationSec: 165, // 2m45s
       src: `${R2_MUSIC_BASE_URL}/hero.mp3`,
-      coverUrl: "/music/cover-art/hero.jpeg",
+      coverUrl: `${R2_MUSIC_BASE_URL}/hero.jpeg`,
     },
     {
       id: "fragments-of-days",
@@ -19,7 +19,7 @@ export const music = {
       artist: "Kanade Kazama",
       durationSec: 294, // 4m54s
       src: `${R2_MUSIC_BASE_URL}/fragments-of-days.mp3`,
-      coverUrl: "/music/cover-art/fragments-of-days.jpeg",
+      coverUrl: `${R2_MUSIC_BASE_URL}/fragments-of-days.jpeg`,
     },
     {
       id: "let-me-fly",
@@ -27,7 +27,7 @@ export const music = {
       artist: "Seraphina Gold",
       durationSec: 257, // 4m17s
       src: `${R2_MUSIC_BASE_URL}/let-me-fly.mp3`,
-      coverUrl: "/music/cover-art/let-me-fly.jpeg",
+      coverUrl: `${R2_MUSIC_BASE_URL}/let-me-fly.jpeg`,
     },
     {
       id: "neon-skyline",
@@ -35,7 +35,7 @@ export const music = {
       artist: "mirrai",
       durationSec: 179, // 2m59s
       src: `${R2_MUSIC_BASE_URL}/neon-skyline.mp3`,
-      coverUrl: "/music/cover-art/neon-skyline.jpeg",
+      coverUrl: `${R2_MUSIC_BASE_URL}/neon-skyline.jpeg`,
     },
   ] satisfies MusicTrack[],
 } as const;
