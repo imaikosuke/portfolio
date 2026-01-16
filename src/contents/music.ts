@@ -37,5 +37,13 @@ export const music = {
       src: `${R2_MUSIC_BASE_URL}/neon-skyline.mp3`,
       coverUrl: `${R2_MUSIC_BASE_URL}/neon-skyline.jpeg`,
     },
+    {
+      id: "boundary-line",
+      title: "境界線",
+      artist: "RIO",
+      durationSec: 195, // 3m15s
+      src: `${R2_MUSIC_BASE_URL}/boundary-line.mp3`,
+      coverUrl: `${R2_MUSIC_BASE_URL}/boundary-line.jpeg`,
+    },
   ] satisfies MusicTrack[],
 } as const;
