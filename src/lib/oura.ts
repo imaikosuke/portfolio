@@ -1,4 +1,3 @@
-import { connection } from "next/server";
 import { kv } from "@vercel/kv";
 
 export type OuraDailyReadiness = {
@@ -28,7 +27,6 @@ const ACCESS_TOKEN_EXPIRES_KEY = "oura:access_token_expires_at";
  * Gets the current refresh token from Vercel KV or environment variables.
  */
 async function getRefreshToken(): Promise<string | null> {
-  await connection();
   try {
     // Try to get from KV first
     const kvToken = await kv.get<string>(REFRESH_TOKEN_KEY);
@@ -48,7 +46,6 @@ async function getRefreshToken(): Promise<string | null> {
  * Saves a new refresh token to Vercel KV.
  */
 export async function saveRefreshToken(token: string): Promise<void> {
-  await connection();
   try {
     await kv.set(REFRESH_TOKEN_KEY, token);
   } catch (error) {
@@ -63,7 +60,6 @@ async function saveAccessToken(
   token: string,
   expiresIn: number,
 ): Promise<void> {
-  await connection();
   try {
     const expiresAt = Date.now() + expiresIn * 1000;
     // Save with TTL slightly shorter than actual expiration
@@ -79,7 +75,6 @@ async function saveAccessToken(
  * Gets access token from Vercel KV cache.
  */
 async function getCachedAccessToken(): Promise<string | null> {
-  await connection();
   try {
     const token = await kv.get<string>(ACCESS_TOKEN_KEY);
     const expiresAt = await kv.get<number>(ACCESS_TOKEN_EXPIRES_KEY);
@@ -106,7 +101,6 @@ async function getCachedAccessToken(): Promise<string | null> {
  * Useful when the token is invalid and needs to be refreshed.
  */
 async function clearAccessTokenCache(): Promise<void> {
-  await connection();
   try {
     await kv.del(ACCESS_TOKEN_KEY);
     await kv.del(ACCESS_TOKEN_EXPIRES_KEY);
@@ -120,8 +114,6 @@ async function clearAccessTokenCache(): Promise<void> {
  * Caches the token in Vercel KV until it expires.
  */
 export async function getAccessToken(): Promise<string | null> {
-  await connection();
-
   // Try to get cached access token from KV first
   const cachedToken = await getCachedAccessToken();
   if (cachedToken) {
@@ -281,8 +273,6 @@ async function fetchDailyReadinessFromAPI(): Promise<{
  * Prioritizes webhook data from KV, falls back to API if data is stale or missing.
  */
 export async function fetchDailyReadiness(): Promise<{ score: number | null }> {
-  await connection();
-
   try {
     // Try to get from KV first (webhook data)
     const { getLatestReadinessDate, getReadinessFromKV, isRecentDate } =
@@ -336,7 +326,6 @@ export function getOuraAuthUrl(state: string): string {
 export async function exchangeCodeForTokens(
   code: string,
 ): Promise<OuraTokenResponse | null> {
-  await connection();
   const clientId = process.env.OURA_CLIENT_ID;
   const clientSecret = process.env.OURA_CLIENT_SECRET;
   const redirectUri = process.env.OURA_REDIRECT_URI;
