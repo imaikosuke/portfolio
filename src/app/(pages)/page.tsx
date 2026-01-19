@@ -6,6 +6,8 @@ import { LegalSection } from "@/components/sections/legal-section";
 import { LifestyleSection } from "@/components/sections/lifestyle-section";
 import { books, engineering, health, identity, music } from "@/contents";
 
+export const revalidate = 43200; // 12h
+
 export default async function Home() {
   return (
     <>
