@@ -1,4 +1,3 @@
-import { connection } from "next/server";
 import { kv } from "@vercel/kv";
 
 import type { OuraDailyReadiness } from "./oura";
@@ -30,7 +29,6 @@ const READINESS_TTL = 7 * 24 * 60 * 60; // 7 days in seconds
  * Creates a new webhook subscription for daily readiness updates.
  */
 export async function createWebhookSubscription(): Promise<WebhookSubscriptionResponse | null> {
-  await connection();
 
   const clientId = process.env.OURA_CLIENT_ID;
   const clientSecret = process.env.OURA_CLIENT_SECRET;
@@ -95,7 +93,6 @@ export async function createWebhookSubscription(): Promise<WebhookSubscriptionRe
  * Gets the current webhook subscription from KV.
  */
 export async function getWebhookSubscription(): Promise<WebhookSubscription | null> {
-  await connection();
   try {
     const subscription = await kv.get<WebhookSubscription>(
       WEBHOOK_SUBSCRIPTION_KEY,
@@ -113,7 +110,6 @@ export async function getWebhookSubscription(): Promise<WebhookSubscription | nu
 export async function renewWebhookSubscription(
   subscriptionId: string,
 ): Promise<boolean> {
-  await connection();
 
   const clientId = process.env.OURA_CLIENT_ID;
   const clientSecret = process.env.OURA_CLIENT_SECRET;
@@ -172,7 +168,6 @@ export async function renewWebhookSubscription(
 export async function deleteWebhookSubscription(
   subscriptionId: string,
 ): Promise<boolean> {
-  await connection();
 
   const clientId = process.env.OURA_CLIENT_ID;
   const clientSecret = process.env.OURA_CLIENT_SECRET;
@@ -234,7 +229,6 @@ export function verifyWebhookToken(receivedToken: string): boolean {
 export async function saveReadinessToKV(
   data: OuraDailyReadiness,
 ): Promise<void> {
-  await connection();
   try {
     const dateKey = `${DAILY_READINESS_KEY_PREFIX}:${data.day}`;
 
@@ -255,7 +249,6 @@ export async function saveReadinessToKV(
 export async function getReadinessFromKV(
   date: string,
 ): Promise<OuraDailyReadiness | null> {
-  await connection();
   try {
     const dateKey = `${DAILY_READINESS_KEY_PREFIX}:${date}`;
     const data = await kv.get<OuraDailyReadiness>(dateKey);
@@ -270,7 +263,6 @@ export async function getReadinessFromKV(
  * Gets the latest readiness date from KV.
  */
 export async function getLatestReadinessDate(): Promise<string | null> {
-  await connection();
   try {
     const date = await kv.get<string>(LATEST_READINESS_KEY);
     return date;
