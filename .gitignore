@@ -45,3 +45,4 @@ dist
 # document
 todo.md
 llm.txt
+.env*.local

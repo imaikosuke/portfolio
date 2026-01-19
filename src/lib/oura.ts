@@ -21,6 +21,8 @@ type OuraTokenResponse = {
 };
 
 const REFRESH_TOKEN_KEY = "oura:refresh_token";
+const ACCESS_TOKEN_KEY = "oura:access_token";
+const ACCESS_TOKEN_EXPIRES_KEY = "oura:access_token_expires_at";
 
 /**
  * Gets the current refresh token from Vercel KV or environment variables.
@@ -38,7 +40,8 @@ async function getRefreshToken(): Promise<string | null> {
   }
 
   // Fallback to environment variable
-  return process.env.OURA_REFRESH_TOKEN ?? null;
+  const envToken = process.env.OURA_REFRESH_TOKEN ?? null;
+  return envToken;
 }
 
 /**
@@ -53,33 +56,85 @@ export async function saveRefreshToken(token: string): Promise<void> {
   }
 }
 
-// In-memory cache for access token
-let cachedAccessToken: string | null = null;
-let tokenExpiresAt = 0;
+/**
+ * Saves access token and its expiration time to Vercel KV.
+ */
+async function saveAccessToken(
+  token: string,
+  expiresIn: number,
+): Promise<void> {
+  await connection();
+  try {
+    const expiresAt = Date.now() + expiresIn * 1000;
+    // Save with TTL slightly shorter than actual expiration
+    const ttl = Math.max(expiresIn - 300, 60); // 5 min buffer, minimum 60s
+    await kv.set(ACCESS_TOKEN_KEY, token, { ex: ttl });
+    await kv.set(ACCESS_TOKEN_EXPIRES_KEY, expiresAt, { ex: ttl });
+  } catch (error) {
+    console.error("Failed to save Oura access token to KV:", error);
+  }
+}
+
+/**
+ * Gets access token from Vercel KV cache.
+ */
+async function getCachedAccessToken(): Promise<string | null> {
+  await connection();
+  try {
+    const token = await kv.get<string>(ACCESS_TOKEN_KEY);
+    const expiresAt = await kv.get<number>(ACCESS_TOKEN_EXPIRES_KEY);
+
+    if (!token || !expiresAt) {
+      return null;
+    }
+
+    // Check if token is still valid (with 5 min buffer)
+    const now = Date.now();
+    if (expiresAt > now + 5 * 60 * 1000) {
+      return token;
+    }
+
+    return null;
+  } catch (error) {
+    console.error("Failed to get cached Oura access token from KV:", error);
+    return null;
+  }
+}
+
+/**
+ * Clears the cached access token from KV.
+ * Useful when the token is invalid and needs to be refreshed.
+ */
+async function clearAccessTokenCache(): Promise<void> {
+  await connection();
+  try {
+    await kv.del(ACCESS_TOKEN_KEY);
+    await kv.del(ACCESS_TOKEN_EXPIRES_KEY);
+  } catch (error) {
+    console.error("Failed to clear Oura access token cache from KV:", error);
+  }
+}
 
 /**
  * Gets a valid access token using the refresh token.
- * Caches the token until it expires.
+ * Caches the token in Vercel KV until it expires.
  */
-async function getAccessToken(): Promise<string | null> {
+export async function getAccessToken(): Promise<string | null> {
   await connection();
+
+  // Try to get cached access token from KV first
+  const cachedToken = await getCachedAccessToken();
+  if (cachedToken) {
+    return cachedToken;
+  }
+
+  // Need to refresh the token
   const clientId = process.env.OURA_CLIENT_ID;
   const clientSecret = process.env.OURA_CLIENT_SECRET;
   const refreshToken = await getRefreshToken();
 
   if (!clientId || !clientSecret || !refreshToken) {
-    if (process.env.NODE_ENV === "development") {
-      console.warn(
-        "Oura OAuth credentials not set. Required: OURA_CLIENT_ID, OURA_CLIENT_SECRET, (OURA_REFRESH_TOKEN env or KV)",
-      );
-    }
     return null;
-  }
-
-  // Return cached token if still valid (with 5 min buffer)
-  const now = Date.now();
-  if (cachedAccessToken && tokenExpiresAt > now + 5 * 60 * 1000) {
-    return cachedAccessToken;
   }
 
   try {
@@ -98,20 +153,23 @@ async function getAccessToken(): Promise<string | null> {
     });
 
     if (!response.ok) {
+      const errorText = await response.text();
       console.error(
         `Oura token refresh failed: ${response.status} ${response.statusText}`,
+        errorText,
       );
       return null;
     }
 
     const data = (await response.json()) as OuraTokenResponse;
-    cachedAccessToken = data.access_token;
-    tokenExpiresAt = now + data.expires_in * 1000;
 
-    // Save the new refresh token (single-use)
-    await saveRefreshToken(data.refresh_token);
+    // Save both tokens to KV
+    await Promise.all([
+      saveAccessToken(data.access_token, data.expires_in),
+      saveRefreshToken(data.refresh_token),
+    ]);
 
-    return cachedAccessToken;
+    return data.access_token;
   } catch (error) {
     console.error("Failed to refresh Oura access token:", error);
     return null;
@@ -121,9 +179,12 @@ async function getAccessToken(): Promise<string | null> {
 /**
  * Fetches the daily readiness score from Oura API V2.
  * Uses OAuth2 refresh token flow to get access token.
+ * Automatically retries with a fresh token if a 401 error occurs.
  */
-export async function fetchDailyReadiness(): Promise<{ score: number | null }> {
-  const token = await getAccessToken();
+async function fetchDailyReadinessFromAPI(): Promise<{
+  score: number | null;
+}> {
+  let token = await getAccessToken();
 
   if (!token) {
     return { score: null };
@@ -148,6 +209,47 @@ export async function fetchDailyReadiness(): Promise<{ score: number | null }> {
       },
     });
 
+    // Handle 401 Unauthorized - token might be invalid
+    if (response.status === 401) {
+      // Clear cached token and get a fresh one
+      await clearAccessTokenCache();
+      token = await getAccessToken();
+
+      if (!token) {
+        console.error("Failed to refresh access token");
+        return { score: null };
+      }
+
+      // Retry the request with the new token
+      const retryResponse = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        cache: "no-store",
+      });
+
+      if (!retryResponse.ok) {
+        console.error(
+          `Oura API error after retry: ${retryResponse.status} ${retryResponse.statusText}`,
+        );
+        return { score: null };
+      }
+
+      const retryData =
+        (await retryResponse.json()) as OuraResponse<OuraDailyReadiness>;
+
+      if (!retryData.data || retryData.data.length === 0) {
+        return { score: null };
+      }
+
+      const retrySorted = retryData.data.sort(
+        (a, b) => new Date(b.day).getTime() - new Date(a.day).getTime(),
+      );
+      const retryLatest = retrySorted[0];
+
+      return { score: retryLatest?.score ?? null };
+    }
+
     if (!response.ok) {
       console.error(
         `Oura API error: ${response.status} ${response.statusText}`,
@@ -171,6 +273,38 @@ export async function fetchDailyReadiness(): Promise<{ score: number | null }> {
   } catch (error) {
     console.error("Failed to fetch Oura data:", error);
     return { score: null };
+  }
+}
+
+/**
+ * Fetches the daily readiness score.
+ * Prioritizes webhook data from KV, falls back to API if data is stale or missing.
+ */
+export async function fetchDailyReadiness(): Promise<{ score: number | null }> {
+  await connection();
+
+  try {
+    // Try to get from KV first (webhook data)
+    const { getLatestReadinessDate, getReadinessFromKV, isRecentDate } =
+      await import("./oura-webhook");
+
+    const latestDate = await getLatestReadinessDate();
+
+    if (latestDate) {
+      const data = await getReadinessFromKV(latestDate);
+
+      // If data exists and is recent (within 48 hours), use it
+      if (data && isRecentDate(data.day)) {
+        return { score: data.score };
+      }
+    }
+
+    // Fallback to API if no webhook data or data is stale
+    return await fetchDailyReadinessFromAPI();
+  } catch (error) {
+    console.error("Failed to fetch readiness data from KV:", error);
+    // Fallback to API on any error
+    return await fetchDailyReadinessFromAPI();
   }
 }
 
