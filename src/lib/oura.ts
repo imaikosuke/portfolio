@@ -114,7 +114,6 @@ async function clearAccessTokenCache(): Promise<void> {
  * Caches the token in Vercel KV until it expires.
  */
 export async function getAccessToken(): Promise<string | null> {
-
   // Try to get cached access token from KV first
   const cachedToken = await getCachedAccessToken();
   if (cachedToken) {
@@ -274,7 +273,6 @@ async function fetchDailyReadinessFromAPI(): Promise<{
  * Prioritizes webhook data from KV, falls back to API if data is stale or missing.
  */
 export async function fetchDailyReadiness(): Promise<{ score: number | null }> {
-
   try {
     // Try to get from KV first (webhook data)
     const { getLatestReadinessDate, getReadinessFromKV, isRecentDate } =

@@ -29,7 +29,6 @@ const READINESS_TTL = 7 * 24 * 60 * 60; // 7 days in seconds
  * Creates a new webhook subscription for daily readiness updates.
  */
 export async function createWebhookSubscription(): Promise<WebhookSubscriptionResponse | null> {
-
   const clientId = process.env.OURA_CLIENT_ID;
   const clientSecret = process.env.OURA_CLIENT_SECRET;
   const verificationToken = process.env.OURA_WEBHOOK_VERIFICATION_TOKEN;
@@ -110,7 +109,6 @@ export async function getWebhookSubscription(): Promise<WebhookSubscription | nu
 export async function renewWebhookSubscription(
   subscriptionId: string,
 ): Promise<boolean> {
-
   const clientId = process.env.OURA_CLIENT_ID;
   const clientSecret = process.env.OURA_CLIENT_SECRET;
 
@@ -168,7 +166,6 @@ export async function renewWebhookSubscription(
 export async function deleteWebhookSubscription(
   subscriptionId: string,
 ): Promise<boolean> {
-
   const clientId = process.env.OURA_CLIENT_ID;
   const clientSecret = process.env.OURA_CLIENT_SECRET;
 

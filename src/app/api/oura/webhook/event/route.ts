@@ -1,8 +1,8 @@
 import crypto from "crypto";
 import type { OuraDailyReadiness } from "@/lib/oura";
 import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { NextResponse } from "next/server";
 import { saveReadinessToKV, verifyWebhookToken } from "@/lib/oura-webhook";
 
 type WebhookEventPayload = {
