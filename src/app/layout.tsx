@@ -6,13 +6,13 @@ import { MusicProvider } from "@/components/music-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { music } from "@/contents";
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? "https://www.imaikosuke.com";
+const baseUrl =
+  process.env.NEXT_PUBLIC_BASE_URL ?? "https://www.imaikosuke.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: "imaikosuke",
-  description:
-    "imaikosuke - Personal Portfolio",
+  description: "imaikosuke - Personal Portfolio",
   keywords: [
     "portfolio",
     "software engineer",
