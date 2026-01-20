@@ -6,10 +6,71 @@ import { MusicProvider } from "@/components/music-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { music } from "@/contents";
 
+const baseUrl =
+  process.env.NEXT_PUBLIC_BASE_URL ?? "https://www.imaikosuke.com";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(baseUrl),
   title: "imaikosuke",
-  description:
-    "A personal portfolio built with Next.js + Tailwind, designed around modern Bento Grids.",
+  description: "imaikosuke - Personal Portfolio",
+  keywords: [
+    "portfolio",
+    "software engineer",
+    "web developer",
+    "Blogger",
+    "Next.js",
+    "Kosuke Imai",
+    "imaikosuke",
+  ],
+  authors: [{ name: "Kosuke Imai" }],
+  creator: "Kosuke Imai",
+  publisher: "Kosuke Imai",
+  category: "portfolio",
+  openGraph: {
+    title: "imaikosuke",
+    description: "imaikosuke - Personal Portfolio",
+    url: baseUrl,
+    siteName: "imaikosuke",
+    locale: "ja_JP",
+    type: "website",
+    images: [
+      {
+        url: "/ogp.png",
+        width: 1200,
+        height: 630,
+        alt: "imaikosuke - Personal Portfolio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "imaikosuke",
+    description: "imaikosuke - Personal Portfolio",
+    site: "@imaikosuke_",
+    siteId: "1550871744294301701",
+    creator: "@imaikosuke_",
+    creatorId: "1550871744294301701",
+    images: [
+      {
+        url: `${baseUrl}/ogp.png`,
+        alt: "imaikosuke - Personal Portfolio",
+      },
+    ],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  alternates: {
+    canonical: baseUrl,
+  },
 };
 
 export default function RootLayout({
