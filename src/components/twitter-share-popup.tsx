@@ -100,7 +100,7 @@ export function TwitterSharePopup() {
   return (
     <AnimatePresence mode="wait">
       {isVisible && (
-        <div className="fixed inset-x-0 bottom-0 z-60 flex items-end justify-center pb-2 lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-60 flex items-end justify-center pb-16 lg:hidden">
           <motion.div
             variants={containerVariants}
             initial="hidden"
