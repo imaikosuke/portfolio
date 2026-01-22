@@ -100,7 +100,7 @@ export function FloatingDock({ className }: { className?: string }) {
             <DrawerHeader>
               <DrawerTitle>Music Player</DrawerTitle>
             </DrawerHeader>
-            <div className="px-4 pb-6">
+            <div className="px-4 pb-24 sm:pb-6">
               <MusicPlayer tracks={music.tracks} />
             </div>
           </DrawerContent>
