@@ -188,16 +188,21 @@ export function HangingBulbOverlay({
     cfgRef.current.gravity = prefersReducedMotion ? 0.25 : 0.6;
     cfgRef.current.friction = prefersReducedMotion ? 0.992 : 0.985;
 
-    const segLen = ropeLength / segments;
     const startX = anchor.x;
     const startY = anchor.y;
 
+    // 電球の初期位置
+    const bulbInitialX = anchor.x - 100;
+    const bulbInitialY = anchor.y + 170;
+
     const pts: Point[] = [];
     for (let i = 0; i <= segments; i++) {
-      const x = startX;
-      const y = startY + segLen * i;
+      const t = i / segments;
+      const x = startX + (bulbInitialX - startX) * t;
+      const y = startY + (bulbInitialY - startY) * t;
       pts.push({ x, y, oldX: x, oldY: y });
     }
+
     pointsRef.current = pts;
     targetRef.current = { x: startX, y: startY + ropeLength };
   }, [anchor.x, anchor.y, prefersReducedMotion, ropeLength]);
