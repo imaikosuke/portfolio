@@ -139,7 +139,7 @@ export function HangingBulbOverlay({
   className,
   anchor = { x: 100, y: 0 },
   ropeLength = 240,
-  powered = false,
+  powered = true,
 }: {
   className?: string;
   anchor?: { x: number; y: number };

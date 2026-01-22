@@ -10,10 +10,10 @@ const STORAGE_KEY = "portfolio.bulbPowered";
 function readStoredPowered() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw == null) return false;
+    if (raw == null) return true;
     return raw === "1" || raw === "true";
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -76,7 +76,7 @@ function BulbPowerSwitch({
 
 export function HomeOverlays() {
   const [mounted, setMounted] = React.useState(false);
-  const [powered, setPowered] = React.useState(false);
+  const [powered, setPowered] = React.useState(true); // デフォルトでON
 
   React.useEffect(() => {
     setMounted(true);
