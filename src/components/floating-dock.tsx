@@ -71,7 +71,12 @@ export function FloatingDock({ className }: { className?: string }) {
 
         <div className="bg-border mx-1 h-6 w-px" />
 
-        <Drawer open={open} onOpenChange={setOpen}>
+        <Drawer
+          open={open}
+          onOpenChange={setOpen}
+          shouldScaleBackground={false}
+          modal={false}
+        >
           <Tooltip>
             <TooltipTrigger asChild>
               <DrawerTrigger asChild>
