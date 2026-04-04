@@ -6,8 +6,8 @@ on:
       - main
 
 env:
-  NODE_VERSION: "20.19.0"
-  PNPM_VERSION: "10.6.3"
+  NODE_VERSION: "24.14.1"
+  PNPM_VERSION: "10.33.0"
 
 jobs:
   setup:
