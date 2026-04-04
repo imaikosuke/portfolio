@@ -2,7 +2,7 @@ import type { SocialLink } from "./types";
 
 export const identity = {
   name: "Kosuke Imai",
-  headline: "Software Engineer / University Student / Blogger",
+  headline: "Software Engineer / Blogger",
   tagline: "Passionate about Obsidian, Raycast, and Cursor.",
   location: "Tokyo, Japan",
   birthDateISO: "2004-02-25",
