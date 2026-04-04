@@ -16,7 +16,8 @@ export function EngineeringTimeline({
           <H3>Timeline</H3>
         </div>
         <SectionDescription>
-          Internship / Contractor / Student / Industry-Academia Collaboration
+          Full-time / Internship / Contractor / Student / Industry-Academia
+          Collaboration
         </SectionDescription>
       </div>
 

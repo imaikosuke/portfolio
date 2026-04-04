@@ -8,6 +8,12 @@ import type {
 export const engineering = {
   timeline: [
     {
+      period: "2026.04 - Present",
+      org: "DMM.com LLC",
+      role: "Full-time",
+      url: "https://dmm-corp.com/",
+    },
+    {
       period: "2025.10 - 2026.03",
       org: "monopo Tokyo, Inc.",
       role: "Internship",
