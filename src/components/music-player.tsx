@@ -100,7 +100,7 @@ export function MusicPlayer({
               tabIndex={0}
               onPointerDown={(e: React.PointerEvent<HTMLDivElement>) => {
                 if (safeTracks.length === 0) return;
-                const target = e.currentTarget as HTMLDivElement;
+                const target = e.currentTarget;
                 const rect = target.getBoundingClientRect();
                 const clickX = e.clientX - rect.left;
                 const fraction = Math.max(0, Math.min(1, clickX / rect.width));
@@ -113,7 +113,7 @@ export function MusicPlayer({
                 }
               }}
               onPointerMove={(e: React.PointerEvent<HTMLDivElement>) => {
-                const target = e.currentTarget as HTMLDivElement;
+                const target = e.currentTarget;
                 const rect = target.getBoundingClientRect();
                 const moveX = e.clientX - rect.left;
                 const fraction = Math.max(0, Math.min(1, moveX / rect.width));
@@ -128,9 +128,7 @@ export function MusicPlayer({
                 if (isSeekingRef.current) {
                   isSeekingRef.current = false;
                   try {
-                    (e.currentTarget as HTMLDivElement).releasePointerCapture(
-                      e.pointerId,
-                    );
+                    e.currentTarget.releasePointerCapture(e.pointerId);
                   } catch {
                     // ignore
                   }
@@ -147,7 +145,7 @@ export function MusicPlayer({
               }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
-                  const target = e.currentTarget as HTMLDivElement;
+                  const target = e.currentTarget;
                   const rect = target.getBoundingClientRect();
                   const clickX =
                     rect.width * (positionSec / Math.max(1, duration));

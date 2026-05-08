@@ -11,7 +11,6 @@
     /* モジュール */
     "module": "ESNext", // 出力されるモジュール形式（import/exportを維持）
     "moduleResolution": "Bundler", // バンドラ向けのモジュール解決（Node.jsスタイルではない）
-    "baseUrl": ".", // ルートディレクトリ（相対パスの基準）
     "paths": {
       "@/*": ["./src/*"] // "@/" を "src/" にマッピング（エイリアス）
     },
