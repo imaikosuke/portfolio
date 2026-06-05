@@ -1,17 +1,17 @@
-import type { BookSeed, MusicTrack } from "@/contents";
+import type { MusicTrack } from "@/contents";
+// import type { BookSeed } from "@/contents";
 import H2 from "@/components/common/H2";
 import { SectionDescription } from "@/components/common/SectionDescription";
-import { LifestyleBookshelf } from "@/components/sections/lifestyle/lifestyle-bookshelf";
+// import { LifestyleBookshelf } from "@/components/sections/lifestyle/lifestyle-bookshelf";
 import { LifestyleHealth } from "@/components/sections/lifestyle/lifestyle-health";
 import { LifestyleMusic } from "@/components/sections/lifestyle/lifestyle-music";
 import { Coffee } from "lucide-react";
 
 export function LifestyleSection({
-  books,
   health,
   music,
 }: {
-  books: { title: string; items: readonly BookSeed[]; note?: string };
+  // books: { title: string; items: readonly BookSeed[]; note?: string };
   health: {
     title: string;
   };
@@ -23,10 +23,10 @@ export function LifestyleSection({
         <Coffee className="text-muted-foreground size-4" />
         <H2>Lifestyle</H2>
       </div>
-      <SectionDescription>Music / Bookshelf / Health</SectionDescription>
+      <SectionDescription>Music / Health</SectionDescription>
       <div className="mt-10 grid gap-10">
         <LifestyleMusic music={music} />
-        <LifestyleBookshelf books={books} />
+        {/* <LifestyleBookshelf books={books} /> */}
         <LifestyleHealth health={health} />
       </div>
     </section>

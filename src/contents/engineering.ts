@@ -83,6 +83,14 @@ export const engineering = {
       tags: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
     },
     {
+      title: "Personal Blog",
+      subtitle: "Web",
+      description:
+        "A personal blog built with Astro, featuring Markdown, full-text search, and view transitions.",
+      tags: ["Astro", "TypeScript", "Cloudflare Workers"],
+      href: "https://blog.imaikosuke.com",
+    },
+    {
       title: "Today Pane",
       subtitle: "Obsidian Plugin",
       description:
@@ -91,12 +99,20 @@ export const engineering = {
       href: "https://github.com/imaikosuke/obsidian-today-pane",
     },
     {
-      title: "Moon Phase",
+      title: "Cloudflare R2 Sync",
       subtitle: "Obsidian Plugin",
       description:
-        "A plugin that displays the phase information of the current month in Obsidian.",
+        "Syncs local note images to Cloudflare R2 and replaces links with public URLs.",
+      tags: ["TypeScript", "Obsidian API", "Cloudflare R2"],
+      href: "https://github.com/imaikosuke/obsidian-cloudflare-r2-sync",
+    },
+    {
+      title: "Simple Git",
+      subtitle: "Obsidian Plugin",
+      description:
+        "Push-only Git sync for Obsidian vaults — stage, commit, and push changes.",
       tags: ["TypeScript", "Obsidian API"],
-      href: "https://github.com/imaikosuke/obsidian-moon-phase",
+      href: "https://github.com/imaikosuke/obsidian-simple-git",
     },
     {
       title: "dotfiles",

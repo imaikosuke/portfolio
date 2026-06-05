@@ -10,7 +10,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { BriefcaseBusiness } from "lucide-react";
+import { BriefcaseBusiness, Globe } from "lucide-react";
+
+function isGithubHref(href: string) {
+  return href.includes("github.com");
+}
 
 export function EngineeringProjects({
   projects,
@@ -45,7 +49,11 @@ export function EngineeringProjects({
                     {p.href ? (
                       // When the whole card is a link, avoid nested anchors:
                       <span className="text-muted-foreground hover:text-foreground">
-                        <GithubIcon className="size-4" />
+                        {isGithubHref(p.href) ? (
+                          <GithubIcon className="size-4" />
+                        ) : (
+                          <Globe className="size-4" />
+                        )}
                       </span>
                     ) : (
                       <Badge variant="outline" className="shrink-0">
@@ -80,7 +88,7 @@ export function EngineeringProjects({
               href={p.href}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Open ${p.title} repository`}
+              aria-label={`Open ${p.title}`}
               className="block transform-gpu py-4 transition-transform hover:scale-[1.01] hover:shadow-lg"
             >
               {inner}

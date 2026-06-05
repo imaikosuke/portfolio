@@ -8,15 +8,15 @@ export function SiteFooter() {
   const wordmarkText =
     pathname === "/"
       ? "imaikosuke"
-      : pathname === "/books" || pathname.startsWith("/books/")
-        ? "Bookshelf"
-        : pathname === "/health" || pathname.startsWith("/health/")
-          ? "Health"
-          : pathname === "/privacy"
-            ? "Privacy Policy"
-            : pathname === "/terms"
-              ? "Terms of Service"
-              : "imaikosuke";
+      : // pathname === "/books" || pathname.startsWith("/books/")
+        //   ? "Bookshelf"
+        pathname === "/health" || pathname.startsWith("/health/")
+        ? "Health"
+        : pathname === "/privacy"
+          ? "Privacy Policy"
+          : pathname === "/terms"
+            ? "Terms of Service"
+            : "imaikosuke";
 
   return (
     <footer className="relative overflow-hidden pt-16 pb-20">
