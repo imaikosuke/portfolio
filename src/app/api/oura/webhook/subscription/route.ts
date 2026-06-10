@@ -1,31 +1,29 @@
 import { NextResponse } from "next/server";
-import { getWebhookSubscription } from "@/lib/oura-webhook";
+import {
+  getDaysUntilExpiry,
+  getSubscriptionStatus,
+  getWebhookSubscriptionList,
+  READINESS_WEBHOOK_EVENT_TYPES,
+} from "@/lib/oura-webhook";
 
 export async function GET() {
   try {
-    const subscription = await getWebhookSubscription();
+    const subscriptions = await getWebhookSubscriptionList();
 
-    if (!subscription) {
+    if (subscriptions.length === 0) {
       return NextResponse.json({
         success: true,
-        subscription: null,
+        subscriptions: [],
         is_active: false,
-        message: "No webhook subscription found",
+        message: "No webhook subscriptions found",
       });
     }
 
-    // Calculate days until expiration
-    const expiresAt = new Date(subscription.expiration_time);
-    const now = new Date();
-    const daysUntilExpiry = Math.ceil(
-      (expiresAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
-    );
+    const subscriptionStatuses = subscriptions.map((subscription) => {
+      const daysUntilExpiry = getDaysUntilExpiry(subscription.expiration_time);
+      const status = getSubscriptionStatus(daysUntilExpiry);
 
-    const isActive = daysUntilExpiry > 0;
-
-    return NextResponse.json({
-      success: true,
-      subscription: {
+      return {
         id: subscription.id,
         callback_url: subscription.callback_url,
         event_type: subscription.event_type,
@@ -33,14 +31,33 @@ export async function GET() {
         expiration_time: subscription.expiration_time,
         created_at: subscription.created_at,
         last_renewed_at: subscription.last_renewed_at,
-      },
-      is_active: isActive,
-      days_until_expiry: isActive ? daysUntilExpiry : 0,
-      status: isActive
-        ? daysUntilExpiry < 7
+        ...status,
+      };
+    });
+
+    const missingEventTypes = READINESS_WEBHOOK_EVENT_TYPES.filter(
+      (eventType) =>
+        !subscriptionStatuses.some(
+          (subscription) => subscription.event_type === eventType,
+        ),
+    );
+
+    return NextResponse.json({
+      success: true,
+      subscriptions: subscriptionStatuses,
+      is_active: subscriptionStatuses.every(
+        (subscription) => subscription.is_active,
+      ),
+      missing_event_types: missingEventTypes,
+      status: subscriptionStatuses.some(
+        (subscription) => subscription.status === "expired",
+      )
+        ? "expired"
+        : subscriptionStatuses.some(
+              (subscription) => subscription.status === "expiring_soon",
+            )
           ? "expiring_soon"
-          : "active"
-        : "expired",
+          : "active",
     });
   } catch (error) {
     console.error("Error in webhook subscription endpoint:", error);

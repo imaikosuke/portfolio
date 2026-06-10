@@ -1,42 +1,51 @@
 import { NextResponse } from "next/server";
 import {
-  getWebhookSubscription,
+  getWebhookSubscriptionList,
   renewWebhookSubscription,
 } from "@/lib/oura-webhook";
 
 export async function POST() {
   try {
-    const subscription = await getWebhookSubscription();
+    const subscriptions = await getWebhookSubscriptionList();
 
-    if (!subscription) {
+    if (subscriptions.length === 0) {
       return NextResponse.json(
         {
           success: false,
-          error: "No webhook subscription found to renew",
+          error: "No webhook subscriptions found to renew",
         },
         { status: 404 },
       );
     }
 
-    const success = await renewWebhookSubscription(subscription.id);
+    const results = await Promise.all(
+      subscriptions.map(async (subscription) => {
+        const success = await renewWebhookSubscription(subscription.id);
+        return {
+          id: subscription.id,
+          event_type: subscription.event_type,
+          success,
+        };
+      }),
+    );
 
-    if (!success) {
+    const failed = results.filter((result) => !result.success);
+
+    if (failed.length > 0) {
       return NextResponse.json(
         {
           success: false,
-          error: "Failed to renew webhook subscription",
+          error: "Failed to renew one or more webhook subscriptions",
+          results,
         },
         { status: 500 },
       );
     }
 
-    // Get updated subscription
-    const updatedSubscription = await getWebhookSubscription();
-
     return NextResponse.json({
       success: true,
-      subscription: updatedSubscription,
-      message: "Webhook subscription renewed successfully",
+      results,
+      message: "Webhook subscriptions renewed successfully",
     });
   } catch (error) {
     console.error("Error in webhook renew endpoint:", error);

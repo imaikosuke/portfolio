@@ -1,19 +1,114 @@
+import type {
+  ReadinessWebhookEventType,
+  WebhookSubscription,
+} from "@/lib/oura-webhook";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
   createWebhookSubscription,
   deleteWebhookSubscription,
-  getWebhookSubscription,
+  getDaysUntilExpiry,
+  getWebhookSubscriptionList,
+  READINESS_WEBHOOK_EVENT_TYPES,
   renewWebhookSubscription,
 } from "@/lib/oura-webhook";
 
+type SubscriptionActionResult = {
+  event_type: ReadinessWebhookEventType;
+  action: "renewed" | "recreated" | "created" | "skipped";
+  days_until_expiry?: number;
+  success: boolean;
+};
+
+async function recreateSubscription(
+  subscription: WebhookSubscription,
+): Promise<boolean> {
+  if (
+    subscription.event_type !== "create" &&
+    subscription.event_type !== "update"
+  ) {
+    return false;
+  }
+
+  await deleteWebhookSubscription(subscription.id);
+  const recreated = await createWebhookSubscription(subscription.event_type);
+  return recreated !== null;
+}
+
+async function ensureSubscription(
+  eventType: ReadinessWebhookEventType,
+): Promise<SubscriptionActionResult> {
+  const created = await createWebhookSubscription(eventType);
+
+  return {
+    event_type: eventType,
+    action: "created",
+    success: created !== null,
+  };
+}
+
+function isReadinessWebhookEventType(
+  eventType: WebhookSubscription["event_type"],
+): eventType is ReadinessWebhookEventType {
+  return eventType === "create" || eventType === "update";
+}
+
+async function processSubscription(
+  subscription: WebhookSubscription,
+): Promise<SubscriptionActionResult | null> {
+  if (!isReadinessWebhookEventType(subscription.event_type)) {
+    return null;
+  }
+
+  const eventType = subscription.event_type;
+  const daysUntilExpiry = getDaysUntilExpiry(subscription.expiration_time);
+
+  if (daysUntilExpiry <= 7 && daysUntilExpiry > 0) {
+    const renewed = await renewWebhookSubscription(subscription.id);
+
+    if (renewed) {
+      return {
+        event_type: eventType,
+        action: "renewed",
+        days_until_expiry: daysUntilExpiry,
+        success: true,
+      };
+    }
+
+    const recreated = await recreateSubscription(subscription);
+
+    return {
+      event_type: eventType,
+      action: "recreated",
+      days_until_expiry: daysUntilExpiry,
+      success: recreated,
+    };
+  }
+
+  if (daysUntilExpiry <= 0) {
+    const recreated = await recreateSubscription(subscription);
+
+    return {
+      event_type: eventType,
+      action: "recreated",
+      days_until_expiry: daysUntilExpiry,
+      success: recreated,
+    };
+  }
+
+  return {
+    event_type: eventType,
+    action: "skipped",
+    days_until_expiry: daysUntilExpiry,
+    success: true,
+  };
+}
+
 export async function GET(request: NextRequest) {
   try {
-    // Verify this is coming from Vercel Cron
     const authHeader = request.headers.get("authorization");
     const cronSecret = process.env.CRON_SECRET;
 
-    // CRON_SECRET is required for security
     if (!cronSecret) {
       console.error("[Cron] CRON_SECRET is not configured");
       return NextResponse.json(
@@ -27,93 +122,43 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const subscription = await getWebhookSubscription();
+    const subscriptions = await getWebhookSubscriptionList();
+    const results: SubscriptionActionResult[] = [];
 
-    if (!subscription) {
-      return NextResponse.json({
-        success: true,
-        message: "No webhook subscription to renew",
-      });
+    for (const subscription of subscriptions) {
+      const result = await processSubscription(subscription);
+      if (result) {
+        results.push(result);
+      }
     }
 
-    // Calculate days until expiration
-    const expiresAt = new Date(subscription.expiration_time);
-    const now = new Date();
-    const daysUntilExpiry = Math.ceil(
-      (expiresAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
+    const configuredEventTypes = new Set(
+      subscriptions.map((subscription) => subscription.event_type),
     );
 
-    // Renew if expiring within 7 days
-    if (daysUntilExpiry <= 7 && daysUntilExpiry > 0) {
-      const success = await renewWebhookSubscription(subscription.id);
-
-      if (success) {
-        return NextResponse.json({
-          success: true,
-          message: "Webhook subscription renewed",
-          days_until_expiry: daysUntilExpiry,
-          renewed: true,
-        });
-      } else {
-        console.error(
-          "[Cron] Failed to renew webhook subscription, attempting to recreate",
-        );
-
-        // Delete old subscription and create a new one
-        await deleteWebhookSubscription(subscription.id);
-        const newSubscription = await createWebhookSubscription();
-
-        if (newSubscription) {
-          return NextResponse.json({
-            success: true,
-            message: "Webhook subscription recreated after renewal failure",
-            recreated: true,
-          });
-        } else {
-          console.error("[Cron] Failed to recreate webhook subscription");
-          return NextResponse.json(
-            {
-              success: false,
-              error: "Failed to recreate subscription after renewal failure",
-            },
-            { status: 500 },
-          );
-        }
+    for (const eventType of READINESS_WEBHOOK_EVENT_TYPES) {
+      if (!configuredEventTypes.has(eventType)) {
+        results.push(await ensureSubscription(eventType));
       }
     }
 
-    // Already expired - recreate subscription
-    if (daysUntilExpiry <= 0) {
-      console.warn("[Cron] Webhook subscription has expired, recreating...");
+    const failed = results.filter((result) => !result.success);
 
-      // Delete old subscription and create a new one
-      await deleteWebhookSubscription(subscription.id);
-      const newSubscription = await createWebhookSubscription();
-
-      if (newSubscription) {
-        return NextResponse.json({
-          success: true,
-          message: "Expired webhook subscription recreated",
-          recreated: true,
-        });
-      } else {
-        console.error("[Cron] Failed to recreate expired webhook subscription");
-        return NextResponse.json(
-          {
-            success: false,
-            error: "Failed to recreate expired subscription",
-          },
-          { status: 500 },
-        );
-      }
+    if (failed.length > 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "One or more webhook subscription actions failed",
+          results,
+        },
+        { status: 500 },
+      );
     }
 
-    // Not yet time to renew
     return NextResponse.json({
       success: true,
-      message: "Webhook subscription is still valid",
-      days_until_expiry: daysUntilExpiry,
-      renewed: false,
+      message: "Webhook subscriptions checked",
+      results,
     });
   } catch (error) {
     console.error("[Cron] Error in webhook renewal cron:", error);

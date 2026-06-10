@@ -173,6 +173,22 @@ export async function getAccessToken(): Promise<string | null> {
  * Uses OAuth2 refresh token flow to get access token.
  * Automatically retries with a fresh token if a 401 error occurs.
  */
+function pickReadinessScore(
+  entries: OuraDailyReadiness[],
+  today: string,
+): number | null {
+  if (entries.length === 0) {
+    return null;
+  }
+
+  const sorted = entries.sort(
+    (a, b) => new Date(b.day).getTime() - new Date(a.day).getTime(),
+  );
+  const todayEntry = sorted.find((entry) => entry.day === today);
+
+  return todayEntry?.score ?? sorted[0]?.score ?? null;
+}
+
 async function fetchDailyReadinessFromAPI(): Promise<{
   score: number | null;
 }> {
@@ -182,10 +198,12 @@ async function fetchDailyReadinessFromAPI(): Promise<{
     return { score: null };
   }
 
-  // Get date range (today and past 3 days to ensure we get the latest available score)
-  const now = new Date();
-  const endDate = now.toISOString().split("T")[0];
-  const startDate = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000)
+  const { getLocalDateString } = await import("./oura-webhook");
+  const today = getLocalDateString();
+  const endDate = today;
+  const startDate = new Date(
+    new Date(`${today}T00:00:00`).getTime() - 3 * 24 * 60 * 60 * 1000,
+  )
     .toISOString()
     .split("T")[0];
 
@@ -196,9 +214,7 @@ async function fetchDailyReadinessFromAPI(): Promise<{
       headers: {
         Authorization: `Bearer ${token}`,
       },
-      next: {
-        revalidate: 43200, // 12 hours
-      },
+      cache: "no-store",
     });
 
     // Handle 401 Unauthorized - token might be invalid
@@ -230,16 +246,7 @@ async function fetchDailyReadinessFromAPI(): Promise<{
       const retryData =
         (await retryResponse.json()) as OuraResponse<OuraDailyReadiness>;
 
-      if (!retryData.data || retryData.data.length === 0) {
-        return { score: null };
-      }
-
-      const retrySorted = retryData.data.sort(
-        (a, b) => new Date(b.day).getTime() - new Date(a.day).getTime(),
-      );
-      const retryLatest = retrySorted[0];
-
-      return { score: retryLatest?.score ?? null };
+      return { score: pickReadinessScore(retryData.data ?? [], today) };
     }
 
     if (!response.ok) {
@@ -251,17 +258,7 @@ async function fetchDailyReadinessFromAPI(): Promise<{
 
     const data = (await response.json()) as OuraResponse<OuraDailyReadiness>;
 
-    if (!data.data || data.data.length === 0) {
-      return { score: null };
-    }
-
-    // Sort by day descending and get the latest score
-    const sorted = data.data.sort(
-      (a, b) => new Date(b.day).getTime() - new Date(a.day).getTime(),
-    );
-    const latest = sorted[0];
-
-    return { score: latest?.score ?? null };
+    return { score: pickReadinessScore(data.data ?? [], today) };
   } catch (error) {
     console.error("Failed to fetch Oura data:", error);
     return { score: null };
@@ -274,26 +271,19 @@ async function fetchDailyReadinessFromAPI(): Promise<{
  */
 export async function fetchDailyReadiness(): Promise<{ score: number | null }> {
   try {
-    // Try to get from KV first (webhook data)
-    const { getLatestReadinessDate, getReadinessFromKV, isRecentDate } =
+    const { getLocalDateString, getReadinessFromKV } =
       await import("./oura-webhook");
 
-    const latestDate = await getLatestReadinessDate();
+    const today = getLocalDateString();
+    const todayData = await getReadinessFromKV(today);
 
-    if (latestDate) {
-      const data = await getReadinessFromKV(latestDate);
-
-      // If data exists and is recent (within 48 hours), use it
-      if (data && isRecentDate(data.day)) {
-        return { score: data.score };
-      }
+    if (todayData) {
+      return { score: todayData.score };
     }
 
-    // Fallback to API if no webhook data or data is stale
     return await fetchDailyReadinessFromAPI();
   } catch (error) {
     console.error("Failed to fetch readiness data from KV:", error);
-    // Fallback to API on any error
     return await fetchDailyReadinessFromAPI();
   }
 }
