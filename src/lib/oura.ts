@@ -22,6 +22,17 @@ type OuraTokenResponse = {
 const REFRESH_TOKEN_KEY = "oura:refresh_token";
 const ACCESS_TOKEN_KEY = "oura:access_token";
 const ACCESS_TOKEN_EXPIRES_KEY = "oura:access_token_expires_at";
+const REFRESH_LOCK_KEY = "oura:token_refresh_lock";
+
+/** Lock TTL must cover a slow Oura token endpoint call. */
+const REFRESH_LOCK_TTL_SECONDS = 15;
+/** How long waiters poll for a token written by the lock holder. */
+const LOCK_WAIT_ATTEMPTS = 10;
+const LOCK_WAIT_INTERVAL_MS = 200;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 /**
  * Gets the current refresh token from Vercel KV or environment variables.
@@ -40,6 +51,46 @@ async function getRefreshToken(): Promise<string | null> {
   // Fallback to environment variable
   const envToken = process.env.OURA_REFRESH_TOKEN ?? null;
   return envToken;
+}
+
+/**
+ * Acquires a short-lived distributed lock for refresh-token rotation.
+ * Oura refresh tokens are single-use, so concurrent refreshes can invalidate the chain.
+ */
+async function acquireRefreshLock(): Promise<boolean> {
+  try {
+    const result = await kv.set(REFRESH_LOCK_KEY, "1", {
+      nx: true,
+      ex: REFRESH_LOCK_TTL_SECONDS,
+    });
+    return result === "OK";
+  } catch (error) {
+    console.error("Failed to acquire Oura token refresh lock:", error);
+    // If the lock backend is unavailable, allow a single refresh attempt.
+    return true;
+  }
+}
+
+async function releaseRefreshLock(): Promise<void> {
+  try {
+    await kv.del(REFRESH_LOCK_KEY);
+  } catch (error) {
+    console.error("Failed to release Oura token refresh lock:", error);
+  }
+}
+
+/**
+ * Waits for another instance to finish refreshing and publish an access token.
+ */
+async function waitForCachedAccessToken(): Promise<string | null> {
+  for (let attempt = 0; attempt < LOCK_WAIT_ATTEMPTS; attempt++) {
+    await sleep(LOCK_WAIT_INTERVAL_MS);
+    const token = await getCachedAccessToken();
+    if (token) {
+      return token;
+    }
+  }
+  return null;
 }
 
 /**
@@ -110,61 +161,120 @@ async function clearAccessTokenCache(): Promise<void> {
 }
 
 /**
+ * Exchanges the current refresh token for a new access token.
+ * On failure, re-reads KV once in case another instance already rotated tokens.
+ */
+async function refreshAccessTokenWithOura(): Promise<string | null> {
+  const clientId = process.env.OURA_CLIENT_ID;
+  const clientSecret = process.env.OURA_CLIENT_SECRET;
+
+  if (!clientId || !clientSecret) {
+    return null;
+  }
+
+  let refreshToken = await getRefreshToken();
+  if (!refreshToken) {
+    return null;
+  }
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0) {
+      // Another request may have rotated the single-use refresh token.
+      await sleep(LOCK_WAIT_INTERVAL_MS);
+      const cachedAfterFailure = await getCachedAccessToken();
+      if (cachedAfterFailure) {
+        return cachedAfterFailure;
+      }
+
+      try {
+        const latestRefreshToken = await kv.get<string>(REFRESH_TOKEN_KEY);
+        if (!latestRefreshToken || latestRefreshToken === refreshToken) {
+          return null;
+        }
+        refreshToken = latestRefreshToken;
+      } catch (error) {
+        console.error(
+          "Failed to re-read Oura refresh token after refresh failure:",
+          error,
+        );
+        return null;
+      }
+    }
+
+    try {
+      const response = await fetch("https://api.ouraring.com/oauth/token", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+          grant_type: "refresh_token",
+          refresh_token: refreshToken,
+          client_id: clientId,
+          client_secret: clientSecret,
+        }),
+        cache: "no-store",
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(
+          `Oura token refresh failed: ${response.status} ${response.statusText}`,
+          errorText,
+        );
+        continue;
+      }
+
+      const data = (await response.json()) as OuraTokenResponse;
+
+      await Promise.all([
+        saveAccessToken(data.access_token, data.expires_in),
+        saveRefreshToken(data.refresh_token),
+      ]);
+
+      return data.access_token;
+    } catch (error) {
+      console.error("Failed to refresh Oura access token:", error);
+    }
+  }
+
+  return null;
+}
+
+/**
  * Gets a valid access token using the refresh token.
- * Caches the token in Vercel KV until it expires.
+ * Serializes refresh via a KV lock so concurrent requests cannot burn a
+ * single-use Oura refresh token.
  */
 export async function getAccessToken(): Promise<string | null> {
-  // Try to get cached access token from KV first
   const cachedToken = await getCachedAccessToken();
   if (cachedToken) {
     return cachedToken;
   }
 
-  // Need to refresh the token
-  const clientId = process.env.OURA_CLIENT_ID;
-  const clientSecret = process.env.OURA_CLIENT_SECRET;
-  const refreshToken = await getRefreshToken();
+  const acquiredLock = await acquireRefreshLock();
+  if (!acquiredLock) {
+    const waitedToken = await waitForCachedAccessToken();
+    if (waitedToken) {
+      return waitedToken;
+    }
 
-  if (!clientId || !clientSecret || !refreshToken) {
-    return null;
+    // Lock holder may have failed or timed out; try to take over once.
+    const acquiredAfterWait = await acquireRefreshLock();
+    if (!acquiredAfterWait) {
+      return await waitForCachedAccessToken();
+    }
   }
 
   try {
-    const response = await fetch("https://api.ouraring.com/oauth/token", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: new URLSearchParams({
-        grant_type: "refresh_token",
-        refresh_token: refreshToken,
-        client_id: clientId,
-        client_secret: clientSecret,
-      }),
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(
-        `Oura token refresh failed: ${response.status} ${response.statusText}`,
-        errorText,
-      );
-      return null;
+    const cachedAfterLock = await getCachedAccessToken();
+    if (cachedAfterLock) {
+      return cachedAfterLock;
     }
 
-    const data = (await response.json()) as OuraTokenResponse;
-
-    // Save both tokens to KV
-    await Promise.all([
-      saveAccessToken(data.access_token, data.expires_in),
-      saveRefreshToken(data.refresh_token),
-    ]);
-
-    return data.access_token;
-  } catch (error) {
-    console.error("Failed to refresh Oura access token:", error);
-    return null;
+    return await refreshAccessTokenWithOura();
+  } finally {
+    await releaseRefreshLock();
   }
 }
 
