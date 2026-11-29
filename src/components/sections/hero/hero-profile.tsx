@@ -1,7 +1,4 @@
-"use client";
-
 import type { SocialLink } from "@/contents";
-import { useState } from "react";
 import Image from "next/image";
 import { calculateAge } from "@/lib/date";
 import { Cake, MapPin } from "lucide-react";
@@ -27,40 +24,17 @@ export function HeroProfile({
   socials: SocialLink[];
 }) {
   const age = calculateAge(birthDateISO);
-  const [overlayVisible, setOverlayVisible] = useState(false);
 
   return (
     <div className="flex flex-1 flex-col justify-center">
       <div className="mt-10 grid gap-8 md:grid-cols-[160px_1fr] md:items-start">
-        <div
-          tabIndex={0}
-          onClick={() => setOverlayVisible((v) => !v)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              setOverlayVisible((v) => !v);
-            }
-          }}
-          className="bg-background/30 ring-foreground/10 group relative size-36 overflow-hidden rounded-full border shadow-2xl ring-1 dark:shadow-none dark:drop-shadow-[0_0_25px_rgba(255,255,255,0.3)]"
-        >
-          {/* Base avatar image (no grayscale) */}
+        <div className="bg-background/30 ring-foreground/10 relative size-36 overflow-hidden rounded-full border shadow-2xl ring-1 dark:shadow-none dark:drop-shadow-[0_0_25px_rgba(255,255,255,0.3)]">
           <Image
             src={avatarSrc}
             alt={name}
             fill
             sizes="144px"
-            className="absolute inset-0 transform-gpu rounded-full object-cover transition-all duration-300"
-            priority
-          />
-
-          {/* Hover overlay: fades in `astronut-back-icon.png` on group hover (both light/dark) */}
-          <Image
-            src="/astronut-back-icon.png"
-            alt=""
-            aria-hidden={true}
-            fill
-            sizes="144px"
-            className={`absolute inset-0 transform-gpu rounded-full object-cover transition-opacity duration-300 will-change-[opacity] group-hover:opacity-100 ${overlayVisible ? "opacity-100" : "opacity-0"}`}
+            className="rounded-full object-cover"
             priority
           />
         </div>
