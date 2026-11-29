@@ -5,7 +5,7 @@ export function LegalSection() {
   return (
     <section id="legal" className="pt-16 pb-8">
       <Separator className="mb-8 opacity-40" />
-      <div className="text-muted-foreground/50 flex flex-col items-center justify-between gap-y-4 px-2 text-[10px] tracking-widest uppercase sm:flex-row">
+      <div className="text-muted-foreground/50 flex flex-col items-center justify-between gap-y-4 px-2 text-[0.625rem] tracking-widest uppercase sm:flex-row">
         <p>© 2026 Kosuke Imai</p>
         <div className="flex items-center gap-x-6">
           <Link

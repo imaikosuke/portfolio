@@ -293,7 +293,12 @@ export function HangingBulbOverlay({
         bulbOuter.setAttribute("transform", `translate(${end.x} ${end.y})`);
         bulbOuter.setAttribute("data-angle", `${angleDeg}`);
         const inner = bulbInnerRef.current;
-        if (inner) inner.setAttribute("transform", `rotate(${angleDeg})`);
+        const bulbScale = w >= 768 ? 1.25 : 1;
+        if (inner)
+          inner.setAttribute(
+            "transform",
+            `rotate(${angleDeg}) scale(${bulbScale})`,
+          );
       }
 
       rafRef.current = requestAnimationFrame(step);

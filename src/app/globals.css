@@ -122,6 +122,13 @@
   html {
     scroll-behavior: smooth;
   }
+  /* Phones stay at the browser default. On larger screens, scale rem-based
+     type, spacing, icons, and the content column together. */
+  @media (min-width: 768px) {
+    html {
+      font-size: 125%;
+    }
+  }
   body {
     @apply bg-background text-foreground;
   }

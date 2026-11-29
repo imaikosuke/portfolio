@@ -60,7 +60,7 @@ export function MusicPlayer({
 
   return (
     <div className={cn("flex flex-col gap-4", className)}>
-      <div className="grid items-stretch gap-4 sm:grid-cols-[120px_1fr]">
+      <div className="grid items-stretch gap-4 sm:grid-cols-[7.5rem_1fr]">
         <div className="mx-auto h-40 w-40 sm:mx-0 sm:h-auto sm:w-full">
           <div className="bg-muted relative h-full w-full overflow-hidden rounded-xl border">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.25),transparent_55%),radial-gradient(circle_at_bottom,rgba(16,185,129,0.18),transparent_55%)]" />

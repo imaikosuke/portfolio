@@ -27,7 +27,7 @@ export function HeroProfile({
 
   return (
     <div className="flex flex-1 flex-col justify-center">
-      <div className="mt-10 grid gap-8 md:grid-cols-[160px_1fr] md:items-start">
+      <div className="mt-10 grid gap-8 md:grid-cols-[10rem_1fr] md:items-start">
         <div className="bg-background/30 ring-foreground/10 relative size-36 overflow-hidden rounded-full border shadow-2xl ring-1 dark:shadow-none dark:drop-shadow-[0_0_25px_rgba(255,255,255,0.3)]">
           <Image
             src={avatarSrc}
