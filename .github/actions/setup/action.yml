@@ -11,7 +11,7 @@ runs:
   using: "composite"
   steps:
     - name: Install pnpm
-      uses: pnpm/action-setup@v2
+      uses: pnpm/action-setup@v4
       with:
         version: ${{ inputs.pnpm-version }}
         run_install: false
@@ -38,3 +38,9 @@ runs:
     - name: Install dependencies
       shell: bash
       run: pnpm install
+
+    - name: Add pnpm global bin to PATH
+      shell: bash
+      run: |
+        mkdir -p "$PNPM_HOME/bin"
+        echo "$PNPM_HOME/bin" >> "$GITHUB_PATH"
