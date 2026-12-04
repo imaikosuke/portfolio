@@ -1,10 +1,5 @@
 export type SocialLabel =
-  | "X"
-  | "GitHub"
-  | "LinkedIn"
-  | "Instagram"
-  | "note"
-  | "Suno";
+  "X" | "GitHub" | "LinkedIn" | "Instagram" | "note" | "Suno";
 
 export type SocialLink = {
   label: SocialLabel;
