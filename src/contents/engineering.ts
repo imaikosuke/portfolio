@@ -88,7 +88,7 @@ export const engineering = {
       description:
         "A personal blog built with Astro, featuring Markdown, full-text search, and view transitions.",
       tags: ["Astro", "TypeScript", "Cloudflare Workers"],
-      href: "https://blog.imaikosuke.com",
+      href: "https://blog.imaikosuke.dev",
     },
     {
       title: "Today Pane",

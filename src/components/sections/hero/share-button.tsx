@@ -19,7 +19,7 @@ import { Check, Copy, Share2 } from "lucide-react";
 
 export function ShareButton() {
   const [copied, setCopied] = useState(false);
-  const siteUrl = "https://imaikosuke.com";
+  const siteUrl = "https://imaikosuke.dev";
   const shareText = "Portfolio by @imaikosuke_ ";
 
   const handleCopy = async () => {

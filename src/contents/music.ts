@@ -1,6 +1,6 @@
 import type { MusicTrack } from "./types";
 
-const R2_MUSIC_BASE_URL = "https://music.imaikosuke.com";
+const R2_MUSIC_BASE_URL = "https://music.imaikosuke.dev";
 
 export const music = {
   title: "Music",

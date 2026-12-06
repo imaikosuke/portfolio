@@ -7,7 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { music } from "@/contents";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://imaikosuke.com"),
+  metadataBase: new URL("https://imaikosuke.dev"),
   title: "imaikosuke | Portfolio",
   description: "imaikosuke - Personal Portfolio",
   keywords: [
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "imaikosuke | Portfolio",
     description: "imaikosuke - Personal Portfolio",
-    url: "https://imaikosuke.com",
+    url: "https://imaikosuke.dev",
     siteName: "imaikosuke",
     locale: "ja_JP",
     type: "website",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     creator: "@imaikosuke_",
     creatorId: "1550871744294301701",
     images: {
-      url: "https://imaikosuke.com/ogp.png",
+      url: "/ogp.png",
       alt: "imaikosuke - Personal Portfolio",
     },
   },
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://imaikosuke.com",
+    canonical: "https://imaikosuke.dev",
   },
 };
 

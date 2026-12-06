@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "music.imaikosuke.com",
+        hostname: "music.imaikosuke.dev",
         pathname: "/**",
       },
     ],
