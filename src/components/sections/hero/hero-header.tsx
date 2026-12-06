@@ -43,7 +43,7 @@ export function HeroHeader() {
           </span>
           <div className="text-muted-foreground text-sm font-semibold">
             <Link href="/" className="hover:underline">
-              imaikosuke.com
+              imaikosuke.dev
             </Link>
           </div>
         </div>
