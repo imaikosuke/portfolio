@@ -41,9 +41,9 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "imaikosuke | Portfolio",
     description: "imaikosuke - Personal Portfolio",
-    site: "@imaikosuke_",
+    site: "@imaikosuke",
     siteId: "1550871744294301701",
-    creator: "@imaikosuke_",
+    creator: "@imaikosuke",
     creatorId: "1550871744294301701",
     images: {
       url: "/ogp.png",

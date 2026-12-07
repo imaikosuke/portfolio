@@ -8,7 +8,7 @@ export const identity = {
   birthDateISO: "2004-02-25",
   avatarSrc: "/imaikosuke-grokbot-style-transparent.png",
   socials: [
-    { label: "X", href: "https://x.com/imaikosuke_" },
+    { label: "X", href: "https://x.com/imaikosuke" },
     { label: "GitHub", href: "https://github.com/imaikosuke" },
     { label: "LinkedIn", href: "https://linkedin.com/in/imaikosuke" },
     { label: "Instagram", href: "https://instagram.com/imai_smile_" },
