@@ -5,14 +5,152 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <title>Kosuke Imai</title>
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        const storageKey = "imaikosuke.dev:intro-seen";
+
+        try {
+          if (localStorage.getItem(storageKey)) return;
+        } catch {}
+
+        const rememberVisit = () => {
+          try {
+            localStorage.setItem(storageKey, "1");
+          } catch {}
+        };
+
+        if (reducedMotion.matches || !Element.prototype.getAnimations) {
+          rememberVisit();
+          return;
+        }
+
+        root.dataset.siteIntro = "writing";
+        // Wait for the stylesheet before reading the stroke animations.
+        window.addEventListener(
+          "load",
+          async () => {
+            const wordmark = document.querySelector(".site-wordmark");
+            const content = document.querySelector(".portfolio");
+            const reveal = () => {
+              root.dataset.siteIntro = "revealing";
+              rememberVisit();
+            };
+
+            try {
+              await Promise.allSettled(
+                wordmark
+                  .getAnimations({ subtree: true })
+                  .map((animation) => animation.finished),
+              );
+
+              if (!reducedMotion.matches) {
+                await new Promise((resolve) => setTimeout(resolve, 700));
+              }
+
+              if (reducedMotion.matches) {
+                reveal();
+                return;
+              }
+
+              if (document.startViewTransition) {
+                const transition = document.startViewTransition(reveal);
+                await Promise.allSettled([
+                  transition.ready,
+                  transition.finished,
+                ]);
+              } else {
+                const from = wordmark.getBoundingClientRect();
+                reveal();
+                const to = wordmark.getBoundingClientRect();
+                const move = wordmark.animate(
+                  [
+                    {
+                      transformOrigin: "top left",
+                      transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`,
+                    },
+                    { transformOrigin: "top left", transform: "none" },
+                  ],
+                  { duration: 850, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+                );
+                await Promise.allSettled([move.finished]);
+              }
+
+              await Promise.allSettled(
+                content.getAnimations().map((animation) => animation.finished),
+              );
+            } finally {
+              delete root.dataset.siteIntro;
+            }
+          },
+          { once: true },
+        );
+      })();
+    </script>
   </head>
   <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <svg
+          class="site-wordmark"
+          viewBox="4 9 338 50"
+          role="img"
+          aria-label="imaikosuke.dev"
+        >
+          <path
+            pathLength="1"
+            d="M8 46 Q14 43 18 35 C16 42 11 53 18 53 Q24 53 30 42
+               L27 52 C33 39 41 32 42 38 Q43 41 38 52 C44 41 49 35 53 35
+               C60 35 48 54 57 53 Q63 51 67 42 C71 35 79 34 82 37
+               C77 33 69 39 66 46 C63 54 69 56 74 51 Q80 46 82 37
+               C80 42 75 53 82 53 Q88 53 94 36 C92 42 86 54 94 53
+               C102 52 114 20 111 15 C108 9 100 25 95 52
+               Q104 38 117 35 Q111 39 102 43 Q108 56 118 51 Q123 49 127 41
+               C132 31 144 33 143 42 C142 48 136 55 130 53 C125 51 125 45 128 40
+               Q132 33 137 35 Q140 43 146 42 Q150 41 155 35
+               C152 42 164 43 159 50 C155 56 147 54 147 49
+               Q157 53 165 46 L171 35 C168 42 162 54 169 54
+               Q177 55 185 36 C182 44 178 54 185 53 Q192 53 198 41
+               C202 33 210 19 207 14 C203 10 194 32 192 53
+               Q201 39 214 35 Q209 39 199 43 Q205 54 212 52 Q219 50 225 43
+               C238 36 227 31 222 39 C214 51 226 59 240 46"
+          />
+          <path
+            pathLength="1"
+            style="--stroke-delay: 1440ms; --stroke-time: 70ms"
+            d="M20 27 l1 -2"
+          />
+          <path
+            pathLength="1"
+            style="--stroke-delay: 1510ms; --stroke-time: 70ms"
+            d="M96 27 l1 -2"
+          />
+          <path
+            pathLength="1"
+            style="--stroke-delay: 1580ms; --stroke-time: 70ms"
+            d="M248 52 l1 -1"
+          />
+          <path
+            pathLength="1"
+            style="--stroke-delay: 1660ms; --stroke-time: 440ms"
+            d="M273 37 C267 32 259 39 257 46 C254 55 263 57 271 49
+               C279 42 284 25 286 17 C287 13 284 14 282 20
+               C279 26 269 51 276 53 Q282 55 291 44 C303 37 296 31 290 38
+               C283 47 287 55 294 53 Q305 50 312 36
+               C309 43 307 54 314 53 Q322 52 330 36 Q330 43 338 40"
+          />
+        </svg>
+      </div>
+    </header>
+
     <main class="portfolio">
       <header class="profile">
         <img
           class="profile-icon"
           src="/imaikosuke-grok-bot-style-500.png"
           alt="Kosuke ImaiのSNSアイコン"
+          loading="lazy"
           width="104"
           height="104"
         />
@@ -59,6 +197,11 @@
 
 <style>
   :global(html) {
+    scrollbar-gutter: stable;
+  }
+
+  :global(html),
+  .site-header {
     background-color: #f8f6ef;
     background-image: radial-gradient(circle, #d4cfc4 1px, transparent 1.25px);
     background-size: 24px 24px;
@@ -71,13 +214,110 @@
     line-height: 1.9;
   }
 
+  .site-header {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+  }
+
+  .site-header-inner,
   .portfolio {
     box-sizing: border-box;
     inline-size: 100%;
     max-inline-size: 48rem;
     margin-inline: auto;
-    padding: 3rem clamp(1.25rem, 5vw, 3rem) 4rem;
+    padding-inline: clamp(1.25rem, 5vw, 3rem);
+  }
+
+  .site-header-inner {
+    display: flex;
+    align-items: center;
+    min-block-size: 3.75rem;
+  }
+
+  .site-wordmark {
+    display: block;
+    inline-size: 9.5rem;
+    block-size: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .portfolio {
+    padding-block: 1.5rem 4rem;
     overflow-wrap: anywhere;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-site-intro]) {
+      view-transition-name: none;
+    }
+
+    :global([data-site-intro]) .site-wordmark {
+      view-transition-name: site-wordmark;
+    }
+
+    :global(html[data-site-intro="writing"]) {
+      overflow: hidden;
+    }
+
+    :global([data-site-intro="writing"]) .site-wordmark {
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      inline-size: min(78vw, 26rem);
+    }
+
+    :global([data-site-intro="writing"]) .site-wordmark path {
+      stroke-dasharray: 1 2;
+      animation: write-wordmark var(--stroke-time, 1440ms) linear
+        var(--stroke-delay, 0ms) both;
+    }
+
+    :global([data-site-intro="writing"]) .portfolio {
+      visibility: hidden;
+    }
+
+    :global([data-site-intro="revealing"]) .portfolio {
+      animation: reveal-portfolio 650ms ease-out 120ms both;
+    }
+
+    :global(::view-transition-group(site-wordmark)) {
+      animation-duration: 850ms;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    :global(::view-transition-old(site-wordmark)) {
+      /* Scale down the larger intro snapshot to keep the strokes sharp. */
+      animation: none;
+    }
+
+    :global(::view-transition-new(site-wordmark)) {
+      display: none;
+    }
+  }
+
+  @keyframes write-wordmark {
+    from {
+      stroke-dashoffset: 1.02;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes reveal-portfolio {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
   }
 
   .profile {
@@ -135,7 +375,7 @@
 
   @media (min-width: 48rem) {
     .portfolio {
-      padding-block: 5rem;
+      padding-block: 2rem 5rem;
     }
 
     .profile-icon {
