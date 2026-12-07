@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <title>Kosuke Imai</title>
+  </head>
+  <body>
+    <main class="portfolio">
+      <header class="profile">
+        <img
+          class="profile-icon"
+          src="/imaikosuke-grok-bot-style-500.png"
+          alt="Kosuke ImaiのSNSアイコン"
+          width="104"
+          height="104"
+        />
+        <h1>Kosuke Imai</h1>
+        <p class="intro">
+          つくったものと、そこから考えたことをまとめる個人サイトです。
+        </p>
+      </header>
+
+      <section class="entry">
+        <h2>自己紹介</h2>
+        <p>
+          このサイトでは、日々のものづくりや学びの記録を少しずつまとめていきます。ふだん使っている道具を見直したり、何度も繰り返す作業を小さなプログラムに任せたりすると、当たり前だと思っていた手順にも見直せるところが見えてきます。そうした気づきが、次につくるものの出発点になることがあります。
+        </p>
+        <p>
+          記事には、完成したものの使い方に加えて、最初にどんな課題があったのか、途中で方針を変えたのはなぜかも書いていきます。久しぶりに読み返したときに当時の判断をたどれるよう、画面の変化や手元のメモも、必要に応じて添える予定です。
+        </p>
+      </section>
+
+      <section class="entry">
+        <h2>ものづくり</h2>
+        <p>
+          たとえば、あとで読みたい記事を整理するページをつくるとします。最初に試すのは、記事を保存して、翌日にもう一度開くという流れです。保存のたびにタグを選ぶ手間が気になるのか、それとも記事が増えたときに目当ての一件を探しづらくなるのか。何日か使い続けると、先に直したいところが見えてきます。
+        </p>
+        <p>
+          画面の見た目を決めるときも、実際に使いそうな画像や文章を早めに入れます。短い見出しでは気にならなかった余白も、紹介文を数段落入れると印象が変わります。机の前で読むときと、移動中に手元で読むときの両方を想像しながら、文字の大きさや行間、段落の区切りを調整します。
+        </p>
+      </section>
+
+      <section class="entry">
+        <h2>日々の記録</h2>
+        <p>
+          本を読んで気に入った一節があったら、その言葉に引っかかった理由も一緒に書き留めます。散歩で通りかかった店の看板や、使いやすかったアプリの画面も、同じようにメモに残します。しばらく経ってから読み返すと、そのとき何に関心があったのかがわかり、別々に書いたメモの間に思いがけないつながりが見つかることもあります。
+        </p>
+        <p>
+          記録が増えてきたら、同じテーマの文章をまとめたり、前に書いた記事から新しい記事へリンクを貼ったりして、あとから辿れるようにします。読み返すうちに考えが変わったときは、どんなきっかけがあったのかも追記していきます。
+        </p>
+      </section>
+
+      <footer class="page-note">本文は、表示確認用のサンプルです。</footer>
+    </main>
+  </body>
+</html>
+
+<style>
+  :global(html) {
+    background-color: #f8f6ef;
+    background-image: radial-gradient(circle, #d4cfc4 1px, transparent 1.25px);
+    background-size: 24px 24px;
+  }
+
+  body {
+    margin: 0;
+    color: #262b23;
+    font-family: system-ui, sans-serif;
+    line-height: 1.9;
+  }
+
+  .portfolio {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 48rem;
+    margin-inline: auto;
+    padding: 3rem clamp(1.25rem, 5vw, 3rem) 4rem;
+    overflow-wrap: anywhere;
+  }
+
+  .profile {
+    padding-block-end: 2.25rem;
+    border-block-end: 1px solid #aeb3a1;
+  }
+
+  .profile-icon {
+    display: block;
+    inline-size: 5.5rem;
+    block-size: auto;
+    border-radius: 50%;
+    background-color: #dce0d2;
+    object-fit: cover;
+  }
+
+  h1 {
+    margin: 1rem 0 0.5rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+
+  .intro {
+    margin: 0;
+    color: #495442;
+  }
+
+  .entry {
+    margin-block-start: 2.5rem;
+  }
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+
+  .entry p {
+    margin: 0;
+  }
+
+  .entry p + p {
+    margin-block-start: 1em;
+  }
+
+  .page-note {
+    margin-block-start: 3rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid #aeb3a1;
+    color: #495442;
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 48rem) {
+    .portfolio {
+      padding-block: 5rem;
+    }
+
+    .profile-icon {
+      inline-size: 6.5rem;
+    }
+
+    .entry {
+      margin-block-start: 3rem;
+    }
+  }
+</style>
