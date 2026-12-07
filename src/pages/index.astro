@@ -91,6 +91,12 @@
   </head>
   <body>
     <header class="site-header">
+      <div class="site-header-glass" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
       <div class="site-header-inner">
         <svg
           class="site-wordmark"
@@ -197,12 +203,9 @@
 
 <style>
   :global(html) {
+    --page-background: 248 246 239;
     scrollbar-gutter: stable;
-  }
-
-  :global(html),
-  .site-header {
-    background-color: #f8f6ef;
+    background-color: rgb(var(--page-background));
     background-image: radial-gradient(circle, #d4cfc4 1px, transparent 1.25px);
     background-size: 24px 24px;
   }
@@ -220,6 +223,63 @@
     inset-block-start: 0;
   }
 
+  .site-header-glass {
+    position: absolute;
+    inset: 0 0 -1.75rem;
+    pointer-events: none;
+  }
+
+  .site-header-glass > span,
+  .site-header-glass::after {
+    position: absolute;
+    inset: 0;
+  }
+
+  .site-header-glass > span {
+    backdrop-filter: blur(var(--blur-radius));
+    mask-image: linear-gradient(
+      to bottom,
+      black var(--blur-end),
+      transparent var(--fade-end)
+    );
+  }
+
+  /* Stronger layers cover progressively less of the header. */
+  .site-header-glass > span:nth-child(1) {
+    --blur-radius: 2px;
+    --blur-end: 72%;
+    --fade-end: 100%;
+  }
+
+  .site-header-glass > span:nth-child(2) {
+    --blur-radius: 5px;
+    --blur-end: 50%;
+    --fade-end: 84%;
+  }
+
+  .site-header-glass > span:nth-child(3) {
+    --blur-radius: 10px;
+    --blur-end: 27%;
+    --fade-end: 66%;
+  }
+
+  .site-header-glass > span:nth-child(4) {
+    --blur-radius: 18px;
+    --blur-end: 10%;
+    --fade-end: 47%;
+  }
+
+  .site-header-glass::after {
+    content: "";
+    background-image: linear-gradient(
+      to bottom,
+      rgb(var(--page-background) / 82%),
+      rgb(var(--page-background) / 42%) 50%,
+      rgb(var(--page-background) / 12%) 76%,
+      transparent
+    );
+  }
+
   .site-header-inner,
   .portfolio {
     box-sizing: border-box;
@@ -230,6 +290,7 @@
   }
 
   .site-header-inner {
+    position: relative;
     display: flex;
     align-items: center;
     min-block-size: 3.75rem;
@@ -277,7 +338,7 @@
         var(--stroke-delay, 0ms) both;
     }
 
-    :global([data-site-intro="writing"]) .portfolio {
+    :global([data-site-intro="writing"]) :is(.portfolio, .site-header-glass) {
       visibility: hidden;
     }
 
