@@ -1,0 +1,25 @@
+---
+import { desktopItems } from "../../data/desktop-items";
+---
+
+<nav class="logos" aria-label="Desktop items" data-desktop-icons>
+  {desktopItems.map((item) => (
+    <a
+      class="file is-hidden"
+      href={item.href}
+      target={item.external ? "_blank" : undefined}
+      rel={item.external ? "noopener" : undefined}
+      data-ql-img={item.preview}
+      data-ql-title={item.label}
+      data-ql-kind={item.kind}
+      data-ql-line={item.line}
+      style={`--x:${item.desktop.x}px;--y:${item.desktop.y}px;--mx:${item.mobile.x}px;--my:${item.mobile.y}px;--fx:${-item.desktop.x}px;--fy:${-item.desktop.y}px`}
+    >
+      <span class="file__icon">
+        <img src={item.icon} width="70" height="70" alt="" />
+      </span>
+      <span class="file__label">{item.label}</span>
+      <span class="sr-only"> — {item.label} を開く</span>
+    </a>
+  ))}
+</nav>

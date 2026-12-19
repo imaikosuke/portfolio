@@ -1,0 +1,129 @@
+---
+interface Props {
+  gallery?: boolean;
+}
+
+const { gallery = false } = Astro.props;
+---
+
+<character-stage class:list={["character-stage", { gallery }]}>
+  <canvas
+    role="img"
+    tabindex={gallery ? 0 : undefined}
+    aria-hidden={gallery ? undefined : "true"}
+    aria-label={
+      gallery
+        ? "目玉焼きを頭にのせ、黒いパーカーを着たキャラクター。ドラッグか左右の矢印キーで回転できます。"
+        : undefined
+    }
+  ></canvas>
+  {gallery ? (
+    <div class="views" role="group" aria-label="表示方向">
+      <button type="button" data-view="front">
+        正面
+      </button>
+      <button type="button" data-view="side">
+        側面
+      </button>
+      <button type="button" data-view="back">
+        背面
+      </button>
+      <button type="button" data-view="all">
+        三面図
+      </button>
+    </div>
+  ) : (
+    <a
+      href="/character/"
+      aria-label="キャラクターの三面図を見る"
+      title="キャラクターの三面図を見る"
+    ></a>
+  )}
+</character-stage>
+
+<script>
+  import { mountCharacter } from "../../scripts/character";
+  class CharacterStage extends HTMLElement {
+    dispose?: () => void;
+    connectedCallback() {
+      this.dispose = mountCharacter(this);
+    }
+    disconnectedCallback() {
+      this.dispose?.();
+    }
+  }
+  customElements.define("character-stage", CharacterStage);
+</script>
+
+<style>
+  .character-stage {
+    display: block;
+    position: relative;
+  }
+  canvas,
+  a {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  a {
+    position: absolute;
+    inset: 0;
+  }
+  .gallery {
+    height: 100%;
+    max-width: 185dvh;
+    margin-inline: auto;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    padding: 2vh 4vw max(4vh, env(safe-area-inset-bottom));
+  }
+  :global(body:has(astro-dev-toolbar)) .gallery {
+    padding-bottom: 76px;
+  }
+  .gallery canvas {
+    min-width: 0;
+    min-height: 0;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .gallery[data-angle="all"] canvas {
+    cursor: zoom-in;
+  }
+  .gallery canvas:active {
+    cursor: grabbing;
+  }
+  .views {
+    display: flex;
+    padding: 4px;
+    border: 1px solid #ffffff14;
+    border-radius: 999px;
+    background: #232324;
+  }
+  button {
+    background: transparent;
+    border: 0;
+    border-radius: 99px;
+    padding: 0 18px;
+    height: 38px;
+    font:
+      500 14px system-ui,
+      sans-serif;
+    color: #d2d2d2;
+    cursor: pointer;
+  }
+  button:hover {
+    color: white;
+    background: #ffffff0a;
+  }
+  button[aria-pressed="true"] {
+    background: #f7f7f7;
+    color: #161616;
+  }
+  @media (max-width: 420px) {
+    button {
+      padding-inline: 4vw;
+    }
+  }
+</style>

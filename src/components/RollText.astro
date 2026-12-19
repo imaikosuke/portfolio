@@ -1,0 +1,21 @@
+---
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+const chars = [...text];
+---
+
+<span class="roll" aria-hidden="true">
+  <span class="roll__a">
+    {chars.map((char, index) => (
+      <span style={`--i:${index}`}>{char === " " ? "\u00a0" : char}</span>
+    ))}
+  </span>
+  <span class="roll__b">
+    {chars.map((char, index) => (
+      <span style={`--i:${index}`}>{char === " " ? "\u00a0" : char}</span>
+    ))}
+  </span>
+</span>

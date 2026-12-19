@@ -1,0 +1,60 @@
+---
+import CharacterStage from "../components/character/CharacterStage.astro";
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>キャラクター三面図 — imaikosuke.dev</title>
+    <link rel="icon" href="/favicon.png" />
+  </head>
+  <body>
+    <main>
+      <CharacterStage gallery />
+      <a href="/" aria-label="ホームへ戻る">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20 12H4m7-7-7 7 7 7" />
+        </svg>
+      </a>
+    </main>
+  </body>
+</html>
+<style>
+  :global(*) {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: #161616;
+    color: #fff;
+  }
+  main {
+    height: 100dvh;
+    background: radial-gradient(ellipse at 50% 45%, #1c1c1c, #141414 80%);
+  }
+  a {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    padding: 10px;
+    color: #ccc;
+    display: flex;
+    border-radius: 50%;
+  }
+  a:hover {
+    color: white;
+    background: #ffffff12;
+  }
+</style>

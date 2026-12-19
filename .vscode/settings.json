@@ -6,7 +6,7 @@
   "editor.quickSuggestions": {
     "comments": false
   },
-  "editor.wordWrap": "off",
+  "editor.wordWrap": "on",
   "editor.renderControlCharacters": true,
   "prettier.ignorePath": ".gitignore",
   "typescript.enablePromptUseWorkspaceTsdk": true,

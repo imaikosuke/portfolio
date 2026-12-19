@@ -1,0 +1,46 @@
+---
+import { Font } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
+import CharacterStage from "../components/character/CharacterStage.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { site } from "../data/site";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  page?: string;
+}
+
+const { title, page = "page" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={site.description} />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <Font cssVariable="--font-line-seed-jp" />
+    <ClientRouter />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="card">
+      <canvas class="bg-fluid" aria-hidden="true"></canvas>
+      <canvas class="bg-pixels" aria-hidden="true"></canvas>
+      <div class={`scroller ${page}`}>
+        <SiteHeader />
+        <slot />
+        {page !== "home" && <CharacterStage />}
+        <SiteFooter />
+      </div>
+    </div>
+    <script>
+      import { mountSite } from "../scripts/site";
+
+      document.addEventListener("astro:page-load", () => mountSite());
+    </script>
+  </body>
+</html>

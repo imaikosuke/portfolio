@@ -1,0 +1,19 @@
+<section class="entry">
+  <slot />
+</section>
+
+<style>
+  .entry {
+    margin-block-start: 2.5rem;
+  }
+
+  .entry :global(p + p) {
+    margin-block-start: 1em;
+  }
+
+  @media (min-width: 48rem) {
+    .entry {
+      margin-block-start: 3rem;
+    }
+  }
+</style>
