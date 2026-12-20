@@ -17,6 +17,10 @@
 /.next/
 /out/
 
+# Astro
+/.astro/
+/dist/
+
 # production
 /build
 
@@ -37,10 +41,14 @@ yarn-error.log*
 # vercel
 .vercel
 
+# Cloudflare CLI local state and credentials
+.cloudflare/
+.wrangler/
+.dev.vars*
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-dist
 
 # document
 todo.md

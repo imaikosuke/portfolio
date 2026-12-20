@@ -1,0 +1,63 @@
+.home-content {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #526c902e transparent;
+  padding: 12px 22px 14px;
+  mask-image: linear-gradient(
+    transparent,
+    black 12px,
+    black calc(100% - 14px),
+    transparent
+  );
+  margin-bottom: 42px;
+  overscroll-behavior: contain;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coming-soon {
+  margin-block: auto;
+  font-size: clamp(28px, 4.2vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-align: center;
+  transition:
+    opacity 0.45s ease,
+    transform 0.55s var(--ease-out);
+}
+
+[data-home-intro] .coming-soon {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: none;
+}
+
+@media (max-width: 940px), (max-width: 1160px) and (orientation: portrait) {
+  .page-home .home-content {
+    margin-bottom: min(19vw + 54px, 27dvh + 54px, 310px);
+  }
+  .home-content {
+    padding-inline: 18px;
+  }
+}
+@media (max-width: 760px) {
+  .page-home .home-content {
+    margin-bottom: clamp(170px, 29vw + 70px, 212px);
+  }
+  .home-content {
+    padding-inline: 12px;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .home-content {
+    margin-bottom: 42px;
+    padding-inline: 22px;
+  }
+}
+@media (max-height: 600px) and (max-width: 760px) and (orientation: landscape) {
+  .home-content {
+    padding-inline: 42px;
+  }
+}

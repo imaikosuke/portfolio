@@ -1,0 +1,49 @@
+---
+import { Font } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { site } from "../data/site";
+import introScript from "../scripts/home-intro-init.js?url";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  page?: string;
+}
+
+const { title, page = "page" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={site.description} />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <Font cssVariable="--font-line-seed-jp" />
+    <ClientRouter />
+    {page === "home" && <script is:inline src={introScript}></script>}
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="card">
+      <canvas class="bg-fluid" aria-hidden="true"></canvas>
+      <canvas class="bg-pixels" aria-hidden="true"></canvas>
+      <div class={`scroller page-${page} soon`}>
+        <SiteHeader />
+        <slot />
+        <SiteFooter />
+      </div>
+    </div>
+    <slot name="overlay" />
+    <script>
+      import { prepareHomeGreeting } from "../scripts/home-intro";
+      import { mountSite } from "../scripts/site";
+
+      document.addEventListener("astro:after-swap", prepareHomeGreeting);
+      document.addEventListener("astro:page-load", () => mountSite());
+    </script>
+  </body>
+</html>

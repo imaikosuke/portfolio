@@ -1,8 +1,0 @@
-{
-  "crons": [
-    {
-      "path": "/api/cron/webhook-renewal",
-      "schedule": "0 0 * * *"
-    }
-  ]
-}

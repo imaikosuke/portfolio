@@ -1,0 +1,203 @@
+---
+import { site } from "../data/site";
+import Icon from "./home/Icon.astro";
+---
+
+<span class="pill pill--location" lang="en">
+  <Icon name="pin" size={16} /> Tokyo, Japan
+</span>
+<tokyo-clock class="pill pill--clock" data-zone={site.timeZone} lang="en">
+  <Icon name="clock" size={16} />
+  <time>
+    <span class="date" aria-hidden="true">
+      {["---", "--", "---"].map((text) => (
+        <span class="slot">
+          <span class="value">{text}</span>
+        </span>
+      ))}
+    </span>
+    <strong aria-hidden="true">
+      {Array.from("--:--:--", (char) =>
+        char === ":" ? (
+          char
+        ) : (
+          <span class="slot">
+            <span class="value">{char}</span>
+          </span>
+        ),
+      )}
+    </strong>
+  </time>
+</tokyo-clock>
+<script>
+  class TokyoClock extends HTMLElement {
+    timer?: number;
+
+    connectedCallback() {
+      const clock = this.querySelector("time");
+      if (!clock) return;
+      const values = clock.querySelectorAll<HTMLElement>(".value");
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      const formatter = new Intl.DateTimeFormat("en-GB", {
+        timeZone: this.dataset.zone,
+        month: "short",
+        weekday: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+      });
+
+      const tick = () => {
+        const now = new Date();
+        const { weekday, day, month, hour, minute, second } =
+          Object.fromEntries(
+            formatter
+              .formatToParts(now)
+              .map(({ type, value }) => [type, value]),
+          );
+        if (!weekday || !day || !month || !hour || !minute || !second)
+          throw new Error("Missing clock display parts");
+        const next = [weekday, day, month, ...hour, ...minute, ...second];
+        let delay = 0;
+        for (let i = values.length - 1; i >= 0; i--) {
+          const value = values[i];
+          const text = next[i];
+          if (!value || text === undefined || value.textContent === text)
+            continue;
+          if (clock.dateTime && !reducedMotion.matches) {
+            // The previous value sits one line below the incoming value.
+            value.dataset.previous = value.textContent;
+            value.animate(
+              { transform: ["translateY(-100%)", "translateY(0)"] },
+              {
+                duration: 340,
+                delay,
+                easing: "cubic-bezier(.4,0,.2,1)",
+                fill: "backwards",
+              },
+            );
+            delay += 55;
+          }
+          value.textContent = text;
+        }
+        clock.setAttribute(
+          "aria-label",
+          `${weekday} ${day} ${month}, ${hour}:${minute}:${second}`,
+        );
+        clock.dateTime = now.toISOString();
+        this.timer = window.setTimeout(tick, 1000 - (now.getTime() % 1000));
+      };
+      tick();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+  }
+  customElements.define("tokyo-clock", TokyoClock);
+</script>
+<style>
+  .pill {
+    gap: 7px;
+    justify-content: center;
+  }
+  .pill :global(svg) {
+    flex: none;
+  }
+  .pill--location {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding-right: 64px;
+    background: linear-gradient(165deg, #a4d5ff 0%, #c1e6ff 52%, #ffeed6 100%);
+    color: #14283a;
+  }
+  .pill--location::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 auto;
+    width: 76px;
+    background: url("/tokyo.svg") right bottom / 100% 112% no-repeat;
+    mask-image: linear-gradient(to right, transparent, black 35%);
+  }
+  time,
+  .date,
+  strong {
+    display: flex;
+    align-items: center;
+  }
+  time {
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+  }
+  .date {
+    gap: 0.25em;
+  }
+  .date .slot:first-child {
+    min-width: 2.2em;
+    text-align: right;
+  }
+  .date .slot:nth-child(2) {
+    min-width: 1.3em;
+  }
+  .date .slot:last-child {
+    min-width: 2.3em;
+    text-align: left;
+  }
+  .slot {
+    overflow: hidden;
+    text-align: center;
+  }
+  strong .slot {
+    width: 0.65em;
+  }
+  .value {
+    display: block;
+    position: relative;
+  }
+  .value::after {
+    content: attr(data-previous);
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+  }
+  @media (max-width: 930px) {
+    .pill {
+      padding-inline: 10px;
+      font-size: 13px;
+      gap: 5px;
+    }
+    .pill--location {
+      padding-right: 48px;
+    }
+    .pill--location::before {
+      width: 58px;
+    }
+  }
+  @media (min-width: 761px) and (max-width: 850px), (max-width: 510px) {
+    time {
+      flex-direction: column;
+      gap: 0;
+    }
+    .date {
+      font-size: 11px;
+    }
+  }
+  @media (max-width: 375px) {
+    .pill {
+      font-size: 12px;
+      gap: 4px;
+      padding-inline: 7px;
+    }
+    .pill--location {
+      padding-right: 36px;
+    }
+    .pill--location::before {
+      width: 45px;
+    }
+  }
+</style>

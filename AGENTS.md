@@ -1,17 +1,7 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# 実装と検証
 
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
+- 型エラーは値の検証、型の絞り込み、データ構造の修正で解消する。`any`、非 null アサーション、型の強制変換、無効化コメントで回避しない。
+- Promise は呼び出し元に返すか、`await` または `.catch()` で処理する。
+- 型情報を使った Lint が必要なロジックは `.ts` に置く。`src/data/` は UI やブラウザ用スクリプトに依存させない。
+- 検査を通すためにルールや対象範囲を緩めない。整形には `pnpm format:fix` を使う。
+- 完了前に `pnpm verify` を実行する。ビルドに影響する変更では `pnpm build` も確認する。

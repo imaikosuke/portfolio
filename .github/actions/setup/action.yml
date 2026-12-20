@@ -1,46 +1,13 @@
 name: "Setup Environment"
 description: "Set up Node.js and pnpm environment"
-inputs:
-  node-version:
-    description: "Node.js version"
-    required: true
-  pnpm-version:
-    description: "pnpm version"
-    required: true
 runs:
   using: "composite"
   steps:
-    - name: Install pnpm
-      uses: pnpm/action-setup@v4
-      with:
-        version: ${{ inputs.pnpm-version }}
-        run_install: false
-
     - name: Setup Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
-        node-version: ${{ inputs.node-version }}
-        cache: "pnpm"
+        node-version: "24.23.0"
+        package-manager-cache: false
 
-    - name: Get pnpm store directory
-      shell: bash
-      run: |
-        echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
-
-    - name: Setup pnpm cache
-      uses: actions/cache@v3
-      with:
-        path: ${{ env.STORE_PATH }}
-        key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-        restore-keys: |
-          ${{ runner.os }}-pnpm-store-
-
-    - name: Install dependencies
-      shell: bash
-      run: pnpm install
-
-    - name: Add pnpm global bin to PATH
-      shell: bash
-      run: |
-        mkdir -p "$PNPM_HOME/bin"
-        echo "$PNPM_HOME/bin" >> "$GITHUB_PATH"
+    - name: Install pnpm from package.json
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1

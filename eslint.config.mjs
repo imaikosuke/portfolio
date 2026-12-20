@@ -1,60 +1,88 @@
-import nextPlugin from "@next/eslint-plugin-next";
-import eslintConfigPrettier from "eslint-config-prettier/flat";
-import unicornPlugin from "eslint-plugin-unicorn";
-import tseslint from "typescript-eslint";
+import js from "@eslint/js";
+import { defineConfig, globalIgnores } from "eslint/config";
+import astro from "eslint-plugin-astro";
+import globals from "globals";
+import ts from "typescript-eslint";
 
-const eslintConfig = tseslint.config(
-  ...tseslint.configs.recommendedTypeChecked,
-  ...tseslint.configs.stylisticTypeChecked,
+export default defineConfig(
+  globalIgnores([".astro/", ".vercel/", "dist/", "coverage/"]),
   {
-    plugins: {
-      "@next/next": nextPlugin,
-    },
+    linterOptions: { noInlineConfig: true },
     rules: {
-      "@next/next/no-html-link-for-pages": "error",
-      "@next/next/no-img-element": "warn",
-      "@next/next/no-unwanted-polyfillio": "error",
-      "@next/next/no-page-custom-font": "warn",
-      "@typescript-eslint/array-type": "off",
-      "@typescript-eslint/consistent-type-definitions": "off",
-      "@typescript-eslint/consistent-type-imports": [
-        "warn",
-        { fixStyle: "inline-type-imports", prefer: "type-imports" },
-      ],
-      "@typescript-eslint/no-misused-promises": [
+      complexity: ["error", 20],
+      eqeqeq: "error",
+      "no-console": ["error", { allow: ["warn", "error"] }],
+      "prefer-const": "error",
+    },
+  },
+  {
+    files: ["**/*.{js,mjs,cjs,ts,tsx,mts,cts,astro}"],
+    extends: [js.configs.recommended],
+  },
+  {
+    files: ["*.mjs"],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    files: ["**/*.{ts,tsx,mts,cts,astro}"],
+    extends: [ts.configs.recommended],
+    rules: {
+      "@typescript-eslint/ban-ts-comment": [
         "error",
-        { checksVoidReturn: { attributes: false } },
+        {
+          "ts-expect-error": true,
+          "ts-ignore": true,
+          "ts-nocheck": true,
+        },
       ],
-      "@typescript-eslint/no-unused-vars": [
-        "warn",
-        { argsIgnorePattern: "^_" },
+      "@typescript-eslint/consistent-type-imports": "error",
+      "@typescript-eslint/no-non-null-assertion": "error",
+    },
+  },
+  {
+    files: ["**/*.{ts,tsx,mts,cts}"],
+    // Astro's client scripts are virtual files outside the TS project.
+    ignores: ["**/*.astro/**"],
+    extends: [ts.configs.recommendedTypeCheckedOnly],
+    languageOptions: { parserOptions: { projectService: true } },
+    rules: {
+      "@typescript-eslint/no-unsafe-type-assertion": "error",
+      "@typescript-eslint/no-floating-promises": [
+        "error",
+        { ignoreVoid: false },
       ],
-      "@typescript-eslint/require-await": "off",
-      "@typescript-eslint/no-unsafe-assignment": "off",
-      "@typescript-eslint/no-unsafe-member-access": "off",
     },
   },
   {
-    plugins: {
-      unicorn: unicornPlugin,
+    files: ["src/data/**/*"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/scripts/**", "**/components/**", "**/pages/**"],
+              message: "Keep data independent of the UI.",
+            },
+          ],
+        },
+      ],
     },
   },
-  eslintConfigPrettier,
+  astro.configs.recommended,
+  astro.configs["jsx-a11y-recommended"],
   {
-    languageOptions: {
-      parserOptions: {
-        project: true,
-      },
+    files: ["**/*.astro", "**/*.astro/*.ts"],
+    rules: {
+      "@typescript-eslint/consistent-type-assertions": [
+        "error",
+        { assertionStyle: "never" },
+      ],
     },
   },
   {
-    ignores: [
-      "**/.next/**",
-      "**/node_modules/**",
-      "**/src/components/ui/**",
-      "prettier.config.mjs",
-    ],
+    files: ["**/*.astro"],
+    languageOptions: { parserOptions: { parser: ts.parser } },
+    rules: { "astro/no-set-html-directive": "error" },
   },
 );
-
-export default eslintConfig;
