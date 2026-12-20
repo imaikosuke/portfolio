@@ -5,7 +5,7 @@ import globals from "globals";
 import ts from "typescript-eslint";
 
 export default defineConfig(
-  globalIgnores([".astro/", ".vercel/", "dist/", "coverage/"]),
+  globalIgnores([".astro/", "dist/", "coverage/"]),
   {
     linterOptions: { noInlineConfig: true },
     rules: {
