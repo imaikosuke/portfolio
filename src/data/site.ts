@@ -27,7 +27,4 @@ export const contactLinks = [
   },
 ] as const;
 
-export const footerLinks = [
-  ...contactLinks,
-  { href: "https://blog.imaikosuke.dev/", label: "Blog", id: "blog" },
-] as const;
+export const footerLinks = [...contactLinks] as const;
