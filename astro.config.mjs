@@ -6,6 +6,24 @@ export default defineConfig({
     "/works": "/work",
     "/contacts": "/contact",
   },
+  vite: {
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            // Cache the engine independently of changes to the ring.
+            groups: [
+              { name: "three-core", test: /\/three\/build\/three\.core\.js$/ },
+              {
+                name: "three-renderer",
+                test: /\/three\/build\/three\.module\.js$/,
+              },
+            ],
+          },
+        },
+      },
+    },
+  },
   fonts: [
     {
       provider: fontProviders.google(),

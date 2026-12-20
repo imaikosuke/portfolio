@@ -986,10 +986,6 @@ a.pill--dark:hover svg {
   .actions {
     display: contents;
   }
-  .pill--health {
-    grid-area: 1 / 3;
-    padding-inline: 9px;
-  }
   .pill--clock {
     grid-column: 2 / 4;
   }
