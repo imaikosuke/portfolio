@@ -498,7 +498,7 @@ a.pill--dark:hover svg {
   display: none;
 }
 
-.home .footer__status {
+.soon .footer__status {
   display: none !important;
 }
 
@@ -558,24 +558,24 @@ a.pill--dark:hover svg {
   color: #fff;
 }
 
-.scroller.home {
+.scroller.soon {
   overflow: hidden;
 }
 
-.home main {
+.soon main {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
 }
 
-.home .footer {
+.soon .footer {
   position: absolute;
   inset: auto 0 0;
   pointer-events: none;
 }
 
-.home .footer__copy,
-.home .footer a {
+.soon .footer__copy,
+.soon .footer a {
   pointer-events: auto;
 }
 
@@ -923,12 +923,12 @@ a.pill--dark:hover svg {
     order: 1;
   }
 
-  .home .footer {
+  .soon .footer {
     padding: 0 0 16px;
     font-size: clamp(10px, 2.9vw, 12px);
   }
 
-  .home .footer__links {
+  .soon .footer__links {
     position: absolute;
     bottom: 16px;
     right: 12px;
@@ -948,7 +948,7 @@ a.pill--dark:hover svg {
     border-radius: 16px;
   }
 
-  .home .footer__links a {
+  .soon .footer__links a {
     padding: 6px 10px;
     margin: -6px -10px;
   }

@@ -1,28 +1,8 @@
 ---
-import { contactLinks } from "../data/site";
+import ComingSoon from "../components/ComingSoon.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 ---
 
 <SiteLayout title="Contact — imaikosuke.dev" page="contact">
-  <main class="page-shell">
-    <h1 class="page-intro reveal">
-      連絡先は、どれも imaikosuke です。
-      <span>GitHub、X、LinkedIn で同じ ID を使っています。</span>
-    </h1>
-    <ul class="contact-list">
-      {contactLinks.map((link) => (
-        <li>
-          <a
-            class="contact-card reveal"
-            href={link.href}
-            target="_blank"
-            rel="noopener"
-          >
-            <span>{link.label}</span>
-            <span>{link.id}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </main>
+  <ComingSoon />
 </SiteLayout>

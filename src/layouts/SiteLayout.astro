@@ -1,7 +1,6 @@
 ---
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
-import CharacterStage from "../components/character/CharacterStage.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import { site } from "../data/site";
@@ -39,10 +38,9 @@ const { title, page = "page" } = Astro.props;
     <div class="card">
       <canvas class="bg-fluid" aria-hidden="true"></canvas>
       <canvas class="bg-pixels" aria-hidden="true"></canvas>
-      <div class={`scroller ${page}`}>
+      <div class={`scroller page-${page} soon`}>
         <SiteHeader />
         <slot />
-        {page !== "home" && <CharacterStage />}
         <SiteFooter />
       </div>
     </div>

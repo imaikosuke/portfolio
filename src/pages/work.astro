@@ -1,31 +1,8 @@
 ---
-import { works } from "../data/works";
+import ComingSoon from "../components/ComingSoon.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 ---
 
 <SiteLayout title="Work — imaikosuke.dev" page="work">
-  <main class="page-shell">
-    <h1 class="page-intro reveal">
-      作ったものと、書いているもの。
-      <span>プラグインとブログを置いています。</span>
-    </h1>
-    <div class="works-grid">
-      {works.map((work) => (
-        <a
-          class="work reveal"
-          href={work.href}
-          target={work.external ? "_blank" : undefined}
-          rel={work.external ? "noopener" : undefined}
-        >
-          <div class="work__img">
-            <img src={work.image} alt="" width="88" height="88" />
-          </div>
-          <div class="work__title">
-            <span>{work.title}</span>
-            <span>{work.kind}</span>
-          </div>
-        </a>
-      ))}
-    </div>
-  </main>
+  <ComingSoon />
 </SiteLayout>

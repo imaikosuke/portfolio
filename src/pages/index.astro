@@ -1,52 +1,11 @@
 ---
+import ComingSoon from "../components/ComingSoon.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
-import Blog from "../components/home/Blog.astro";
-import Icon from "../components/home/Icon.astro";
-import Playlist from "../components/home/Playlist.astro";
 import { site } from "../data/site";
-import "../styles/bento.css";
 ---
 
 <SiteLayout title={site.title} page="home">
-  <main class="home-content">
-    <h1 class="sr-only">@imaikosuke — 東京在住のソフトウェアエンジニア</h1>
-    <div class="bento">
-      <a class="tile bio" href="/about">
-        <h2 class="tile-heading">
-          <Icon name="about" /> About Me
-          <span class="tile-arrow">
-            <Icon name="arrow" size={17} />
-          </span>
-        </h2>
-        <div>
-          <p>
-            どうも！東京で暮らすソフトウェアエンジニアです。最近は、チームのみんなが安心してコードを書けるように、テストや開発環境を整えることに興味があります。
-          </p>
-          <p>
-            仕事のあとは映画やドラマを観たり、Suno
-            で曲を作ったり。映画の主人公と同じペースで歩き続けたらどうなるのか気になって、ジムで歩きながら一本まるごと観たこともあります。
-          </p>
-        </div>
-      </a>
-      <a class="tile occupation" href="/work">
-        <h2 class="tile-heading">
-          <Icon name="work" /> Work
-          <span class="tile-arrow">
-            <Icon name="arrow" size={17} />
-          </span>
-        </h2>
-        <div>
-          <h3>Software Engineer</h3>
-          <p>
-            現在は大規模 EC <span>アプリケーションの</span>Web
-            <span>フロントエンド開発をしてます</span>
-          </p>
-        </div>
-      </a>
-      <Blog />
-      <Playlist />
-    </div>
-  </main>
+  <ComingSoon />
   <div slot="overlay" class="greeting">
     <img
       src="/icon-transparent.png"
