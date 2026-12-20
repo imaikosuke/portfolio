@@ -82,9 +82,14 @@ export function mountDesktop(root: ParentNode = document) {
         file.classList.add("is-selected");
       }
       const hw = stage.clientWidth / drag.scale / 2;
-      const hh = stage.clientHeight / drag.scale / 2;
       const nx = clamp(drag.x + dx, -hw + 8, hw - file.offsetWidth - 8);
-      const ny = clamp(drag.y + dy, -hh + 8, hh - file.offsetHeight - 8);
+      const ny = clamp(
+        drag.y + dy,
+        -origin.offsetTop / drag.scale + 8,
+        (stage.clientHeight - origin.offsetTop) / drag.scale -
+          file.offsetHeight -
+          8,
+      );
       file.style.setProperty(drag.kx, `${nx.toFixed(1)}px`);
       file.style.setProperty(drag.ky, `${ny.toFixed(1)}px`);
     });
@@ -171,11 +176,7 @@ export function mountDesktop(root: ParentNode = document) {
 
   const show = (file: HTMLAnchorElement) => {
     clearTimeout(hideTimer);
-    if (
-      file.classList.contains("is-hidden") ||
-      file.classList.contains("is-dragging")
-    )
-      return;
+    if (file.classList.contains("is-dragging")) return;
     if (current !== file) {
       const image = ql.querySelector<HTMLImageElement>(".ql__img")!;
       image.src = file.dataset.qlImg || "";
@@ -248,16 +249,4 @@ export function mountDesktop(root: ParentNode = document) {
       ? hide(true)
       : show(selected);
   });
-}
-
-export function revealDesktopIcons() {
-  document
-    .querySelectorAll<HTMLElement>(".logos .file")
-    .forEach((file, index) => {
-      file.style.setProperty("--d", `${index * 70}ms`);
-      file.classList.add("is-in");
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => file.classList.remove("is-hidden"));
-      });
-    });
 }

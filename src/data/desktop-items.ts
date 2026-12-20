@@ -25,7 +25,7 @@ export const desktopItems: DesktopItem[] = [
     kind: "Obsidian Plugin",
     line: "今日のデイリーノートをサイドバーに出します。",
     desktop: { x: -380, y: -230 },
-    mobile: { x: -156, y: -148 },
+    mobile: { x: -119, y: -234 },
     external: true,
   },
   {
@@ -37,7 +37,7 @@ export const desktopItems: DesktopItem[] = [
     kind: "Obsidian Plugin",
     line: "ノートの画像を Cloudflare R2 へ送ります。",
     desktop: { x: 300, y: -240 },
-    mobile: { x: 98, y: -148 },
+    mobile: { x: 61, y: -234 },
     external: true,
   },
   {
@@ -49,7 +49,7 @@ export const desktopItems: DesktopItem[] = [
     kind: "Writing",
     line: "blog.imaikosuke.dev の記事です。",
     desktop: { x: 360, y: 40 },
-    mobile: { x: 13, y: -112 },
+    mobile: { x: 61, y: 58 },
     external: true,
   },
   {
@@ -61,7 +61,7 @@ export const desktopItems: DesktopItem[] = [
     kind: "Profile",
     line: "公開しているリポジトリです。",
     desktop: { x: -390, y: 30 },
-    mobile: { x: -71, y: -112 },
+    mobile: { x: -119, y: 58 },
     external: true,
   },
 ];

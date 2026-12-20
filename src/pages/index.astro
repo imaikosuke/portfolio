@@ -1,30 +1,65 @@
 ---
-import CharacterStage from "../components/character/CharacterStage.astro";
-import DesktopIcons from "../components/desktop/DesktopIcons.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
+import Blog from "../components/home/Blog.astro";
+import Icon from "../components/home/Icon.astro";
+import Playlist from "../components/home/Playlist.astro";
+import { site } from "../data/site";
+import "../styles/bento.css";
 ---
 
-<SiteLayout title="imaikosuke.dev" page="home">
-  <main>
+<SiteLayout title={site.title} page="home">
+  <main class="home-content">
     <h1 class="sr-only">@imaikosuke — 東京在住のソフトウェアエンジニア</h1>
-    <div class="stage" data-home-stage>
-      <CharacterStage />
-      <div class="stage__origin">
-        <DesktopIcons />
-        <div class="hero" data-hero>
-          <div class="bubble-wrap" aria-live="polite">
-            <p class="bubble">
-              <span class="bubble__text">loading 0%</span>
-            </p>
-            <svg class="bubble-tail" viewBox="42 44 19 14" aria-hidden="true">
-              <path d="M43.2523 45.569C49.832 44.1854 53.7727 44.511 59.7471 45.6565C60.3661 45.7752 60.4087 46.6801 59.8225 46.9116C56.5601 48.1996 54.6814 50.3215 54.4294 56.4515C54.4075 56.9837 53.7588 57.2542 53.3801 56.8796L42.959 46.5724C42.6224 46.2394 42.789 45.6664 43.2523 45.569Z"></path>
-            </svg>
-          </div>
-          <p class="hero__intro" data-hero-intro>
-            どうも @imaikosuke です。東京のソフトウェアエンジニアです。
+    <div class="bento">
+      <a class="tile bio" href="/about">
+        <h2 class="tile-heading">
+          <Icon name="about" /> About Me
+          <span class="tile-arrow">
+            <Icon name="arrow" size={17} />
+          </span>
+        </h2>
+        <div>
+          <p>
+            どうも！東京で暮らすソフトウェアエンジニアです。最近は、チームのみんなが安心してコードを書けるように、テストや開発環境を整えることに興味があります。
+          </p>
+          <p>
+            仕事のあとは映画やドラマを観たり、Suno
+            で曲を作ったり。映画の主人公と同じペースで歩き続けたらどうなるのか気になって、ジムで歩きながら一本まるごと観たこともあります。
           </p>
         </div>
-      </div>
+      </a>
+      <a class="tile occupation" href="/work">
+        <h2 class="tile-heading">
+          <Icon name="work" /> Work
+          <span class="tile-arrow">
+            <Icon name="arrow" size={17} />
+          </span>
+        </h2>
+        <div>
+          <h3>Software Engineer</h3>
+          <p>
+            現在は大規模 EC <span>アプリケーションの</span>Web
+            <span>フロントエンド開発をしてます</span>
+          </p>
+        </div>
+      </a>
+      <Blog />
+      <Playlist />
     </div>
   </main>
+  <div slot="overlay" class="greeting">
+    <img
+      src="/icon-transparent.png"
+      alt=""
+      width="1254"
+      height="1254"
+      fetchpriority="high"
+    />
+    <div class="bubble-wrap" lang="en">
+      <p class="bubble">Hello, thank you for coming!</p>
+      <svg class="bubble-tail" viewBox="42 44 19 14" aria-hidden="true">
+        <path d="M43.2523 45.569C49.832 44.1854 53.7727 44.511 59.7471 45.6565C60.3661 45.7752 60.4087 46.6801 59.8225 46.9116C56.5601 48.1996 54.6814 50.3215 54.4294 56.4515C54.4075 56.9837 53.7588 57.2542 53.3801 56.8796L42.959 46.5724C42.6224 46.2394 42.789 45.6664 43.2523 45.569Z"></path>
+      </svg>
+    </div>
+  </div>
 </SiteLayout>

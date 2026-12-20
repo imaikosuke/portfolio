@@ -191,9 +191,15 @@ importers:
       astro:
         specifier: ^7.4.14
         version: 7.4.14(yaml@2.9.1)
+      entities:
+        specifier: 4.5.0
+        version: 4.5.0
       three:
         specifier: ^0.187.0
         version: 0.187.0
+      ultrahtml:
+        specifier: 1.7.0
+        version: 1.7.0
     devDependencies:
       '@astrojs/check':
         specifier: ^0.9.12

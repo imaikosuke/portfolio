@@ -13,8 +13,8 @@ export const site = {
 export const navItems = [
   { href: "/", label: "Home", index: 1 },
   { href: "/about", label: "About", index: 2 },
-  { href: "/works", label: "Works", index: 3 },
-  { href: "/contacts", label: "Contacts", index: 4 },
+  { href: "/work", label: "Work", index: 3 },
+  { href: "/contact", label: "Contact", index: 4 },
 ] as const;
 
 export const contactLinks = [

@@ -1,36 +1,5 @@
-import { site } from "../data/site";
 import { mountBackground } from "./background";
-import { mountDesktop } from "./desktop";
 import { mountHomeIntro } from "./home-intro";
-
-let clockTimer = 0;
-
-function mountClock() {
-  const clocks = document.querySelectorAll<HTMLElement>("[data-clock]");
-  if (!clocks.length) return;
-  if (clockTimer) window.clearInterval(clockTimer);
-  const format = () => {
-    const parts = Object.fromEntries(
-      new Intl.DateTimeFormat("en-GB", {
-        timeZone: site.timeZone,
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23",
-      })
-        .formatToParts(new Date())
-        .map((part) => [part.type, part.value]),
-    );
-    const text = `${parts.weekday} ${parts.day} ${parts.month}, ${parts.hour}:${parts.minute}`;
-    clocks.forEach((clock) => {
-      clock.textContent = text;
-    });
-  };
-  format();
-  clockTimer = window.setInterval(format, 15000);
-}
 
 function mountNav() {
   const bar = document.querySelector<HTMLElement>(".topbar");
@@ -46,7 +15,7 @@ function mountNav() {
   glass();
 
   const measure = () => {
-    const compact = window.innerWidth <= 760 || bar.clientWidth < 860;
+    const compact = bar.clientWidth < 1160;
     bar.classList.toggle("is-compact", compact);
     if (!compact) {
       nav.classList.remove("is-open");
@@ -66,8 +35,6 @@ function mountNav() {
 export function mountSite() {
   const card = document.querySelector<HTMLElement>(".card");
   if (card) mountBackground(card);
-  mountClock();
   mountNav();
-  mountDesktop();
   mountHomeIntro();
 }

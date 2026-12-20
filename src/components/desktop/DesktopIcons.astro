@@ -3,9 +3,9 @@ import { desktopItems } from "../../data/desktop-items";
 ---
 
 <nav class="logos" aria-label="Desktop items" data-desktop-icons>
-  {desktopItems.map((item) => (
+  {desktopItems.map((item, index) => (
     <a
-      class="file is-hidden"
+      class="file"
       href={item.href}
       target={item.external ? "_blank" : undefined}
       rel={item.external ? "noopener" : undefined}
@@ -13,7 +13,7 @@ import { desktopItems } from "../../data/desktop-items";
       data-ql-title={item.label}
       data-ql-kind={item.kind}
       data-ql-line={item.line}
-      style={`--x:${item.desktop.x}px;--y:${item.desktop.y}px;--mx:${item.mobile.x}px;--my:${item.mobile.y}px;--fx:${-item.desktop.x}px;--fy:${-item.desktop.y}px`}
+      style={`--x:${item.desktop.x}px;--y:${item.desktop.y}px;--mx:${item.mobile.x}px;--my:${item.mobile.y}px;--d:${index * 70}ms`}
     >
       <span class="file__icon">
         <img src={item.icon} width="70" height="70" alt="" />

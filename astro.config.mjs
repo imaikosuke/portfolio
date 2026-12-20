@@ -2,6 +2,10 @@ import { defineConfig, fontProviders } from "astro/config";
 
 export default defineConfig({
   site: "https://imaikosuke.dev",
+  redirects: {
+    "/works": "/work",
+    "/contacts": "/contact",
+  },
   fonts: [
     {
       provider: fontProviders.google(),

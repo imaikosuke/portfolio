@@ -1,0 +1,54 @@
+---
+const readiness = 88;
+---
+
+<span class="pill pill--health" title="Readiness Score">
+  <svg width="24" height="22" viewBox="0 0 26 24" aria-hidden="true">
+    <path
+      fill="#f33f5a"
+      d="M13 22C11 20.5 1 14.1 1 7.8A6.4 6.4 0 0 1 13 4.6a6.4 6.4 0 0 1 12 3.2C25 14.1 15 20.5 13 22Z"
+    />
+    <g
+      fill="none"
+      stroke="white"
+      stroke-width="1.6"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    >
+      <defs>
+        <path
+          id="heartbeat"
+          pathLength="100"
+          d="M3 11.5h5l2-3 2.7 7.5 2.6-10 2.2 5.5H23"
+        />
+      </defs>
+      <use href="#heartbeat" opacity=".4" />
+      <use class="trace" href="#heartbeat" />
+    </g>
+  </svg>
+  <span class="sr-only">Readiness Score </span>
+  <strong>{readiness}</strong>
+  <span class="sr-only"> / 100</span>
+</span>
+
+<style>
+  .pill--health {
+    gap: 6px;
+    justify-content: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .trace {
+      stroke-dasharray: 45 100;
+      animation: heartbeat 1.8s ease-in-out infinite;
+    }
+    @keyframes heartbeat {
+      from {
+        stroke-dashoffset: 45;
+      }
+      75%,
+      to {
+        stroke-dashoffset: -100;
+      }
+    }
+  }
+</style>

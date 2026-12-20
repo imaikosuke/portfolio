@@ -1,103 +1,90 @@
-import { revealDesktopIcons } from "./desktop";
+const root = document.documentElement;
 
-let introPlayed = false;
-
-function setBubbleText(bubble: HTMLElement, textEl: HTMLElement, text: string) {
-  const from = bubble.offsetWidth;
-  textEl.textContent = text;
-  bubble.style.width = "auto";
-  const to = bubble.offsetWidth;
-  bubble.style.width = `${from}px`;
-  bubble.offsetWidth;
-  bubble.style.width = `${to}px`;
+async function writeSignature(signature: SVGSVGElement) {
+  const strokes = [...signature.querySelectorAll("path")];
+  const lengths = strokes.map((path) => path.getTotalLength());
+  const total = lengths.reduce((sum, length) => sum + length, 0);
+  let delay = 0;
+  const animations = strokes.map((path, index) => {
+    const length = lengths[index] + 1;
+    const duration = Math.max(45, (length / total) * 1650);
+    const animation = path.animate(
+      {
+        strokeDasharray: [length, length],
+        strokeDashoffset: [length, 0],
+      },
+      { duration, delay, fill: "backwards" },
+    );
+    delay += duration + 24;
+    return animation.finished;
+  });
+  await Promise.all(animations);
 }
 
-export function mountHomeIntro(root: ParentNode = document) {
-  const stage = root.querySelector<HTMLElement>("[data-home-stage]");
-  if (!stage || stage.dataset.introReady === "1") return;
-  stage.dataset.introReady = "1";
-
-  const bubble = stage.querySelector<HTMLElement>(".bubble");
-  const textEl = stage.querySelector<HTMLElement>(".bubble__text");
-  const wrap = stage.querySelector<HTMLElement>(".bubble-wrap");
-  const intro = stage.querySelector<HTMLElement>("[data-hero-intro]");
-  if (!bubble || !textEl || !wrap || !intro) return;
-
-  const chars: HTMLElement[] = [];
-  [...intro.childNodes].forEach((node) => {
-    if (node.nodeType !== Node.TEXT_NODE) return;
-    const fragment = document.createDocumentFragment();
-    [...(node.textContent || "")].forEach((char) => {
-      const span = document.createElement("span");
-      span.className = "ch";
-      span.textContent = char;
-      fragment.append(span);
-      chars.push(span);
-    });
-    node.replaceWith(fragment);
-  });
-
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const showWelcome = (animateIcons: boolean) => {
-    wrap.style.setProperty("--lp", "1");
-    wrap.classList.add("is-light");
-    setBubbleText(bubble, textEl, "welcome!");
-    chars.forEach((char) => char.classList.add("on"));
-    if (animateIcons) revealDesktopIcons();
-    else {
-      document.querySelectorAll(".logos .file").forEach((file) => {
-        file.classList.remove("is-hidden");
-      });
-    }
+async function moveToHeader(signature: SVGSVGElement) {
+  const dock = () => {
+    root.dataset.homeIntro = "moving";
   };
-
-  if (introPlayed || reduceMotion) {
-    introPlayed = true;
-    showWelcome(false);
+  if (document.startViewTransition) {
+    signature.style.viewTransitionName = "signature";
+    const transition = document.startViewTransition(dock);
+    await transition.finished;
+    signature.style.removeProperty("view-transition-name");
     return;
   }
 
-  introPlayed = true;
-  wrap.style.setProperty("--lp", "0");
-  wrap.classList.remove("is-light");
-  const start = performance.now() + 240;
-  const duration = 1800;
+  const from = signature.getBoundingClientRect();
+  dock();
+  const to = signature.getBoundingClientRect();
+  await signature.animate(
+    [
+      {
+        transformOrigin: "top left",
+        transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${from.width / to.width})`,
+      },
+      { transformOrigin: "top left", transform: "none" },
+    ],
+    { duration: 780, easing: "cubic-bezier(.65, 0, .16, 1)" },
+  ).finished;
+}
 
-  const step = (time: number) => {
-    const progress = Math.max(0, Math.min(1, (time - start) / duration));
-    const eased = 1 - (1 - progress) ** 2.2;
-    textEl.textContent = `loading ${Math.round(eased * 100)}%`;
-    wrap.style.setProperty("--lp", (eased ** 2.5).toFixed(3));
-    wrap.classList.toggle("is-light", eased > 0.76);
-    if (progress < 1) {
-      requestAnimationFrame(step);
-      return;
-    }
-    textEl.classList.add("is-swap");
-    window.setTimeout(() => {
-      setBubbleText(bubble, textEl, "welcome!");
-      textEl.classList.remove("is-swap");
-      const caret = document.createElement("span");
-      caret.className = "caret";
-      caret.setAttribute("aria-hidden", "true");
-      let index = 0;
-      const type = () => {
-        chars[index].classList.add("on");
-        chars[index].after(caret);
-        index += 1;
-        if (index < chars.length) {
-          window.setTimeout(
-            type,
-            chars[index - 1].textContent === "。" ? 220 : 36,
-          );
-        } else {
-          window.setTimeout(() => caret.remove(), 1400);
-        }
-      };
-      window.setTimeout(type, 280);
-      window.setTimeout(() => revealDesktopIcons(), 420);
-    }, 180);
-  };
+export async function mountHomeIntro() {
+  if (root.dataset.homeIntro !== "pending") return;
+  const image = document.querySelector<HTMLImageElement>(".greeting img");
+  const bubble = document.querySelector<HTMLElement>(".bubble-wrap");
+  const signature = document.querySelector<SVGSVGElement>(".signature");
+  if (!image || !bubble || !signature) {
+    delete root.dataset.homeIntro;
+    return;
+  }
 
-  requestAnimationFrame(step);
+  try {
+    await image.decode();
+    if (!signature.isConnected) return;
+    root.dataset.homeIntro = "entering";
+    await image.animate(
+      [{ transform: "translate(-100%, 100%)" }, { transform: "none" }],
+      { duration: 850, easing: "cubic-bezier(.37, 0, .14, 1)" },
+    ).finished;
+    if (!signature.isConnected) return;
+
+    root.dataset.homeIntro = "greeting";
+    await bubble.animate(
+      [
+        { opacity: 0, transform: "scale(.6)" },
+        { opacity: 1, transform: "scale(1)" },
+      ],
+      { duration: 320, easing: "cubic-bezier(.34, 1.56, .64, 1)" },
+    ).finished;
+    if (!signature.isConnected) return;
+
+    root.dataset.homeIntro = "writing";
+    await writeSignature(signature);
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    if (signature.isConnected) await moveToHeader(signature);
+  } catch (error) {
+    console.warn("Home intro skipped", error);
+  } finally {
+    delete root.dataset.homeIntro;
+  }
 }

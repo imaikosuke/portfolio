@@ -1,0 +1,195 @@
+.home-content {
+  /* Keep the original greeting and footer clear when the cards need to scroll. */
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #526c902e transparent;
+  padding: 12px 22px 14px max(clamp(286px, 26.8vw, 360px), 50% - 490px);
+  mask-image: linear-gradient(
+    transparent,
+    black 12px,
+    black calc(100% - 14px),
+    transparent
+  );
+  margin-bottom: 42px;
+  overscroll-behavior: contain;
+  scroll-padding-block: 18px;
+}
+
+.bento {
+  --gutter: clamp(16px, 1.45vw, 21px);
+  --muted: #687789;
+  --gap: 15px;
+  flex: none;
+  margin-block: auto;
+  display: grid;
+  width: min(100%, 980px);
+  grid-template-columns: minmax(0, 1.85fr) minmax(225px, 1fr) minmax(
+      226px,
+      1.05fr
+    );
+  grid-template-areas:
+    "bio work playlist"
+    "blog blog playlist";
+  gap: var(--gap);
+  transition:
+    opacity 0.45s ease,
+    transform 0.55s var(--ease-out);
+}
+
+[data-home-intro]:not([data-home-intro="moving"]) .bento {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: none;
+}
+
+.tile {
+  min-width: 0;
+  position: relative;
+  background: white;
+  padding: var(--gutter);
+  border-radius: 21px;
+  box-shadow:
+    0 1px 2px #21395709,
+    0 5px 18px #3653760b;
+}
+
+.tile-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 18px;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  min-height: 30px;
+}
+
+.tile-arrow {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: #1220330d;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+
+a:is(:hover, :focus-visible) .tile-arrow {
+  color: white;
+  background: var(--ink);
+}
+
+.bio,
+.occupation {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 13px;
+}
+
+.bento :is(.bio, .occupation) p {
+  font-size: 14px;
+  line-height: 1.7;
+  letter-spacing: 0.005em;
+  text-wrap: pretty;
+}
+
+.bio {
+  grid-area: bio;
+  background: linear-gradient(115deg, #ffeaab, #ffdf7c);
+}
+.bio p + p {
+  margin-top: 0.65em;
+}
+
+.occupation {
+  grid-area: work;
+}
+.occupation h3 {
+  font-size: 20px;
+  line-height: 1.2;
+  margin-bottom: 7px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.occupation p {
+  color: #415067;
+}
+.occupation p span {
+  display: inline-block;
+}
+
+@media (min-width: 1161px) and (max-width: 1320px),
+  (min-width: 1161px) and (max-height: 750px) {
+  .bento {
+    --gutter: 16px;
+    --gap: 12px;
+    grid-template-columns: minmax(0, 1.85fr) minmax(220px, 1fr) minmax(
+        214px,
+        1.05fr
+      );
+  }
+  .bento :is(.bio, .occupation) p {
+    font-size: 13.5px;
+    line-height: 1.62;
+  }
+  .occupation h3 {
+    font-size: 19px;
+  }
+}
+@media (max-width: 1160px) {
+  .bento {
+    max-width: 720px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(230px, 1fr);
+    grid-template-areas:
+      "bio bio"
+      "work playlist"
+      "blog playlist";
+  }
+}
+@media (max-width: 940px), (max-width: 1160px) and (orientation: portrait) {
+  .home-content {
+    margin-bottom: min(19vw + 54px, 27dvh + 54px, 310px);
+    padding-inline: 18px;
+  }
+  .bento {
+    margin-inline: auto;
+  }
+}
+@media (max-width: 760px) {
+  .home-content {
+    margin-bottom: clamp(170px, 29vw + 70px, 212px);
+    padding-inline: 12px;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .home-content {
+    margin-bottom: 42px;
+    padding-inline: 222px 22px;
+  }
+}
+@media (max-height: 600px) and (max-width: 760px) and (orientation: landscape) {
+  .home-content {
+    padding-inline: 222px 42px;
+  }
+}
+@media (max-width: 630px),
+  (max-width: 870px) and (max-height: 600px) and (orientation: landscape) {
+  .bento {
+    --gap: 13px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "bio" "work" "blog" "playlist";
+  }
+  .tile {
+    border-radius: 17px;
+  }
+  .tile-heading {
+    font-size: 17px;
+  }
+  .occupation h3 {
+    font-size: 22px;
+  }
+}

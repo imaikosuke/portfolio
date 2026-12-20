@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { buildCharacter } from "./character/build";
-import { homeMotion } from "./character/home";
 
 const views = { front: 0, side: -Math.PI / 2, back: Math.PI };
 type View = keyof typeof views | "all";
@@ -8,9 +7,6 @@ const directions = ["front", "side", "back"] as const;
 // The reference's side drawing shows a little of the front of the face.
 // Keep an exact 90° profile available from the individual side button.
 const sheet = [views.front, THREE.MathUtils.degToRad(-77), views.back];
-// The Home portrait starts at the chest and leaves room above the egg.
-const portraitBottom = 210;
-const portraitHeight = 448;
 
 function lighting(scene: THREE.Scene) {
   scene.add(new THREE.AmbientLight(0xfffefd, 1.14));
@@ -73,14 +69,11 @@ export function mountCharacter(stage: HTMLElement) {
   renderer.autoClear = false;
   renderer.setClearColor(0, 0);
   const scene = new THREE.Scene();
-  const character = buildCharacter();
-  const { root } = character;
-  const home = !!stage.closest("[data-home-stage]");
-  scene.add(root);
-  if (!home) scene.add(contactShadow());
+  const { root } = buildCharacter();
+  scene.add(root, contactShadow());
   lighting(scene);
   const camera = new THREE.OrthographicCamera(-200, 200, 350, -350, 1, 2000);
-  camera.position.set(0, home ? portraitBottom + portraitHeight / 2 : 320, 900);
+  camera.position.set(0, 320, 900);
 
   const controls = stage.querySelectorAll<HTMLButtonElement>("[data-view]");
   const gallery = controls.length > 0;
@@ -89,27 +82,21 @@ export function mountCharacter(stage: HTMLElement) {
   let selected: View | "free" = "front";
   let yaw = 0;
   let frame = 0;
-  const animate = home
-    ? homeMotion(character, canvas, camera, invalidate, signal)
-    : undefined;
 
   // Draw one scene into up to three viewports. Nothing runs on idle frames.
-  function render(time: number) {
+  function render() {
     frame = 0;
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return;
     const angles = selected === "all" ? sheet : [yaw];
     const width = w / angles.length;
-    const height = home
-      ? portraitHeight
-      : Math.max(gallery ? 706 : 662, (404 * h) / width);
+    const height = Math.max(gallery ? 706 : 662, (404 * h) / width);
     camera.top = height / 2;
     camera.bottom = -camera.top;
     camera.right = (height * width) / h / 2;
     camera.left = -camera.right;
     camera.updateProjectionMatrix();
-    animate?.(time);
     renderer.clear();
     angles.forEach((angle, i) => {
       renderer.setViewport(i * width, 0, width, h);

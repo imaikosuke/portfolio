@@ -24,6 +24,15 @@ const { title, page = "page" } = Astro.props;
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <Font cssVariable="--font-line-seed-jp" />
     <ClientRouter />
+    {page === "home" && <script is:inline>
+      // Only play on a fresh Home load, before the first paint.
+      if (
+        document.readyState === "loading" &&
+        matchMedia("(prefers-reduced-motion: no-preference)").matches
+      ) {
+        document.documentElement.dataset.homeIntro = "pending";
+      }
+    </script>}
     <title>{title}</title>
   </head>
   <body>
@@ -37,6 +46,7 @@ const { title, page = "page" } = Astro.props;
         <SiteFooter />
       </div>
     </div>
+    <slot name="overlay" />
     <script>
       import { mountSite } from "../scripts/site";
 

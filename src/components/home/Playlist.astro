@@ -1,0 +1,336 @@
+---
+import { tracks, formatTime } from "../../data/music";
+import Icon from "./Icon.astro";
+const first = tracks[0];
+---
+
+<music-player class="tile playlist">
+  <img class="wash" src={first.cover} alt="" />
+  <h2 class="tile-heading">
+    <Icon name="playlist" /> Playlist
+    <button
+      type="button"
+      class="queue-toggle"
+      aria-label="曲一覧"
+      aria-expanded="false"
+      aria-controls="queue"
+    >
+      <Icon name="list" size={19} />
+      <Icon name="close" size={19} />
+    </button>
+  </h2>
+  <ul id="queue" hidden>
+    {tracks.map((track, i) => (
+      <li>
+        <button type="button" aria-current={i === 0 ? "true" : undefined}>
+          <img src={track.cover} width="38" height="44" loading="lazy" alt="" />
+          <span>
+            {track.title}
+            <small>{track.artist}</small>
+          </span>
+        </button>
+      </li>
+    ))}
+  </ul>
+  <div class="art">
+    <img class="cover" src={first.cover} alt="" width="152" height="172" />
+  </div>
+  <div class="track" aria-live="polite">
+    <h3>{first.title}</h3>
+    <p>{first.artist}</p>
+  </div>
+  <div class="timeline">
+    <input
+      class="seek"
+      aria-label="再生位置"
+      type="range"
+      min="0"
+      max={first.duration}
+      value="0"
+      step="0.1"
+    />
+    <div>
+      <span class="elapsed">0:00</span>
+      <span class="duration">{formatTime(first.duration)}</span>
+    </div>
+  </div>
+  <div class="controls">
+    <button type="button" class="previous" aria-label="前の曲">
+      <svg viewBox="0 0 24 24">
+        <path d="M5 4h3v16H5zM9 11l10-7q1-.5 1 1v14q0 1.5-1 1L9 13q-1-1 0-2Z" />
+      </svg>
+    </button>
+    {[-10, 0, 10].map((amount) =>
+      amount === 0 ? (
+        <button type="button" class="play" aria-label="再生">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 4.5q0-2 2-1l13 7.5q1.5 1 0 2L8 20.5q-2 1-2-1Z" />
+          </svg>
+          <svg viewBox="0 0 24 24">
+            <path d="M5 4h5v16H5zM14 4h5v16h-5z" />
+          </svg>
+        </button>
+      ) : (
+        <button
+          type="button"
+          class={amount < 0 ? "back" : "forward"}
+          aria-label={amount < 0 ? "10秒戻る" : "10秒進む"}
+        >
+          <svg viewBox="0 0 24 24">
+            <path
+              transform={amount < 0 ? "translate(24 0) scale(-1 1)" : undefined}
+              d="M15 1.5 18 5l-3.5 3M18 5h-6a8.5 8.5 0 1 0 8 5.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <text
+              x="12"
+              y="17"
+              text-anchor="middle"
+              font-size="9"
+              font-family="Arial"
+              font-weight="bold"
+            >
+              10
+            </text>
+          </svg>
+        </button>
+      ),
+    )}
+    <button type="button" class="next" aria-label="次の曲">
+      <svg viewBox="0 0 24 24">
+        <path d="M19 4h-3v16h3zM15 11 5 4Q4 3.5 4 5v14q0 1.5 1 1l10-7q1-1 0-2Z" />
+      </svg>
+    </button>
+  </div>
+  <div class="volume">
+    <button
+      type="button"
+      class="mute"
+      aria-label="ミュート"
+      aria-pressed="false"
+    >
+      <Icon name="speaker" size={17} />
+      <Icon name="muted" size={17} />
+    </button>
+    <input aria-label="音量" type="range" min="0" max="100" value="65" />
+    <Icon name="loud" size={17} />
+  </div>
+  <span class="error" role="status"></span>
+  <audio src={first.src} preload="metadata"></audio>
+</music-player>
+<script>
+  import "../../scripts/music-player";
+</script>
+<style>
+  .playlist {
+    grid-area: playlist;
+    display: flex;
+    flex-direction: column;
+    color: white;
+    background: #16152b;
+    isolation: isolate;
+    overflow: hidden;
+    gap: 15px;
+    padding-bottom: 19px;
+  }
+  .wash {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    opacity: 0.62;
+    filter: blur(28px);
+    z-index: -2;
+  }
+  .playlist::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, #0d0c1bcc 0%, transparent 85%);
+    z-index: -1;
+  }
+  button {
+    display: grid;
+    place-items: center;
+    transition: transform 0.2s;
+  }
+  button:hover {
+    transform: scale(1.08);
+  }
+  button:active {
+    transform: scale(0.95);
+  }
+  .queue-toggle {
+    margin-left: auto;
+    width: 34px;
+    height: 34px;
+    margin-right: -7px;
+  }
+  ul {
+    position: absolute;
+    inset: calc(var(--gutter) + 40px) 12px 12px;
+    border-radius: 16px;
+    background: #171623fa;
+    z-index: 1;
+    overflow: auto;
+    padding: 6px;
+  }
+  li button {
+    width: 100%;
+    display: flex;
+    padding: 10px;
+    gap: 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    text-align: left;
+  }
+  li button:is(:hover, [aria-current]) {
+    background: #ffffff1c;
+    transform: none;
+  }
+  li img {
+    object-fit: cover;
+    border-radius: 5px;
+  }
+  small {
+    display: block;
+    opacity: 0.75;
+    margin-top: 3px;
+  }
+  .art {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    margin: 4px 0;
+  }
+  .cover {
+    width: min(100%, 182px);
+    height: auto;
+    aspect-ratio: 9/10;
+    border-radius: 13px;
+    object-fit: cover;
+    box-shadow:
+      0 10px 22px #0503204a,
+      0 0 0 1px #ffffff1c;
+  }
+  .track {
+    text-align: center;
+  }
+  h3 {
+    font-weight: bold;
+    letter-spacing: -0.03em;
+    font-size: 20px;
+  }
+  p {
+    margin-top: 3px;
+    color: #e1ddeb;
+    font-size: 14px;
+  }
+  input {
+    --progress: 0%;
+    appearance: none;
+    display: block;
+    cursor: pointer;
+    border: none;
+    width: 100%;
+    min-width: 0;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(
+        to right,
+        white var(--progress),
+        #ffffff50 var(--progress)
+      )
+      center / 100% 4px no-repeat;
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    background: white;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  input::-moz-range-thumb {
+    background: white;
+    border: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .timeline div {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: #e1ddeb;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.45fr 1fr 1fr;
+    align-items: center;
+    justify-items: center;
+  }
+  .controls button {
+    width: 100%;
+    height: 44px;
+  }
+  .controls svg {
+    width: 23px;
+    height: 23px;
+    fill: currentColor;
+  }
+  .controls .play {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: white;
+    color: #171622;
+  }
+  .playlist
+    :is(.play:not(.playing), [aria-expanded="false"], [aria-pressed="false"])
+    :global(svg:last-child),
+  .playlist
+    :is(.playing, [aria-expanded="true"], [aria-pressed="true"])
+    :global(svg:first-child) {
+    display: none;
+  }
+  .volume {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #e1ddeb;
+    padding: 0 8px;
+  }
+  .volume :global(svg) {
+    flex: none;
+  }
+  .volume input {
+    --progress: 65%;
+    background-size: 100% 3px;
+  }
+  .mute {
+    height: 28px;
+  }
+  .error:empty {
+    display: none;
+  }
+  .error {
+    font-size: 12px;
+    text-align: center;
+  }
+  @media (max-width: 550px) {
+    .playlist {
+      padding-inline: 28px;
+    }
+    .cover {
+      width: 180px;
+      height: 200px;
+    }
+  }
+</style>
