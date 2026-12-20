@@ -4,7 +4,7 @@ import { crownHeight } from "./hair";
 import type { CharacterMaterials } from "./materials";
 
 // Unequal lobes of albumen laid over the crown in the XZ plane.
-const rim = [
+const rim: [number, number][] = [
   [17, 104],
   [51, 91],
   [87, 80],
@@ -34,7 +34,7 @@ function eggWhite() {
   );
   // Radii and heights from the underside, around the rolled lip and
   // back across the upper surface. The two poles close the solid.
-  const edge = [
+  const edge: [number, number][] = [
     [0, -5],
     [0.5, -6],
     [0.82, -4],
@@ -47,14 +47,15 @@ function eggWhite() {
     [0.52, 12],
     [0, 8],
   ];
-  let section: number[] = [];
+  const section: [number, number] = [0, 0];
   const colors: number[] = [];
   const segments = 96;
   const path = border.getPoints(segments);
   const geometry = surface(segments, 20, (p, a, t) => {
-    if (a === 0) section = sampleProfile(edge, t);
+    if (a === 0) sampleProfile(edge, t, section);
     const [radius, height] = section;
     const endpoint = path[Math.round((a * segments) / (Math.PI * 2))];
+    if (!endpoint) throw new RangeError("Missing egg rim point");
     const x = THREE.MathUtils.lerp(20, endpoint.x, radius);
     const z = THREE.MathUtils.lerp(0, endpoint.z, radius);
     const ripple =

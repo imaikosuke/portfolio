@@ -18,6 +18,5 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           pnpm-version: ${{ env.PNPM_VERSION }}
-      - run: pnpm check
-      - run: pnpm format
+      - run: pnpm verify
       - run: pnpm build

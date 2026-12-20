@@ -3,10 +3,22 @@ import { buildCharacter } from "./character/build";
 
 const views = { front: 0, side: -Math.PI / 2, back: Math.PI };
 type View = keyof typeof views | "all";
-const directions = ["front", "side", "back"] as const;
+function isView(value: string | undefined): value is View {
+  return (
+    value !== undefined && (value === "all" || Object.hasOwn(views, value))
+  );
+}
 // The reference's side drawing shows a little of the front of the face.
 // Keep an exact 90° profile available from the individual side button.
-const sheet = [views.front, THREE.MathUtils.degToRad(-77), views.back];
+const sheet = [
+  { view: "front", angle: views.front },
+  { view: "side", angle: THREE.MathUtils.degToRad(-77) },
+  { view: "back", angle: views.back },
+] as const;
+
+function isMesh(part: THREE.Object3D): part is THREE.Mesh {
+  return part instanceof THREE.Mesh;
+}
 
 function lighting(scene: THREE.Scene) {
   scene.add(new THREE.AmbientLight(0xfffefd, 1.14));
@@ -38,7 +50,7 @@ function lighting(scene: THREE.Scene) {
 function contactShadow() {
   const geometry = new THREE.CircleGeometry(1, 48);
   const colors = [];
-  for (let i = 0; i < geometry.attributes.position.count; i++) {
+  for (let i = 0; i < geometry.getAttribute("position").count; i++) {
     colors.push(1, 1, 1, i === 0 ? 0.45 : 0);
   }
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 4));
@@ -58,7 +70,8 @@ function contactShadow() {
 }
 
 export function mountCharacter(stage: HTMLElement) {
-  const canvas = stage.querySelector("canvas")!;
+  const canvas = stage.querySelector("canvas");
+  if (!canvas) throw new Error("Character stage requires a canvas");
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
@@ -84,12 +97,12 @@ export function mountCharacter(stage: HTMLElement) {
   let frame = 0;
 
   // Draw one scene into up to three viewports. Nothing runs on idle frames.
-  function render() {
+  const render = () => {
     frame = 0;
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return;
-    const angles = selected === "all" ? sheet : [yaw];
+    const angles = selected === "all" ? sheet : [{ angle: yaw }];
     const width = w / angles.length;
     const height = Math.max(gallery ? 706 : 662, (404 * h) / width);
     camera.top = height / 2;
@@ -98,12 +111,12 @@ export function mountCharacter(stage: HTMLElement) {
     camera.left = -camera.right;
     camera.updateProjectionMatrix();
     renderer.clear();
-    angles.forEach((angle, i) => {
+    angles.forEach(({ angle }, i) => {
       renderer.setViewport(i * width, 0, width, h);
       root.rotation.y = angle;
       renderer.render(scene, camera);
     });
-  }
+  };
 
   function invalidate() {
     if (!frame) frame = requestAnimationFrame(render);
@@ -124,26 +137,29 @@ export function mountCharacter(stage: HTMLElement) {
     controls.forEach((button) => {
       button.addEventListener(
         "click",
-        () => select(button.dataset.view as View),
+        () => {
+          const view = button.dataset.view;
+          if (isView(view)) select(view);
+        },
         { signal },
       );
     });
 
-    let drag:
-      { id: number; x: number; angle: number; panel: number } | undefined;
+    let drag: { id: number; x: number; angle: number; view: View } | undefined;
     canvas.addEventListener(
       "pointerdown",
       (event) => {
         if (event.button !== 0 || !event.isPrimary) return;
-        const panel = Math.min(
-          2,
-          Math.floor((3 * event.offsetX) / canvas.clientWidth),
+        const index = Math.floor(
+          (sheet.length * event.offsetX) / canvas.clientWidth,
         );
+        const panel = sheet[THREE.MathUtils.clamp(index, 0, sheet.length - 1)];
+        if (!panel) return;
         drag = {
           id: event.pointerId,
           x: event.clientX,
-          angle: selected === "all" ? sheet[panel] : yaw,
-          panel,
+          angle: selected === "all" ? panel.angle : yaw,
+          view: panel.view,
         };
         canvas.setPointerCapture(event.pointerId);
       },
@@ -166,7 +182,7 @@ export function mountCharacter(stage: HTMLElement) {
       "pointerup",
       (event) => {
         if (drag?.id === event.pointerId && selected === "all")
-          select(directions[drag.panel]);
+          select(drag.view);
       },
       { signal },
     );
@@ -206,9 +222,12 @@ export function mountCharacter(stage: HTMLElement) {
     const geometries = new Set<THREE.BufferGeometry>();
     const materials = new Set<THREE.Material>();
     scene.traverse((part) => {
-      if (part instanceof THREE.Mesh) {
+      if (isMesh(part)) {
         geometries.add(part.geometry);
-        materials.add(part.material);
+        const { material } = part;
+        if (Array.isArray(material))
+          material.forEach((entry) => materials.add(entry));
+        else materials.add(material);
       }
       if (part instanceof THREE.DirectionalLight) part.shadow.dispose();
     });

@@ -79,7 +79,7 @@ function sneaker(materials: CharacterMaterials) {
   for (const [y, z] of [
     [28, 44],
     [32, 32],
-  ]) {
+  ] as const) {
     const lace = tube(
       [
         [-19, y - 3, z - 3],

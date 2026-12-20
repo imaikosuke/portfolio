@@ -2,6 +2,7 @@
 import { tracks, formatTime } from "../../data/music";
 import Icon from "./Icon.astro";
 const first = tracks[0];
+if (!first) throw new Error("Playlist requires at least one track");
 ---
 
 <music-player class="tile playlist">
@@ -120,7 +121,14 @@ const first = tracks[0];
     <Icon name="loud" size={17} />
   </div>
   <span class="error" role="status"></span>
-  <audio src={first.src} preload="metadata"></audio>
+  <audio src={first.src} preload="metadata">
+    <track
+      kind="captions"
+      src={first.captions}
+      srclang="ja"
+      label="曲名とアーティスト"
+    />
+  </audio>
 </music-player>
 <script>
   import "../../scripts/music-player";

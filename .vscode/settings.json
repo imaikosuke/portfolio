@@ -1,14 +1,14 @@
 {
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.formatOnSave": true,
-  "editor.rulers": [200],
+  "editor.rulers": [80],
   "editor.tabSize": 2,
   "editor.quickSuggestions": {
     "comments": false
   },
   "editor.wordWrap": "on",
   "editor.renderControlCharacters": true,
-  "prettier.ignorePath": ".gitignore",
+  "eslint.validate": ["javascript", "typescript", "astro"],
   "typescript.enablePromptUseWorkspaceTsdk": true,
   "typescript.tsdk": "node_modules/typescript/lib",
   "redhat.telemetry.enabled": false,
@@ -26,6 +26,6 @@
     "**/node_modules": true
   },
   "[astro]": {
-    "editor.defaultFormatter": "astro-build.astro-vscode"
+    "editor.defaultFormatter": "oxc.oxc-vscode"
   }
 }

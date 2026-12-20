@@ -25,7 +25,18 @@ export const tracks = [
   ...track,
   src: `${baseUrl}/${track.id}.mp3`,
   cover: `${baseUrl}/${track.id}.jpeg`,
+  captions: musicCaptions(track),
 }));
+
+function musicCaptions(track: {
+  title: string;
+  artist: string;
+  duration: number;
+}) {
+  const end = formatTime(track.duration).padStart(5, "0");
+  const cue = `WEBVTT\n\n00:00.000 --> ${end}.000\n♪ ${track.title} — ${track.artist} ♪\n`;
+  return `data:text/vtt;charset=utf-8,${encodeURIComponent(cue)}`;
+}
 
 export function formatTime(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;

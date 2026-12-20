@@ -208,7 +208,7 @@ function sleeve() {
 function addZipper(parent: THREE.Group, m: CharacterMaterials) {
   const zipper = group(parent, "Zipper");
   // Follow the run of the zip over the ribbed hem, belly and high collar.
-  const line = [
+  const line: [number, number][] = [
     [128, 76],
     [139, 77],
     [146, 81],

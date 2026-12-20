@@ -2,11 +2,14 @@ const root = document.documentElement;
 
 async function writeSignature(signature: SVGSVGElement) {
   const strokes = [...signature.querySelectorAll("path")];
-  const lengths = strokes.map((path) => path.getTotalLength());
-  const total = lengths.reduce((sum, length) => sum + length, 0);
+  const paths = strokes.map((path) => ({
+    path,
+    length: path.getTotalLength(),
+  }));
+  const total = paths.reduce((sum, { length }) => sum + length, 0);
   let delay = 0;
-  const animations = strokes.map((path, index) => {
-    const length = lengths[index] + 1;
+  const animations = paths.map(({ path, length: pathLength }) => {
+    const length = pathLength + 1;
     const duration = Math.max(45, (length / total) * 1650);
     const animation = path.animate(
       {
@@ -82,8 +85,6 @@ export async function mountHomeIntro() {
     await writeSignature(signature);
     await new Promise((resolve) => setTimeout(resolve, 600));
     if (signature.isConnected) await moveToHeader(signature);
-  } catch (error) {
-    console.warn("Home intro skipped", error);
   } finally {
     delete root.dataset.homeIntro;
   }

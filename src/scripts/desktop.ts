@@ -145,8 +145,19 @@ export function mountDesktop(root: ParentNode = document) {
   const ql = document.createElement("div");
   ql.className = "ql";
   ql.setAttribute("aria-hidden", "true");
-  ql.innerHTML =
-    '<img class="ql__img" alt=""><div class="ql__head"><span></span><span></span></div><p class="ql__line"></p><p class="ql__hint"></p>';
+  const image = document.createElement("img");
+  image.className = "ql__img";
+  image.alt = "";
+  const head = document.createElement("div");
+  head.className = "ql__head";
+  const title = document.createElement("span");
+  const kind = document.createElement("span");
+  head.append(title, kind);
+  const line = document.createElement("p");
+  line.className = "ql__line";
+  const hint = document.createElement("p");
+  hint.className = "ql__hint";
+  ql.append(image, head, line, hint);
   stage.append(ql);
 
   let current: HTMLAnchorElement | null = null;
@@ -156,8 +167,9 @@ export function mountDesktop(root: ParentNode = document) {
 
   const place = (file: HTMLAnchorElement) => {
     const stageRect = stage.getBoundingClientRect();
-    const icon = file.querySelector(".file__icon")!.getBoundingClientRect();
     const fileRect = file.getBoundingClientRect();
+    const icon =
+      file.querySelector(".file__icon")?.getBoundingClientRect() ?? fileRect;
     const width = ql.offsetWidth;
     const height = ql.offsetHeight;
     let x = icon.left + icon.width / 2 - width / 2 - stageRect.left;
@@ -178,14 +190,11 @@ export function mountDesktop(root: ParentNode = document) {
     clearTimeout(hideTimer);
     if (file.classList.contains("is-dragging")) return;
     if (current !== file) {
-      const image = ql.querySelector<HTMLImageElement>(".ql__img")!;
       image.src = file.dataset.qlImg || "";
-      ql.querySelector(".ql__head span:first-child")!.textContent =
-        file.dataset.qlTitle || "";
-      ql.querySelector(".ql__head span:last-child")!.textContent =
-        file.dataset.qlKind || "";
-      ql.querySelector(".ql__line")!.textContent = file.dataset.qlLine || "";
-      ql.querySelector(".ql__hint")!.textContent = touchy
+      title.textContent = file.dataset.qlTitle || "";
+      kind.textContent = file.dataset.qlKind || "";
+      line.textContent = file.dataset.qlLine || "";
+      hint.textContent = touchy
         ? "もう一度タップで開く"
         : "ダブルクリックで開く";
       current = file;
@@ -240,13 +249,10 @@ export function mountDesktop(root: ParentNode = document) {
       return;
     const selected =
       files.find((file) => file.classList.contains("is-selected")) ||
-      (document.activeElement?.closest?.(
-        ".logos .file",
-      ) as HTMLAnchorElement | null);
-    if (!selected) return;
+      document.activeElement?.closest(".logos .file");
+    if (!(selected instanceof HTMLAnchorElement)) return;
     event.preventDefault();
-    ql.classList.contains("is-on") && current === selected
-      ? hide(true)
-      : show(selected);
+    if (ql.classList.contains("is-on") && current === selected) hide(true);
+    else show(selected);
   });
 }

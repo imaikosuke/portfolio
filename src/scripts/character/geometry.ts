@@ -67,12 +67,13 @@ export function surface(
   }
   // Close flat cuts but skip the fans at the collapsed poles of a dome.
   const top = around * levels;
+  const position = new THREE.BufferAttribute(positions, 3);
   const spansRing = (start: number) => {
     const opposite = start + Math.floor(around / 2);
     return (
       Math.hypot(
-        positions[start * 3] - positions[opposite * 3],
-        positions[start * 3 + 2] - positions[opposite * 3 + 2],
+        position.getX(start) - position.getX(opposite),
+        position.getZ(start) - position.getZ(opposite),
       ) > 0.001
     );
   };
@@ -83,14 +84,18 @@ export function surface(
     if (topCut) indices.push(top, top + i, top + i + 1);
   }
   geometry.setIndex(indices);
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute("position", position);
   geometry.computeVertexNormals();
   return geometry;
 }
 
 // Smooth a sequence of design sections without overshooting the control
 // points at extrema (in particular, the sharp, narrow ends of hair locks).
-export function sampleProfile(rows: number[][], t: number) {
+export function sampleProfile<Row extends number[]>(
+  rows: Row[],
+  t: number,
+  section: NoInfer<Row>,
+) {
   const u = t * (rows.length - 1);
   const i = Math.min(rows.length - 2, Math.floor(u));
   const s = u - i;
@@ -98,19 +103,24 @@ export function sampleProfile(rows: number[][], t: number) {
   const b = rows[i];
   const c = rows[i + 1];
   const d = rows[Math.min(i + 2, rows.length - 1)];
+  if (!a || !b || !c || !d) throw new RangeError("Invalid profile segment");
   const tangent = (l: number, r: number) =>
     l * r <= 0 ? 0 : (2 * l * r) / (l + r);
-  return b.map((v, j) => {
-    const delta = c[j] - v;
-    const start = i === 0 ? delta : tangent(v - a[j], delta);
-    const end = i === rows.length - 2 ? delta : tangent(delta, d[j] - c[j]);
-    return (
+  for (const [j, v] of b.entries()) {
+    const before = a[j];
+    const next = c[j];
+    const after = d[j];
+    if (before === undefined || next === undefined || after === undefined)
+      throw new RangeError("Inconsistent profile dimensions");
+    const delta = next - v;
+    const start = i === 0 ? delta : tangent(v - before, delta);
+    const end = i === rows.length - 2 ? delta : tangent(delta, after - next);
+    section[j] =
       v +
       s *
         (start +
-          s * (3 * delta - 2 * start - end + s * (start + end - 2 * delta)))
-    );
-  });
+          s * (3 * delta - 2 * start - end + s * (start + end - 2 * delta)));
+  }
 }
 
 function signedPower(value: number, exponent: number) {
@@ -123,17 +133,12 @@ export function loft(
   steps = 3,
   deform?: (point: THREE.Vector3, angle: number, t: number) => void,
 ) {
-  const sections = rows.map(([y, rx, rz, x = 0, z = 0, e = 1]) => [
-    y,
-    rx,
-    rz,
-    x,
-    z,
-    e,
-  ]);
-  let section: number[] = [];
+  const sections = rows.map<Required<Section>>(
+    ([y, rx, rz, x = 0, z = 0, e = 1]) => [y, rx, rz, x, z, e],
+  );
+  const section: Required<Section> = [0, 0, 0, 0, 0, 0];
   return surface(segments, (rows.length - 1) * steps, (p, angle, t) => {
-    if (angle === 0) section = sampleProfile(sections, t);
+    if (angle === 0) sampleProfile(sections, t, section);
     const [y, rx, rz, x, z, exponent] = section;
     p.set(
       x + rx * signedPower(Math.sin(angle), exponent),

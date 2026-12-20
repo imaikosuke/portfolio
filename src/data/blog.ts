@@ -1,22 +1,41 @@
 import { decodeXML } from "entities";
-import { parse } from "ultrahtml";
+import {
+  DOCUMENT_NODE,
+  ELEMENT_NODE,
+  parse,
+  type DocumentNode,
+} from "ultrahtml";
 import { querySelector, querySelectorAll } from "ultrahtml/selector";
 import snapshot from "./blog-snapshot.json";
 import { site } from "./site";
 
 const postCount = 3;
 
+function isDocument(value: unknown): value is DocumentNode {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "type" in value &&
+    value.type === DOCUMENT_NODE &&
+    "children" in value &&
+    Array.isArray(value.children)
+  );
+}
+
 async function fetchDocument(url: string) {
   const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-  return parse(await response.text());
+  const document: unknown = parse(await response.text());
+  if (!isDocument(document)) throw new Error("Invalid blog document");
+  return document;
 }
 
 async function getCover(href: string) {
   try {
     const page = await fetchDocument(href);
     const image = querySelector(page, 'meta[property="og:image"]');
-    if (image?.attributes.content) return decodeXML(image.attributes.content);
+    if (image?.type === ELEMENT_NODE && image.attributes.content)
+      return decodeXML(image.attributes.content);
   } catch (error) {
     console.warn("Blog thumbnail unavailable", href, error);
   }
@@ -31,8 +50,14 @@ export async function latestPosts() {
 
     return await Promise.all(
       posts.map(async (item) => {
-        const read = (tag: string) =>
-          decodeXML(querySelector(item, tag).children[0].value);
+        const read = (tag: string) => {
+          const element = querySelector(item, tag);
+          const node =
+            element?.type === ELEMENT_NODE ? element.children[0] : undefined;
+          if (!node || typeof node.value !== "string")
+            throw new Error(`Missing RSS field: ${tag}`);
+          return decodeXML(node.value);
+        };
         // The blog uses the permalink as the RSS GUID.
         const href = read("guid");
         if (new URL(href).origin !== new URL(site.blogUrl).origin) {

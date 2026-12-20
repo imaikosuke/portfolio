@@ -78,6 +78,22 @@ export function mountBackground(card: HTMLElement) {
       }
     }
 
+    drawPixels(dt, time);
+    drawBlobs(dt);
+    drawPulses(time);
+
+    const moving =
+      target &&
+      emitter &&
+      Math.hypot(target.x - emitter.x, target.y - emitter.y) > 0.5;
+    raf =
+      cells.size || blobs.length || pulses.length || moving
+        ? requestAnimationFrame(frame)
+        : 0;
+    if (!raf) prev = 0;
+  };
+
+  const drawPixels = (dt: number, time: number) => {
     px.clearRect(0, 0, pixels.width, pixels.height);
     px.fillStyle = "rgb(16,54,99)";
     for (const [key, cell] of cells) {
@@ -97,10 +113,13 @@ export function mountBackground(card: HTMLElement) {
         DOT * dpr,
       );
     }
+  };
 
+  const drawBlobs = (dt: number) => {
     fx.clearRect(0, 0, fluid.width, fluid.height);
     for (let i = blobs.length - 1; i >= 0; i--) {
       const blob = blobs[i];
+      if (!blob) continue;
       const step = dt / 16.7;
       blob.x += blob.vx * step;
       blob.y += blob.vy * step;
@@ -130,10 +149,13 @@ export function mountBackground(card: HTMLElement) {
       fx.arc(blob.x * 0.5, blob.y * 0.5, blob.r * 0.5, 0, Math.PI * 2);
       fx.fill();
     }
+  };
 
+  const drawPulses = (time: number) => {
     px.fillStyle = "rgb(16,54,99)";
     for (let i = pulses.length - 1; i >= 0; i--) {
       const pulse = pulses[i];
+      if (!pulse) continue;
       const q = (time - pulse.t0) / 700;
       if (q >= 1) {
         pulses.splice(i, 1);
@@ -149,16 +171,6 @@ export function mountBackground(card: HTMLElement) {
         px.fillRect(gx * CELL * dpr, gy * CELL * dpr, DOT * dpr, DOT * dpr);
       }
     }
-
-    const moving =
-      target &&
-      emitter &&
-      Math.hypot(target.x - emitter.x, target.y - emitter.y) > 0.5;
-    raf =
-      cells.size || blobs.length || pulses.length || moving
-        ? requestAnimationFrame(frame)
-        : 0;
-    if (!raf) prev = 0;
   };
 
   fit();

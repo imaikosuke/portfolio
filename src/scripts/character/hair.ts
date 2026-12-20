@@ -47,9 +47,9 @@ function scalp() {
 type Lock = [y: number, start: number, end: number, lift: number][];
 function lock(rows: Lock) {
   const colors: number[] = [];
-  let section: number[] = [];
+  const section: Lock[number] = [0, 0, 0, 0];
   const g = surface(20, (rows.length - 1) * 3, (p, a, t) => {
-    if (a === 0) section = sampleProfile(rows, t);
+    if (a === 0) sampleProfile(rows, t, section);
     const [y, from, to, lift] = section;
     const u = (1 + Math.sin(a)) / 2;
     const theta = THREE.MathUtils.lerp(from, to, u) * radians;
@@ -75,8 +75,8 @@ function lock(rows: Lock) {
   });
   // Ease the strand normals into the shared crown to avoid a hard seam
   // where the curved solids tuck under the egg.
-  const normal = g.attributes.normal;
-  const position = g.attributes.position;
+  const normal = g.getAttribute("normal");
+  const position = g.getAttribute("position");
   const n = new THREE.Vector3();
   const radial = new THREE.Vector3();
   for (let i = 0; i < normal.count; i++) {

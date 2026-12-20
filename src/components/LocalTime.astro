@@ -34,7 +34,8 @@ import Icon from "./home/Icon.astro";
     timer?: number;
 
     connectedCallback() {
-      const clock = this.querySelector("time")!;
+      const clock = this.querySelector("time");
+      if (!clock) return;
       const values = clock.querySelectorAll<HTMLElement>(".value");
       const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
       const formatter = new Intl.DateTimeFormat("en-GB", {
@@ -56,11 +57,15 @@ import Icon from "./home/Icon.astro";
               .formatToParts(now)
               .map(({ type, value }) => [type, value]),
           );
+        if (!weekday || !day || !month || !hour || !minute || !second)
+          throw new Error("Missing clock display parts");
         const next = [weekday, day, month, ...hour, ...minute, ...second];
         let delay = 0;
         for (let i = values.length - 1; i >= 0; i--) {
           const value = values[i];
-          if (value.textContent === next[i]) continue;
+          const text = next[i];
+          if (!value || text === undefined || value.textContent === text)
+            continue;
           if (clock.dateTime && !reducedMotion.matches) {
             // The previous value sits one line below the incoming value.
             value.dataset.previous = value.textContent;
@@ -75,7 +80,7 @@ import Icon from "./home/Icon.astro";
             );
             delay += 55;
           }
-          value.textContent = next[i];
+          value.textContent = text;
         }
         clock.setAttribute(
           "aria-label",

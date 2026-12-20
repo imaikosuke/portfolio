@@ -8,24 +8,47 @@ class MusicPlayer extends HTMLElement {
     });
   }
 
+  private requireElement<T extends Element>(
+    selector: string,
+    type: new () => T,
+  ) {
+    const element = this.querySelector(selector);
+    if (!(element instanceof type))
+      throw new Error(`Invalid player element: ${selector}`);
+    return element;
+  }
+
   private initPlayer() {
-    const audio = this.querySelector("audio")!;
-    const play = this.querySelector("button.play")!;
-    const seek = this.querySelector<HTMLInputElement>(".seek")!;
-    const elapsed = this.querySelector(".elapsed")!;
-    const duration = this.querySelector(".duration")!;
-    const volume = this.querySelector<HTMLInputElement>(".volume input")!;
-    const mute = this.querySelector(".mute")!;
-    const error = this.querySelector(".error")!;
-    const toggle = this.querySelector<HTMLButtonElement>(".queue-toggle")!;
-    const queue = this.querySelector("ul")!;
+    const audio = this.requireElement("audio", HTMLAudioElement);
+    const captions = this.requireElement("track", HTMLTrackElement);
+    const play = this.requireElement(".play", HTMLButtonElement);
+    const seek = this.requireElement(".seek", HTMLInputElement);
+    const elapsed = this.requireElement(".elapsed", HTMLElement);
+    const duration = this.requireElement(".duration", HTMLElement);
+    const volume = this.requireElement(".volume input", HTMLInputElement);
+    const mute = this.requireElement(".mute", HTMLButtonElement);
+    const error = this.requireElement(".error", HTMLElement);
+    const toggle = this.requireElement(".queue-toggle", HTMLButtonElement);
+    const queue = this.requireElement("ul", HTMLUListElement);
+    const title = this.requireElement(".track h3", HTMLElement);
+    const artist = this.requireElement(".track p", HTMLElement);
     const buttons = queue.querySelectorAll("button");
-    let index = 0;
+    const entries = tracks.map((track, index) => {
+      const button = buttons[index];
+      if (!button) throw new Error(`Missing queue button for ${track.title}`);
+      return { track, button, index };
+    });
+    const entryAt = (position: number) => {
+      const entry = entries[(position + entries.length) % entries.length];
+      if (!entry) throw new RangeError("Invalid playlist position");
+      return entry;
+    };
+    let current = entryAt(0);
 
     const showQueue = (open: boolean) => {
       queue.hidden = !open;
       toggle.setAttribute("aria-expanded", String(open));
-      if (open) buttons[index].focus();
+      if (open) current.button.focus();
       else toggle.focus();
     };
     toggle.onclick = () => showQueue(Boolean(queue.hidden));
@@ -33,7 +56,10 @@ class MusicPlayer extends HTMLElement {
       if (event.key === "Escape" && !queue.hidden) showQueue(false);
     };
     this.addEventListener("focusout", (event) => {
-      if (!this.contains(event.relatedTarget as Node)) {
+      if (
+        !(event.relatedTarget instanceof Node) ||
+        !this.contains(event.relatedTarget)
+      ) {
         queue.hidden = true;
         toggle.setAttribute("aria-expanded", "false");
       }
@@ -48,7 +74,7 @@ class MusicPlayer extends HTMLElement {
     const progress = () => {
       const length = Number.isFinite(audio.duration)
         ? audio.duration
-        : tracks[index].duration;
+        : current.track.duration;
       seek.max = String(length);
       seek.valueAsNumber = audio.currentTime;
       elapsed.textContent = formatTime(audio.currentTime);
@@ -65,16 +91,14 @@ class MusicPlayer extends HTMLElement {
       progress();
     };
 
-    const start = async () => {
+    const start = () => {
       error.textContent = "";
-      try {
-        if (audio.error) audio.load();
-        await audio.play();
-      } catch (reason) {
+      if (audio.error) audio.load();
+      audio.play().catch((reason: unknown) => {
         if (reason instanceof DOMException && reason.name === "AbortError")
           return;
         error.textContent = "音源を再生できませんでした";
-      }
+      });
     };
     audio.onplay = audio.onpause = () => {
       play.classList.toggle("playing", !audio.paused);
@@ -85,12 +109,14 @@ class MusicPlayer extends HTMLElement {
     );
 
     const select = (position: number, autoplay = !audio.paused) => {
-      buttons[index].removeAttribute("aria-current");
-      index = (position + tracks.length) % tracks.length;
-      buttons[index].setAttribute("aria-current", "true");
-      const track = tracks[index];
-      this.querySelector("h3")!.textContent = track.title;
-      this.querySelector("p")!.textContent = track.artist;
+      const next = entryAt(position);
+      current.button.removeAttribute("aria-current");
+      current = next;
+      current.button.setAttribute("aria-current", "true");
+      const { track } = current;
+      title.textContent = track.title;
+      artist.textContent = track.artist;
+      captions.src = track.captions;
       this.querySelectorAll<HTMLImageElement>(".wash, .cover").forEach(
         (img) => (img.src = track.cover),
       );
@@ -98,26 +124,28 @@ class MusicPlayer extends HTMLElement {
       audio.src = track.src;
       audio.load();
       progress();
-      if (autoplay) void start();
+      if (autoplay) start();
     };
-    buttons.forEach((button, i) => {
+    entries.forEach(({ button, index }) => {
       button.onclick = () => {
         showQueue(false);
-        select(i, true);
+        select(index, true);
       };
     });
-    audio.onended = () => select(index + 1, true);
-    this.querySelector(".previous")!.addEventListener("click", () =>
-      select(index - 1),
+    audio.onended = () => select(current.index + 1, true);
+    this.requireElement(".previous", HTMLButtonElement).addEventListener(
+      "click",
+      () => select(current.index - 1),
     );
-    this.querySelector(".next")!.addEventListener("click", () =>
-      select(index + 1),
+    this.requireElement(".next", HTMLButtonElement).addEventListener(
+      "click",
+      () => select(current.index + 1),
     );
-    this.querySelector(".back")!.addEventListener(
+    this.requireElement(".back", HTMLButtonElement).addEventListener(
       "click",
       () => (audio.currentTime = Math.max(0, audio.currentTime - 10)),
     );
-    this.querySelector(".forward")!.addEventListener(
+    this.requireElement(".forward", HTMLButtonElement).addEventListener(
       "click",
       () =>
         (audio.currentTime = Math.min(

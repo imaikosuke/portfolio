@@ -26,6 +26,7 @@ function faceDepth(x: number, y: number) {
   const i = jaw.findIndex((row) => row[0] > y);
   const a = jaw[i - 1];
   const b = jaw[i];
+  if (!a || !b) throw new RangeError("Feature outside the face profile");
   const t = (y - a[0]) / (b[0] - a[0]);
   const width = THREE.MathUtils.lerp(a[1], b[1], t);
   const depth = THREE.MathUtils.lerp(a[2], b[2], t);

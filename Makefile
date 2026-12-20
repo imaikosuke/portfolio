@@ -1,8 +1,8 @@
 .DEFAULT_GOAL := help
-.PHONY: help install dev build preview check format-check format secret-check
+.PHONY: help install dev build preview check lint format-check format secret-check
 
 help:
-	@echo "Targets: install, dev, build, preview, check, format-check, format, secret-check"
+	@echo "Targets: install, dev, build, preview, check, lint, format-check, format, secret-check"
 
 install:
 	pnpm install
@@ -17,9 +17,10 @@ preview:
 	pnpm preview
 
 check:
-	pnpm check
-	pnpm format
-	pnpm secretlint
+	pnpm verify
+
+lint:
+	pnpm lint
 
 format-check:
 	pnpm format

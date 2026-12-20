@@ -36,5 +36,7 @@ export function mountSite() {
   const card = document.querySelector<HTMLElement>(".card");
   if (card) mountBackground(card);
   mountNav();
-  mountHomeIntro();
+  mountHomeIntro().catch((error: unknown) => {
+    console.warn("Home intro failed", error);
+  });
 }
