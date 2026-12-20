@@ -8,6 +8,8 @@ export default defineConfig({
   },
   vite: {
     build: {
+      // Serve even small module scripts from our origin under script-src 'self'.
+      assetsInlineLimit: 0,
       rolldownOptions: {
         output: {
           codeSplitting: {

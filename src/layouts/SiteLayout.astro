@@ -4,6 +4,7 @@ import { ClientRouter } from "astro:transitions";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import { site } from "../data/site";
+import introScript from "../scripts/home-intro-init.js?url";
 import "../styles/global.css";
 
 interface Props {
@@ -23,17 +24,7 @@ const { title, page = "page" } = Astro.props;
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <Font cssVariable="--font-line-seed-jp" />
     <ClientRouter />
-    {page === "home" && (
-      <script is:inline>
-        // Play the full intro only on a fresh Home load, before the first paint.
-        if (
-          document.readyState === "loading" &&
-          matchMedia("(prefers-reduced-motion: no-preference)").matches
-        ) {
-          document.documentElement.dataset.homeIntro = "pending";
-        }
-      </script>
-    )}
+    {page === "home" && <script is:inline src={introScript}></script>}
     <title>{title}</title>
   </head>
   <body>
