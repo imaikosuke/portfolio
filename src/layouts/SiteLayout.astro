@@ -25,7 +25,7 @@ const { title, page = "page" } = Astro.props;
     <ClientRouter />
     {page === "home" && (
       <script is:inline>
-        // Only play on a fresh Home load, before the first paint.
+        // Play the full intro only on a fresh Home load, before the first paint.
         if (
           document.readyState === "loading" &&
           matchMedia("(prefers-reduced-motion: no-preference)").matches
@@ -48,8 +48,10 @@ const { title, page = "page" } = Astro.props;
     </div>
     <slot name="overlay" />
     <script>
+      import { prepareHomeGreeting } from "../scripts/home-intro";
       import { mountSite } from "../scripts/site";
 
+      document.addEventListener("astro:after-swap", prepareHomeGreeting);
       document.addEventListener("astro:page-load", () => mountSite());
     </script>
   </body>

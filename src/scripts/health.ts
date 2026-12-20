@@ -64,14 +64,67 @@ class HealthScore extends HTMLElement {
       },
       { signal },
     );
-    this.addEventListener(
-      "pointerleave",
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+    let ringDrag = false;
+    let holdOpenAfterDrag = false;
+    const rememberPointer = (event: PointerEvent) => {
+      if (event.clientX === 0 && event.clientY === 0) return;
+      lastPointerX = event.clientX;
+      lastPointerY = event.clientY;
+    };
+    const pointerIsInside = (event: PointerEvent) => {
+      // WebKit reports lostpointercapture at 0,0.
+      const x =
+        event.clientX === 0 && event.clientY === 0
+          ? lastPointerX
+          : event.clientX;
+      const y =
+        event.clientX === 0 && event.clientY === 0
+          ? lastPointerY
+          : event.clientY;
+      const hit = document.elementFromPoint(x, y);
+      return hit instanceof Node && this.contains(hit);
+    };
+    const closeIfPointerLeft = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      if (button.matches(":focus-visible")) return;
+      if (canvas.hasPointerCapture(event.pointerId)) return;
+      if (holdOpenAfterDrag) return;
+      if (pointerIsInside(event)) return;
+      setOpen(false);
+    };
+    canvas.addEventListener(
+      "pointerdown",
       (event) => {
-        if (event.pointerType !== "touch" && !button.matches(":focus-visible"))
-          setOpen(false);
+        rememberPointer(event);
+        if (
+          event.isPrimary &&
+          event.button === 0 &&
+          canvas.hasAttribute("data-rotatable")
+        )
+          ringDrag = true;
       },
       { signal },
     );
+    canvas.addEventListener("pointermove", rememberPointer, { signal });
+    const endRingDrag = (event: PointerEvent) => {
+      rememberPointer(event);
+      if (!ringDrag) return;
+      ringDrag = false;
+      if (!pointerIsInside(event)) holdOpenAfterDrag = true;
+    };
+    canvas.addEventListener("pointerup", endRingDrag, { signal });
+    canvas.addEventListener("pointercancel", endRingDrag, { signal });
+    canvas.addEventListener("lostpointercapture", endRingDrag, { signal });
+    this.addEventListener(
+      "pointerenter",
+      () => {
+        holdOpenAfterDrag = false;
+      },
+      { signal },
+    );
+    this.addEventListener("pointerleave", closeIfPointerLeft, { signal });
     button.addEventListener(
       "focus",
       () => {

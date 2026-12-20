@@ -1,5 +1,34 @@
 const root = document.documentElement;
 
+function motionAllowed() {
+  return matchMedia("(prefers-reduced-motion: no-preference)").matches;
+}
+
+async function playGreeting(
+  image: HTMLImageElement,
+  bubble: HTMLElement,
+  setPhase: (phase: "entering" | "greeting") => void,
+) {
+  await image.decode();
+  if (!image.isConnected) return false;
+  setPhase("entering");
+  await image.animate(
+    [{ transform: "translate(-100%, 100%)" }, { transform: "none" }],
+    { duration: 850, easing: "cubic-bezier(.37, 0, .14, 1)" },
+  ).finished;
+  if (!image.isConnected) return false;
+
+  setPhase("greeting");
+  await bubble.animate(
+    [
+      { opacity: 0, transform: "scale(.6)" },
+      { opacity: 1, transform: "scale(1)" },
+    ],
+    { duration: 320, easing: "cubic-bezier(.34, 1.56, .64, 1)" },
+  ).finished;
+  return image.isConnected;
+}
+
 async function writeSignature(signature: SVGSVGElement) {
   const strokes = [...signature.querySelectorAll("path")];
   const paths = strokes.map((path) => ({
@@ -51,41 +80,53 @@ async function moveToHeader(signature: SVGSVGElement) {
   ).finished;
 }
 
+export function prepareHomeGreeting() {
+  if (!document.querySelector(".greeting")) {
+    delete root.dataset.homeGreeting;
+    return;
+  }
+  if (root.dataset.homeIntro === "pending") return;
+  if (!motionAllowed()) return;
+  root.dataset.homeGreeting = "pending";
+}
+
 export async function mountHomeIntro() {
-  if (root.dataset.homeIntro !== "pending") return;
   const image = document.querySelector<HTMLImageElement>(".greeting img");
   const bubble = document.querySelector<HTMLElement>(".bubble-wrap");
-  const signature = document.querySelector<SVGSVGElement>(".signature");
-  if (!image || !bubble || !signature) {
-    delete root.dataset.homeIntro;
+  if (root.dataset.homeIntro === "pending") {
+    const signature = document.querySelector<SVGSVGElement>(".signature");
+    if (!image || !bubble || !signature) {
+      delete root.dataset.homeIntro;
+      return;
+    }
+
+    try {
+      const greeted = await playGreeting(image, bubble, (phase) => {
+        root.dataset.homeIntro = phase;
+      });
+      if (!greeted || !signature.isConnected) return;
+
+      root.dataset.homeIntro = "writing";
+      await writeSignature(signature);
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      if (signature.isConnected) await moveToHeader(signature);
+    } finally {
+      delete root.dataset.homeIntro;
+    }
+    return;
+  }
+
+  if (root.dataset.homeGreeting !== "pending") return;
+  if (!image || !bubble) {
+    delete root.dataset.homeGreeting;
     return;
   }
 
   try {
-    await image.decode();
-    if (!signature.isConnected) return;
-    root.dataset.homeIntro = "entering";
-    await image.animate(
-      [{ transform: "translate(-100%, 100%)" }, { transform: "none" }],
-      { duration: 850, easing: "cubic-bezier(.37, 0, .14, 1)" },
-    ).finished;
-    if (!signature.isConnected) return;
-
-    root.dataset.homeIntro = "greeting";
-    await bubble.animate(
-      [
-        { opacity: 0, transform: "scale(.6)" },
-        { opacity: 1, transform: "scale(1)" },
-      ],
-      { duration: 320, easing: "cubic-bezier(.34, 1.56, .64, 1)" },
-    ).finished;
-    if (!signature.isConnected) return;
-
-    root.dataset.homeIntro = "writing";
-    await writeSignature(signature);
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    if (signature.isConnected) await moveToHeader(signature);
+    await playGreeting(image, bubble, (phase) => {
+      root.dataset.homeGreeting = phase;
+    });
   } finally {
-    delete root.dataset.homeIntro;
+    delete root.dataset.homeGreeting;
   }
 }

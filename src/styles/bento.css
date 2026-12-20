@@ -27,7 +27,7 @@
     transform 0.55s var(--ease-out);
 }
 
-[data-home-intro]:not([data-home-intro="moving"]) .coming-soon {
+[data-home-intro] .coming-soon {
   visibility: hidden;
   opacity: 0;
   transform: translateY(12px);

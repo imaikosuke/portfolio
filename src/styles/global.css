@@ -183,8 +183,14 @@ main {
 }
 
 [data-home-intro]:not([data-home-intro="moving"]) :is(.topbar, .footer),
-[data-home-intro="pending"] .greeting,
-:is([data-home-intro="pending"], [data-home-intro="entering"]) .bubble-wrap {
+:is([data-home-intro="pending"], [data-home-greeting="pending"]) .greeting,
+:is(
+    [data-home-intro="pending"],
+    [data-home-intro="entering"],
+    [data-home-greeting="pending"],
+    [data-home-greeting="entering"]
+  )
+  .bubble-wrap {
   visibility: hidden;
 }
 
