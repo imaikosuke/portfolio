@@ -3,9 +3,6 @@ import { site } from "../data/site";
 import Icon from "./home/Icon.astro";
 ---
 
-<span class="pill pill--location" lang="en">
-  <Icon name="pin" size={16} /> Tokyo, Japan
-</span>
 <tokyo-clock class="pill pill--clock" data-zone={site.timeZone} lang="en">
   <Icon name="clock" size={16} />
   <time>
@@ -30,8 +27,11 @@ import Icon from "./home/Icon.astro";
   </time>
 </tokyo-clock>
 <script>
+  import { observeDesktop } from "../utils/viewport";
+
   class TokyoClock extends HTMLElement {
     timer?: number;
+    private events?: AbortController;
 
     connectedCallback() {
       const clock = this.querySelector("time");
@@ -89,10 +89,15 @@ import Icon from "./home/Icon.astro";
         clock.dateTime = now.toISOString();
         this.timer = window.setTimeout(tick, 1000 - (now.getTime() % 1000));
       };
-      tick();
+      this.events = new AbortController();
+      observeDesktop((isDesktop) => {
+        clearTimeout(this.timer);
+        if (isDesktop) tick();
+      }, this.events.signal);
     }
 
     disconnectedCallback() {
+      this.events?.abort();
       clearTimeout(this.timer);
     }
   }
@@ -100,28 +105,11 @@ import Icon from "./home/Icon.astro";
 </script>
 <style>
   .pill {
-    gap: 7px;
+    gap: 5px;
     justify-content: center;
   }
   .pill :global(svg) {
     flex: none;
-  }
-  .pill--location {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    padding-right: 64px;
-    background: linear-gradient(165deg, #a4d5ff 0%, #c1e6ff 52%, #ffeed6 100%);
-    color: #14283a;
-  }
-  .pill--location::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0 0 0 auto;
-    width: 76px;
-    background: url("/tokyo.svg") right bottom / 100% 112% no-repeat;
-    mask-image: linear-gradient(to right, transparent, black 35%);
   }
   time,
   .date,
@@ -138,8 +126,7 @@ import Icon from "./home/Icon.astro";
     gap: 0.25em;
   }
   .date .slot:first-child {
-    min-width: 2.2em;
-    text-align: right;
+    text-align: left;
   }
   .date .slot:nth-child(2) {
     min-width: 1.3em;
@@ -165,39 +152,9 @@ import Icon from "./home/Icon.astro";
     top: 100%;
     inset-inline: 0;
   }
-  @media (max-width: 930px) {
+  @media (width < 1024px) {
     .pill {
-      padding-inline: 10px;
-      font-size: 13px;
-      gap: 5px;
-    }
-    .pill--location {
-      padding-right: 48px;
-    }
-    .pill--location::before {
-      width: 58px;
-    }
-  }
-  @media (min-width: 761px) and (max-width: 850px), (max-width: 510px) {
-    time {
-      flex-direction: column;
-      gap: 0;
-    }
-    .date {
-      font-size: 11px;
-    }
-  }
-  @media (max-width: 375px) {
-    .pill {
-      font-size: 12px;
-      gap: 4px;
-      padding-inline: 7px;
-    }
-    .pill--location {
-      padding-right: 36px;
-    }
-    .pill--location::before {
-      width: 45px;
+      display: none;
     }
   }
 </style>

@@ -29,7 +29,8 @@ export function mountBackground(card: HTMLElement) {
   }[] = [];
   const pulses: { x: number; y: number; t0: number; seed: number }[] = [];
 
-  let dpr = 1;
+  let width = 0;
+  let height = 0;
   let raf = 0;
   let prev = 0;
   let target: { x: number; y: number } | null = null;
@@ -37,11 +38,19 @@ export function mountBackground(card: HTMLElement) {
   let lastMove = 0;
 
   const fit = () => {
-    dpr = Math.min(2, devicePixelRatio || 1);
-    pixels.width = card.clientWidth * dpr;
-    pixels.height = card.clientHeight * dpr;
-    fluid.width = card.clientWidth * 0.5;
-    fluid.height = card.clientHeight * 0.5;
+    // Work clips the canvases at the card edge without changing their size.
+    const bounds = pixels.getBoundingClientRect();
+    width = bounds.width;
+    height = bounds.height;
+    if (!width || !height) return;
+
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    pixels.width = Math.round(width * dpr);
+    pixels.height = Math.round(height * dpr);
+    fluid.width = Math.round(width * 0.5);
+    fluid.height = Math.round(height * 0.5);
+    px.setTransform(pixels.width / width, 0, 0, pixels.height / height, 0, 0);
+    fx.setTransform(fluid.width / width, 0, 0, fluid.height / height, 0, 0);
   };
 
   const gauss = () =>
@@ -94,7 +103,7 @@ export function mountBackground(card: HTMLElement) {
   };
 
   const drawPixels = (dt: number, time: number) => {
-    px.clearRect(0, 0, pixels.width, pixels.height);
+    px.clearRect(0, 0, width, height);
     px.fillStyle = "rgb(16,54,99)";
     for (const [key, cell] of cells) {
       cell.l -= dt / LIFE;
@@ -106,17 +115,12 @@ export function mountBackground(card: HTMLElement) {
         cell.l *
         0.18 *
         (0.72 + 0.28 * Math.sin(time * 0.011 + cell.x + cell.y));
-      px.fillRect(
-        cell.x * CELL * dpr,
-        cell.y * CELL * dpr,
-        DOT * dpr,
-        DOT * dpr,
-      );
+      px.fillRect(cell.x * CELL, cell.y * CELL, DOT, DOT);
     }
   };
 
   const drawBlobs = (dt: number) => {
-    fx.clearRect(0, 0, fluid.width, fluid.height);
+    fx.clearRect(0, 0, width, height);
     for (let i = blobs.length - 1; i >= 0; i--) {
       const blob = blobs[i];
       if (!blob) continue;
@@ -132,12 +136,12 @@ export function mountBackground(card: HTMLElement) {
         continue;
       }
       const gradient = fx.createRadialGradient(
-        blob.x * 0.5,
-        blob.y * 0.5,
+        blob.x,
+        blob.y,
         0,
-        blob.x * 0.5,
-        blob.y * 0.5,
-        blob.r * 0.5,
+        blob.x,
+        blob.y,
+        blob.r,
       );
       gradient.addColorStop(
         0,
@@ -146,7 +150,7 @@ export function mountBackground(card: HTMLElement) {
       gradient.addColorStop(1, "rgba(222,233,250,0)");
       fx.fillStyle = gradient;
       fx.beginPath();
-      fx.arc(blob.x * 0.5, blob.y * 0.5, blob.r * 0.5, 0, Math.PI * 2);
+      fx.arc(blob.x, blob.y, blob.r, 0, Math.PI * 2);
       fx.fill();
     }
   };
@@ -168,7 +172,7 @@ export function mountBackground(card: HTMLElement) {
         const angle = (k / steps) * Math.PI * 2;
         const gx = Math.round((pulse.x + Math.cos(angle) * radius) / CELL);
         const gy = Math.round((pulse.y + Math.sin(angle) * radius) / CELL);
-        px.fillRect(gx * CELL * dpr, gy * CELL * dpr, DOT * dpr, DOT * dpr);
+        px.fillRect(gx * CELL, gy * CELL, DOT, DOT);
       }
     }
   };
@@ -180,7 +184,7 @@ export function mountBackground(card: HTMLElement) {
     "pointermove",
     (event) => {
       if (event.pointerType === "touch") return;
-      const rect = card.getBoundingClientRect();
+      const rect = pixels.getBoundingClientRect();
       target = { x: event.clientX - rect.left, y: event.clientY - rect.top };
       if (!emitter) emitter = { ...target };
       lastMove = performance.now();
@@ -191,7 +195,7 @@ export function mountBackground(card: HTMLElement) {
 
   addEventListener("pointerdown", (event) => {
     if (event.pointerType === "touch" || event.button) return;
-    const rect = card.getBoundingClientRect();
+    const rect = pixels.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
     pulses.push({ x, y, t0: performance.now(), seed: Math.random() * 99 });

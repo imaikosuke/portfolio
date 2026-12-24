@@ -1,0 +1,52 @@
+---
+import Icon from "./home/Icon.astro";
+---
+
+<span class="pill pill--location" lang="en">
+  <Icon name="pin" size={16} /> Tokyo, Japan
+</span>
+
+<style>
+  .pill--location {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    justify-content: center;
+    gap: 7px;
+    padding-right: 64px;
+    background: linear-gradient(165deg, #a4d5ff 0%, #c1e6ff 52%, #ffeed6 100%);
+    color: #14283a;
+  }
+  .pill--location :global(svg) {
+    flex: none;
+  }
+  .pill--location::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 auto;
+    width: 76px;
+    background: url("/tokyo.svg") right bottom / 100% 112% no-repeat;
+    mask-image: linear-gradient(to right, transparent, black 35%);
+  }
+  @media (max-width: 930px) {
+    .pill--location {
+      padding: 6px 48px 6px 10px;
+      font-size: 13px;
+      gap: 5px;
+    }
+    .pill--location::before {
+      width: 58px;
+    }
+  }
+  @media (max-width: 375px) {
+    .pill--location {
+      font-size: 12px;
+      gap: 4px;
+      padding-inline: 7px 36px;
+    }
+    .pill--location::before {
+      width: 45px;
+    }
+  }
+</style>

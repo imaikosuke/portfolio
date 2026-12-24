@@ -25,6 +25,25 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
     </button>
     <div class="nav__items" id="nav-items">
       {navItems.map((item) => {
+        const content = (
+          <>
+            <small>{item.index}</small>
+            <span class="sr-only">{item.label}</span>
+            <RollText text={item.label} />
+          </>
+        );
+        if (!("href" in item)) {
+          return (
+            <button
+              class="nav__item nav__work-toggle"
+              type="button"
+              aria-controls="work-panel"
+              aria-expanded="false"
+            >
+              {content}
+            </button>
+          );
+        }
         const current =
           item.href === "/"
             ? pathname === "/"
@@ -35,9 +54,7 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
             href={item.href}
             aria-current={current ? "page" : undefined}
           >
-            <small>{item.index}</small>
-            <span class="sr-only">{item.label}</span>
-            <RollText text={item.label} />
+            {content}
           </a>
         );
       })}
