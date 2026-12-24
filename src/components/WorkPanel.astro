@@ -1,0 +1,212 @@
+---
+import { career } from "../data/career";
+import CareerPeriod from "./CareerPeriod.astro";
+import TechnologyList from "./TechnologyList.astro";
+---
+
+<div class="work-backdrop" aria-hidden="true"></div>
+<aside id="work-panel" aria-label="Work" inert>
+  <div class="sheet-header">
+    <span lang="en">Work</span>
+    <button type="button" aria-label="Workを閉じる">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <path
+          d="M4 4l10 10M14 4 4 14"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+  </div>
+  <div class="work-history">
+    {career.map((item, index) => (
+      <article style={`--index: ${index}`}>
+        <div class="meta">
+          <CareerPeriod start={item.start} end={item.end} dotSize={7} />
+          <span>{item.role}</span>
+        </div>
+        <h2>{item.organization}</h2>
+        <p>{item.description}</p>
+        <TechnologyList technologies={item.technologies} />
+      </article>
+    ))}
+  </div>
+</aside>
+
+<style>
+  aside {
+    --entry-offset: var(--work-width) 0;
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: var(--work-width);
+    visibility: hidden;
+    translate: calc(100% - var(--inset)) 0;
+    transition: translate var(--work-motion);
+  }
+
+  aside:not([inert]) {
+    translate: 0;
+  }
+
+  aside.is-revealed {
+    visibility: visible;
+  }
+
+  .sheet-header,
+  .work-backdrop {
+    display: none;
+  }
+
+  .work-history {
+    height: 100%;
+    padding: clamp(24px, 4vw, 64px) clamp(18px, 2.2vw, 48px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    mask-image: linear-gradient(
+      transparent,
+      black 16px,
+      black calc(100% - 16px),
+      transparent
+    );
+  }
+
+  .is-revealed article {
+    animation: enter-work var(--work-motion) both;
+    animation-delay: calc(200ms + var(--index) * 100ms);
+  }
+
+  .is-revealed[inert] article {
+    animation-play-state: paused;
+  }
+
+  @keyframes enter-work {
+    from {
+      translate: var(--entry-offset);
+    }
+  }
+
+  aside:focus-visible {
+    outline-offset: -4px;
+  }
+
+  article + article {
+    margin-top: 42px;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    font-size: 12px;
+    color: #52647a;
+  }
+
+  h2 {
+    margin: 9px 0 6px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  @media (width < 1024px) {
+    .work-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: rgb(18 32 51 / 32%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 300ms ease;
+    }
+
+    .work-backdrop:has(+ aside:not([inert])) {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .work-backdrop:has(+ aside.is-dragging) {
+      transition: none;
+    }
+
+    aside {
+      --entry-offset: 0 75dvh;
+      display: flex;
+      flex-direction: column;
+      inset: auto 0 0;
+      width: 100%;
+      height: 75dvh;
+      overflow: hidden;
+      border-radius: 18px 18px 0 0;
+      background: white;
+      box-shadow: 0 -6px 24px rgb(18 32 51 / 14%);
+      z-index: 2;
+      translate: 0 100%;
+    }
+
+    aside:not([inert]) {
+      translate: 0 var(--drag-offset, 0px);
+    }
+
+    aside.is-dragging {
+      transition: none;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: none;
+      padding: 4px 12px 4px 24px;
+      border-bottom: 1px solid #e3e9f1;
+      font-weight: 700;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+
+    .sheet-header::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      translate: -50% 0;
+      width: 40px;
+      height: 5px;
+      background: #aab6c5;
+      border-radius: 4px;
+    }
+
+    .sheet-header button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      color: #52647a;
+    }
+
+    .work-history {
+      min-height: 0;
+      padding: 22px 24px max(28px, env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    aside:not([inert]) {
+      visibility: visible;
+    }
+
+    .is-revealed article {
+      animation: none;
+    }
+  }
+</style>

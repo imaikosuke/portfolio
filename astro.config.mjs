@@ -2,10 +2,6 @@ import { defineConfig, fontProviders } from "astro/config";
 
 export default defineConfig({
   site: "https://imaikosuke.dev",
-  redirects: {
-    "/works": "/work",
-    "/contacts": "/contact",
-  },
   vite: {
     build: {
       // Serve even small module scripts from our origin under script-src 'self'.

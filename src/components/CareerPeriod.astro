@@ -1,0 +1,26 @@
+---
+import StatusDot from "./StatusDot.astro";
+
+interface Props {
+  start: string;
+  end: string | undefined;
+  dotSize?: number;
+}
+
+const { start, end, dotSize } = Astro.props;
+---
+
+<span class="period">
+  {!end && <StatusDot size={dotSize} />}
+  {start} – {end ?? "現在"}
+</span>
+
+<style>
+  .period {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+</style>

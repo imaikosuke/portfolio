@@ -1,12 +1,13 @@
 ---
 import { footerLinks, site } from "../data/site";
 import RollText from "./RollText.astro";
+import StatusDot from "./StatusDot.astro";
 ---
 
 <footer class="footer">
   <div class="footer__status">
     <span class="pill">
-      <span class="dot" aria-hidden="true"></span>
+      <StatusDot />
       Blog
     </span>
     <a

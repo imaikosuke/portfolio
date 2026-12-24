@@ -1,0 +1,29 @@
+---
+import { technologyLabels, type Technology } from "../data/technologies";
+
+interface Props {
+  name: Technology;
+  size?: number;
+  decorative?: boolean;
+}
+
+const { name, size = 16, decorative = false } = Astro.props;
+const icons = import.meta.glob<string>("../assets/technologies/*.svg", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+const url = icons[`../assets/technologies/${name}.svg`];
+if (!url) throw new Error(`Missing technology icon: ${name}`);
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  aria-hidden={decorative ? "true" : undefined}
+  role={decorative ? undefined : "img"}
+  aria-label={decorative ? undefined : technologyLabels[name]}
+>
+  <use href={`${url}#icon`} width="24" height="24" />
+</svg>

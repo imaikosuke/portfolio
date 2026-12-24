@@ -1,0 +1,39 @@
+---
+import { technologyLabels, type Technology } from "../data/technologies";
+import TechnologyIcon from "./TechnologyIcon.astro";
+
+interface Props {
+  technologies: Technology[];
+}
+
+const { technologies } = Astro.props;
+---
+
+<ul aria-label="使用技術">
+  {technologies.map((name) => (
+    <li>
+      <TechnologyIcon name={name} size={14} decorative />
+      {technologyLabels[name]}
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+    font-size: 12px;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 1em;
+    background: var(--chip);
+    color: var(--ink);
+  }
+</style>

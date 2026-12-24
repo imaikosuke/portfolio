@@ -15,17 +15,17 @@ pnpm dev
 
 ## 編集するファイル
 
-| 変更内容                          | ファイル                                                                                                                 |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| トップページと各ページ            | [index.astro](src/pages/index.astro)、[src/pages/](src/pages/)                                                           |
-| 共通レイアウトと UI               | [SiteLayout.astro](src/layouts/SiteLayout.astro)、[src/components/](src/components/)                                     |
-| ナビゲーション、SNS、サイト情報   | [src/data/site.ts](src/data/site.ts)                                                                                     |
-| ブラウザでの動作、Three.js の描画 | [src/scripts/](src/scripts/)                                                                                             |
-| スタイル                          | [src/styles/](src/styles/)                                                                                               |
-| フォント、ビルド、開発時の転送    | [astro.config.mjs](astro.config.mjs)                                                                                     |
-| Worker と本番の配信設定           | [cloudflare.config.ts](cloudflare.config.ts)、[public/_headers](public/_headers)、[public/_redirects](public/_redirects) |
+| 変更内容                          | ファイル                                                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------ |
+| トップページと各ページ            | [index.astro](src/pages/index.astro)、[src/pages/](src/pages/)                       |
+| 共通レイアウトと UI               | [SiteLayout.astro](src/layouts/SiteLayout.astro)、[src/components/](src/components/) |
+| ナビゲーション、SNS、サイト情報   | [src/data/site.ts](src/data/site.ts)                                                 |
+| ブラウザでの動作、Three.js の描画 | [src/scripts/](src/scripts/)                                                         |
+| スタイル                          | [src/styles/](src/styles/)                                                           |
+| フォントとビルド設定              | [astro.config.mjs](astro.config.mjs)                                                 |
+| Worker と本番の配信設定           | [cloudflare.config.ts](cloudflare.config.ts)、[public/_headers](public/_headers)     |
 
-現在は `/`、`/about`、`/work`、`/contact` の本文に [ComingSoon.astro](src/components/ComingSoon.astro) を表示しています。ヘッダーの体調スコアは [Health.astro](src/components/Health.astro) の固定値です。
+現在は `/`、`/about`、`/contact` の本文に [ComingSoon.astro](src/components/ComingSoon.astro) を表示しています。ヘッダーのWorkを押すと、同じページ内に [WorkPanel.astro](src/components/WorkPanel.astro) が開きます。ヘッダーの体調スコアは [Health.astro](src/components/Health.astro) の固定値です。
 
 ## 品質チェック
 
@@ -82,7 +82,6 @@ GitHub の `Production` 環境はデプロイ元を `main` に限定していま
 - 本番は Worker の Custom Domain `imaikosuke.dev` で配信します。本番用の `workers.dev` は無効です。通常のデプロイではドメイン設定を変更しません。
 - Cloudflare のゾーンルールで `imaikosuke.dev` の HTTP リクエストを HTTPS に 308 転送し、パスとクエリを保持します。同じホストで Web Analytics のスクリプト自動挿入を無効にしています。
 - `public/_headers` の CSP は同一オリジンの外部 JavaScript のみを許可します。Astro が小さなスクリプトをインライン化しないよう、`astro.config.mjs` で `assetsInlineLimit` を `0` にしています。
-- `/works` → `/work` と `/contacts` → `/contact` の 301 転送は `public/_redirects` で設定します。転送先を変更するときは Astro 側の `redirects` も更新します。
 - ブログは [blog.imaikosuke.dev](https://blog.imaikosuke.dev/)、画像と音楽は R2 の公開ホスト `media.imaikosuke.dev` と `music.imaikosuke.dev` を使います。サイトの Worker に R2 バインディングはありません。
 
 ### ドメインの設定
@@ -98,4 +97,4 @@ pnpm deploy:check --mode domain
 
 ### 公開後の確認と復旧
 
-4 ページの表示、旧 URL の転送、存在しないパスの 404 を確認します。不具合がある場合は Cloudflare の **Workers & Pages → portfolio → Deployments** で正常なバージョンにロールバックし、次のデプロイまでに `main` も修正してください。
+3 ページの表示と存在しないパスの 404 を確認します。不具合がある場合は Cloudflare の **Workers & Pages → portfolio → Deployments** で正常なバージョンにロールバックし、次のデプロイまでに `main` も修正してください。
