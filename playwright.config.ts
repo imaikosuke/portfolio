@@ -4,7 +4,10 @@ const baseURL = "http://127.0.0.1:4329";
 
 export default defineConfig({
   testDir: "./tests",
-  snapshotPathTemplate: "{testDir}/snapshots/{arg}{ext}",
+  snapshotPathTemplate:
+    process.platform === "linux"
+      ? "{testDir}/snapshots/linux/{arg}{ext}"
+      : "{testDir}/snapshots/{arg}{ext}",
   updateSnapshots: "none",
   workers: 2,
   reporter: "list",
