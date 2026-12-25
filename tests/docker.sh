@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+playwright=$(node -p 'require("./package.json").devDependencies["@playwright/test"]')
+pnpm=$(node -p 'require("./package.json").packageManager')
+uid=$(id -u)
+gid=$(id -g)
+
+docker run --rm --init --ipc=host --platform linux/amd64 \
+  --user "$uid:$gid" -e HOME=/tmp \
+  -v "$PWD:/app" -w /app \
+  --tmpfs "/app/node_modules:exec,uid=$uid,gid=$gid" \
+  --tmpfs "/app/.astro:uid=$uid,gid=$gid" \
+  "mcr.microsoft.com/playwright:v${playwright}-noble" \
+  sh -ec '
+    npm install --global --prefix /tmp "$1"
+    export PATH="/tmp/bin:$PATH"
+    shift
+    pnpm install --frozen-lockfile --ignore-scripts
+    pnpm test:e2e "$@"
+  ' sh "$pnpm" "$@"
