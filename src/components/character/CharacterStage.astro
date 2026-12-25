@@ -60,6 +60,13 @@ const { gallery = false } = Astro.props;
     display: block;
     position: relative;
   }
+  :global(.scroller) > .character-stage {
+    flex: none;
+    width: 104px;
+    height: 176px;
+    margin: 0 auto 36px;
+  }
+
   canvas,
   a {
     display: block;

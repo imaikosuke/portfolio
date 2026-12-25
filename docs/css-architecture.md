@@ -48,6 +48,14 @@
 
 既存の挙動として、モバイルで「動きを減らす」が有効な場合、Workを開いた直後に閉じるボタンへフォーカスが移らないことを確認した。開く際のフォーカス移動は通常モーションで検査し、Escapeでメニューに戻る操作は両設定で検査する。開く際の挙動の修正はCSS移行と分けて扱う。
 
+### Phase 2 の検証記録
+
+旧ページの本文、作品一覧、連絡先カード、ホームの紹介文と、それらにだけ使われていたメディアクエリ、`rise`、未参照の `--ink-30` を削除した。現行のWorkパネルと吹き出しのスタイルは維持した。
+
+アイコンの外観は [DesktopIcons](../src/components/desktop/DesktopIcons.astro) に、親の配置とスクリプトが生成するプレビューは同部品から読み込む [desktop-stage.css](../src/components/desktop/desktop-stage.css) に移した。再利用時は `[data-home-stage]` 内の `.stage__origin` にDesktopIconsを置き、`mountDesktop()` を呼ぶ。スクロール領域直下の3Dキャラクターの寸法は [CharacterStage](../src/components/character/CharacterStage.astro) が持つ。
+
+`global.css` は1,119行から760行に、3ページ共通の外部CSSは24,435バイトから19,972バイトに減少した。ローカルのgzip圧縮レベル9で6,345バイトから5,278バイトになった。Phase 1の基準画像13枚に差分はなく、全20テストが通過した。別途、一時ページで未接続の部品を再利用し、幅390pxと1440pxでアイコンとキャラクターの寸法、プレビューの表示と非表示を確認した。
+
 ### 移行中に維持する挙動
 
 | 対象             | 確認すること                                                                                                                                                                           |

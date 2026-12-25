@@ -1,4 +1,5 @@
 ---
+import "./desktop-stage.css";
 import { desktopItems } from "../../data/desktop-items";
 ---
 
@@ -23,3 +24,108 @@ import { desktopItems } from "../../data/desktop-items";
     </a>
   ))}
 </nav>
+
+<style>
+  .file {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .file__icon {
+    position: relative;
+    border-radius: 12px;
+    transition: transform 0.35s var(--ease-spring);
+  }
+
+  .file__icon::before {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 14px;
+    background: rgba(18, 32, 51, 0.1);
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+
+  .file__icon img {
+    position: relative;
+    width: 70px;
+    height: 70px;
+    border-radius: 12px;
+    object-fit: cover;
+  }
+
+  .file__label {
+    padding: 2px 5px;
+    margin: -2px -5px;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .file:hover .file__icon {
+    transform: translateY(-4px);
+  }
+
+  .file.is-selected .file__icon::before {
+    opacity: 1;
+  }
+
+  .file.is-selected .file__label {
+    background: #0058d0;
+    color: #fff;
+  }
+
+  .logos {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  .logos .file {
+    position: absolute;
+    width: 78px;
+    --left: var(--x);
+    --top: var(--y);
+    left: var(--left);
+    top: var(--top);
+    transition:
+      opacity 0.35s ease-out var(--d),
+      transform 0.9s var(--ease-spring) var(--d);
+    touch-action: none;
+    user-select: none;
+  }
+
+  :global([data-home-intro]) .logos .file {
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(calc(-1 * var(--left)), calc(-1 * var(--top)))
+      scale(0.3);
+    transition: none;
+  }
+
+  .logos .file.is-dragging {
+    z-index: 5;
+    opacity: 0.85;
+    cursor: grabbing;
+  }
+
+  @media (max-width: 760px) and (orientation: portrait) {
+    .logos .file {
+      width: 58px;
+      --left: var(--mx);
+      --top: var(--my);
+    }
+
+    .logos .file__icon img {
+      width: 52px;
+      height: 52px;
+    }
+  }
+</style>
