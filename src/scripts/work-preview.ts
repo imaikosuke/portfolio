@@ -9,19 +9,38 @@ export function bindWorkPreview(
   const domain = preview?.querySelector("span");
   if (!preview || !image || !domain) return;
 
-  const hide = () => preview.classList.remove("is-visible");
+  let pending: Promise<void> | undefined;
+  const hide = () => {
+    pending = undefined;
+    preview.classList.remove("is-visible");
+  };
+
   const show = (link: HTMLAnchorElement) => {
     const source = link.dataset.preview;
     if (!desktop.matches || panel.inert || !source) return;
 
+    hide();
     image.src = source;
-    domain.textContent = link.hostname;
-    const rect = link.getBoundingClientRect();
-    const center = rect.top + rect.height / 2;
-    const margin = preview.offsetHeight / 2 + 16;
-    const top = Math.max(margin, Math.min(center, panel.clientHeight - margin));
-    preview.style.top = `${top}px`;
-    preview.classList.add("is-visible");
+    // The browser can still paint the previous image while the new one loads.
+    const ready = image.decode();
+    pending = ready;
+    ready
+      .then(() => {
+        if (pending !== ready || panel.inert || signal.aborted) return;
+        domain.textContent = link.hostname;
+        const rect = link.getBoundingClientRect();
+        const center = rect.top + rect.height / 2;
+        const margin = preview.offsetHeight / 2 + 16;
+        const top = Math.max(
+          margin,
+          Math.min(center, panel.clientHeight - margin),
+        );
+        preview.style.top = `${top}px`;
+        preview.classList.add("is-visible");
+      })
+      .catch(() => {
+        if (pending === ready) hide();
+      });
   };
 
   for (const link of history.querySelectorAll<HTMLAnchorElement>(
