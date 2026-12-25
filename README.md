@@ -51,13 +51,21 @@ pnpm build
 pnpm test:e2e
 ```
 
-テストは `dist/` を `127.0.0.1:4329` で一時的に配信します。ソースを編集したら再ビルドしてください。基準画像の環境は Apple Silicon の macOS 26 とロックファイルで固定した Chromium です。別環境ではフォントや描画の差が出ることがあります。
+テストは `dist/` を `127.0.0.1:4329` で一時的に配信します。ソースを編集したら再ビルドしてください。Apple Silicon の macOS 26 では [macOS用の基準画像](tests/snapshots/) を使います。
+
+CIと同じ環境で確認するには、Dockerを起動してビルド後に `pnpm test:e2e:docker` を実行します。[実行スクリプト](tests/docker.sh) は `@playwright/test` と同じバージョンの公式Playwrightイメージ（Ubuntu 24.04、linux/amd64）を選び、[Linux用の基準画像](tests/snapshots/linux/) と比較します。
 
 - [表示](tests/visual.spec.ts) は時刻とWorkのプレビュー画像を固定し、動きを減らす設定で撮影します。3ページを縦横のスマホとPCで比較し、メニュー、Work、Healthの展開も確認します。画像比較から除外するのはリングの描画領域だけです。
 - [画面幅の境界](tests/layout.spec.ts)、[タッチとキーボード操作](tests/input.spec.ts)、[動きを有効にした初回表示とページ遷移](tests/motion.spec.ts) は別途検査します。リングの回転は操作前後の画像を比較します。
 - 失敗時は `test-results/` のスクリーンショットとトレースを確認します。画像不一致なら `*-expected.png`、`*-actual.png`、`*-diff.png` が残ります。操作の再生には `pnpm exec playwright show-trace test-results/<テスト名>/trace.zip` を使います。
 
-意図したデザイン変更に限り、対象を絞って基準画像を更新します。例えば `pnpm test:e2e visual --grep '390×844' --update-snapshots=changed` を実行し、[基準画像](tests/snapshots/) の差分を確認してから通常の `pnpm test:e2e` を再実行します。CSSの整理中は基準画像を維持します。
+意図した表示変更に限り、対象を絞って基準画像を更新します。例えば `pnpm test:e2e:docker visual --grep '390×844' --update-snapshots=changed` を実行し、画像の差分を確認してから `pnpm test:e2e:docker` を再実行します。macOS用も同じ引数で `pnpm test:e2e` を実行します。
+
+## 依存関係の更新
+
+[Renovate](.github/renovate.json) は日本時間の土曜日に、公開から3日以上経過したバージョンの更新PRを作成します。同時に開くPR数と1時間あたりの作成数に上限はありません。Node.js、pnpm、Three.jsと型定義はそれぞれ関連する更新をまとめます。Playwrightの更新ではDockerイメージも自動で切り替わります。
+
+GitHubのDependabotアラートに基づく脆弱性修正は、Renovateが検知した時点で起票します。土曜日や公開から3日後まで待つ必要はありません。通常の更新も脆弱性修正も、Renovateが最新の `main` を取り込んだブランチでCIの成功を確認してから自動マージします。
 
 ## ビルドと公開
 
@@ -84,7 +92,18 @@ pnpm deploy:preview
 
 ### 本番デプロイ
 
-[GitHub Actions のワークフロー](.github/workflows/continuous-integration.yml) がすべてのブランチへの push で検査、ビルド、ドライランを実行します。macOS のジョブで同じビルドの `dist/` をブラウザ検査し、失敗時は `browser-test-results` を7日間保存します。検査に合格した `main` のみ、別ジョブが同じ実行の成果物を取得し、`pnpm deploy:production` で再ビルドせずに公開します。再デプロイする場合は GitHub の **Actions → Continuous Integration → Run workflow** で `main` を選択します。
+[CI](.github/workflows/continuous-integration.yml) はブランチとタグのpushで検査、ビルド、ドライランを実行します。Docker内で同じビルドの `dist/` をブラウザ検査し、失敗時は `browser-test-results` を7日間保存します。
+
+本番を公開するときは、最新の `main` に新しいタグを付けてpushします。タグ名はリリースごとに変えます。
+
+```sh
+git switch main
+git pull --ff-only
+git tag v1.0.0
+git push origin refs/tags/v1.0.0
+```
+
+[Production](.github/workflows/production.yml) は新しいタグのCIが成功すると、タグの指すコミットが検査時と同じで、`main` の履歴に含まれることを確認します。そのCIの成果物を取得し、`pnpm deploy:production` で再ビルドせずに公開します。ブランチへのpush、手動のCI実行、既存タグの付け替えでは公開されません。
 
 GitHub の `Production` 環境はデプロイ元を `main` に限定しています。以下の値は本番デプロイのステップだけに渡します。
 
