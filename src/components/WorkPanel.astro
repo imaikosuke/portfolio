@@ -26,11 +26,34 @@ import TechnologyList from "./TechnologyList.astro";
           <CareerPeriod start={item.start} end={item.end} dotSize={7} />
           <span>{item.role}</span>
         </div>
-        <h2>{item.organization}</h2>
+        <h2>
+          <a
+            href={item.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-preview={`/work/${item.id}.webp`}
+          >
+            <span>{item.organization}</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M3 13 13 3M4 3h9v9"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+        </h2>
         <p>{item.description}</p>
         <TechnologyList technologies={item.technologies} />
       </article>
     ))}
+  </div>
+  <div class="preview" aria-hidden="true">
+    <img alt="" width="640" height="336" />
+    <span></span>
   </div>
 </aside>
 
@@ -111,6 +134,83 @@ import TechnologyList from "./TechnologyList.astro";
     font-weight: 700;
     letter-spacing: -0.025em;
     overflow-wrap: anywhere;
+  }
+
+  h2 svg {
+    display: inline-block;
+    vertical-align: -1px;
+    margin-left: 3px;
+    color: var(--foot-link);
+    transition: translate 240ms var(--ease-out);
+  }
+
+  h2 a span {
+    padding-bottom: 4px;
+  }
+
+  h2 a:is(:hover, :focus-visible) span {
+    background: repeating-linear-gradient(
+        to right,
+        #5e5e70 0 5px,
+        transparent 5px 8px
+      )
+      left bottom / 100% 3px no-repeat;
+  }
+
+  h2 a:is(:hover, :focus-visible) svg {
+    translate: 3px -3px;
+  }
+
+  .preview {
+    display: none;
+  }
+
+  @media (width >= 1024px) {
+    .preview {
+      position: absolute;
+      display: block;
+      right: calc(100% + 18px);
+      width: min(320px, 30vw);
+      padding: 8px;
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 10px 36px rgb(18 32 51 / 18%);
+      pointer-events: none;
+      opacity: 0;
+      translate: 8px -50%;
+      transition:
+        opacity 150ms,
+        translate 240ms var(--ease-out);
+    }
+
+    .preview::after {
+      content: "";
+      position: absolute;
+      right: -6px;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      background: white;
+      transform: translateY(-50%) rotate(45deg);
+    }
+
+    aside:not([inert]) .preview.is-visible {
+      opacity: 1;
+      translate: 0 -50%;
+    }
+
+    .preview img {
+      width: 100%;
+      height: auto;
+      border-radius: 9px;
+    }
+
+    .preview span {
+      display: block;
+      padding: 8px 6px 2px;
+      color: var(--foot-link);
+      font-size: 13px;
+    }
   }
 
   p {

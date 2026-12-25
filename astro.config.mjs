@@ -1,7 +1,9 @@
 import { defineConfig, fontProviders } from "astro/config";
+import { workPreviews } from "./src/data/work-previews.ts";
 
 export default defineConfig({
   site: "https://imaikosuke.dev",
+  integrations: [workPreviews],
   vite: {
     build: {
       // Serve even small module scripts from our origin under script-src 'self'.

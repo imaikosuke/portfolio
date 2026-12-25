@@ -1,6 +1,7 @@
 import { observeDesktop } from "../utils/viewport";
 import { mountBackground } from "./background";
 import { mountHomeIntro } from "./home-intro";
+import { bindWorkPreview } from "./work-preview";
 import { bindWorkSheet } from "./work-sheet";
 
 function mountNav() {
@@ -62,6 +63,7 @@ function mountNav() {
   };
 
   bindWorkSheet(panel, history, desktop, () => setWork(false), signal);
+  bindWorkPreview(panel, history, desktop, signal);
   panel.addEventListener(
     "transitionend",
     (event) => {

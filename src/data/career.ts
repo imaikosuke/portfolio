@@ -4,6 +4,7 @@ type Experience = {
   id: string;
   name: string;
   organization: string;
+  website: string;
   role: string;
   start: string;
   end?: string;
@@ -14,6 +15,7 @@ type Experience = {
 export const career: Experience[] = [
   {
     id: "dmm",
+    website: "https://dmm-corp.com/",
     name: "DMM.com",
     organization: "合同会社DMM.com",
     role: "ソフトウェアエンジニア",
@@ -54,6 +56,7 @@ export const career: Experience[] = [
   },
   {
     id: "monopo",
+    website: "https://monopo.co.jp/",
     name: "monopo Tokyo",
     organization: "株式会社monopo Tokyo",
     role: "インターン",
@@ -65,6 +68,7 @@ export const career: Experience[] = [
   },
   {
     id: "mercari",
+    website: "https://about.mercari.com/",
     name: "Mercari",
     organization: "株式会社メルカリ",
     role: "インターン",
@@ -95,6 +99,7 @@ export const career: Experience[] = [
   },
   {
     id: "mapbox",
+    website: "https://www.mapbox.com/ja",
     name: "Mapbox Japan",
     organization: "合同会社Mapbox Japan",
     role: "産学連携",
@@ -106,6 +111,7 @@ export const career: Experience[] = [
   },
   {
     id: "layerx",
+    website: "https://layerx.co.jp/",
     name: "LayerX",
     organization: "株式会社LayerX",
     role: "サマーインターン",
@@ -127,6 +133,7 @@ export const career: Experience[] = [
   },
   {
     id: "nttpc",
+    website: "https://www.nttpc.co.jp/",
     name: "NTTPC Communications",
     organization: "株式会社NTTPC Communications",
     role: "インターン",
@@ -146,6 +153,7 @@ export const career: Experience[] = [
   },
   {
     id: "42tokyo",
+    website: "https://42tokyo.jp/",
     name: "42Tokyo",
     organization: "42Tokyo",
     role: "学生",
@@ -157,6 +165,7 @@ export const career: Experience[] = [
   },
   {
     id: "dip",
+    website: "https://www.dip-net.co.jp/",
     name: "dip",
     organization: "dip株式会社",
     role: "インターン",
@@ -174,6 +183,7 @@ export const career: Experience[] = [
   },
   {
     id: "iput",
+    website: "https://www.iput.ac.jp/tokyo/",
     name: "IPUT",
     organization: "IPUT",
     role: "大学生",
