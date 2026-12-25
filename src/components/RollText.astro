@@ -19,3 +19,37 @@ const chars = [...text];
     ))}
   </span>
 </span>
+
+<style>
+  .roll {
+    position: relative;
+    display: inline-flex;
+    overflow: hidden;
+    line-height: 1.25;
+    padding-block: 0.05em;
+  }
+
+  .roll__a,
+  .roll__b {
+    display: inline-flex;
+  }
+
+  .roll__b {
+    position: absolute;
+    left: 0;
+    top: 100%;
+  }
+
+  @media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .roll span span {
+      display: inline-block;
+      transition: transform 0.5s var(--ease-out);
+      transition-delay: calc(var(--i) * 22ms);
+    }
+
+    :global(.nav__item:is(:hover, :focus-visible)) .roll span span,
+    :global(a.pill--dark:is(:hover, :focus-visible)) .roll span span {
+      transform: translateY(-100%);
+    }
+  }
+</style>

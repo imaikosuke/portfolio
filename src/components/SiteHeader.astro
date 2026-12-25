@@ -1,5 +1,6 @@
 ---
 import { navItems, site } from "../data/site";
+import BlogLink from "./BlogLink.astro";
 import Health from "./Health.astro";
 import LocalTime from "./LocalTime.astro";
 import RollText from "./RollText.astro";
@@ -63,20 +64,215 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
   <div class="actions">
     <LocalTime />
     <Health />
-    <a
-      class="pill pill--dark"
-      href={site.blogUrl}
-      target="_blank"
-      rel="noopener"
-    >
-      <span class="sr-only">Read Blog</span>
-      <RollText text="Read Blog" />
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path
-          fill="currentColor"
-          d="M3.33 14c-.36 0-.68-.13-.94-.39A1.28 1.28 0 0 1 2 12.67V3.33c0-.36.13-.68.39-.94.26-.26.58-.39.94-.39H8v1.33H3.33v9.34h9.34V8H14v4.67c0 .36-.13.68-.39.94-.26.26-.58.39-.94.39H3.33Zm3.14-3.53-.94-.94 6.2-6.2H9.33V2H14v4.67h-1.33V4.27l-6.2 6.2Z"
-        ></path>
-      </svg>
-    </a>
+    <BlogLink />
   </div>
 </header>
+
+<style>
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--nav-z);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: var(--pad);
+    pointer-events: none;
+  }
+
+  .topbar > * {
+    pointer-events: auto;
+  }
+
+  .nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 6px 6px 6px 16px;
+    background: #fff;
+    border-radius: 8px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .nav__items {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav__item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: background-color 0.2s;
+  }
+
+  .nav__item small {
+    font-size: 9px;
+    opacity: 0.55;
+  }
+
+  .nav__item:hover,
+  .nav__item[aria-expanded="true"],
+  .nav__item[aria-current="page"] {
+    background: var(--chip);
+  }
+
+  .nav__burger {
+    display: none;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    margin-left: auto;
+    border-radius: 4px;
+    position: relative;
+  }
+
+  .nav__burger:hover {
+    background: var(--chip);
+  }
+
+  .nav__burger span {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: var(--ink);
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .nav__burger span:first-child {
+    top: 13px;
+  }
+
+  .nav__burger span:last-child {
+    top: 19.5px;
+  }
+
+  .nav.is-open .nav__burger span:first-child {
+    transform: translateY(3.25px) rotate(45deg);
+  }
+
+  .nav.is-open .nav__burger span:last-child {
+    transform: translateY(-3.25px) rotate(-45deg);
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+  }
+
+  .nav,
+  .topbar :global(.pill) {
+    transition:
+      background-color 0.35s var(--ease-out),
+      box-shadow 0.35s var(--ease-out),
+      backdrop-filter 0.35s;
+  }
+
+  .topbar.is-glass .nav,
+  .topbar.is-glass :global(.pill:not(.pill--dark, .pill--location)) {
+    background: rgba(255, 255, 255, 0.42);
+    backdrop-filter: blur(14px) saturate(180%);
+    box-shadow: 0 6px 20px -8px rgba(16, 54, 99, 0.25);
+  }
+
+  .topbar.is-glass .nav__item[aria-current="page"],
+  .topbar.is-glass .nav__item:hover {
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .topbar.is-compact {
+    justify-content: stretch;
+  }
+
+  .topbar.is-compact .nav {
+    flex: 1;
+  }
+
+  .topbar.is-compact .nav__burger {
+    display: block;
+  }
+
+  .topbar.is-compact .nav__items {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px -12px rgba(16, 54, 99, 0.3);
+    opacity: 0;
+    translate: 0 -6px;
+    visibility: hidden;
+    transition:
+      opacity 0.25s var(--ease-out),
+      translate 0.3s var(--ease-out),
+      visibility 0s 0.3s;
+  }
+
+  .topbar.is-compact .nav.is-open .nav__items {
+    opacity: 1;
+    translate: 0 0;
+    visibility: visible;
+    transition:
+      opacity 0.25s var(--ease-out),
+      translate 0.3s var(--ease-out);
+  }
+
+  .topbar.is-compact .nav__item {
+    padding: 10px;
+    font-size: 15px;
+  }
+
+  @media (min-width: 1024px) {
+    .topbar {
+      container-type: inline-size;
+      flex-wrap: wrap;
+      row-gap: 8px;
+    }
+
+    .actions {
+      margin-left: auto;
+    }
+  }
+
+  @container (max-width: 925px) {
+    .nav {
+      gap: 10px;
+      padding-left: 12px;
+    }
+
+    .nav__item {
+      padding-inline: 6px;
+      font-size: 13px;
+    }
+
+    .actions {
+      --pill-padding-inline: 10px;
+      --pill-font-size: 13px;
+    }
+  }
+
+  @media (max-width: 930px) {
+    .topbar,
+    .actions {
+      gap: 8px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .actions :global(.pill--dark) {
+      display: none;
+    }
+  }
+</style>

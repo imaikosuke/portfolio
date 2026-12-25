@@ -27,13 +27,16 @@ test("home animates the character, greeting and signature in order; client navig
   await expect(heading).toHaveCSS("visibility", "hidden");
   await expect(heading).toHaveCSS("opacity", "0");
   await expect(page.locator(".signature")).toBeVisible();
+  await expect(page.locator(".signature")).toHaveCSS("width", "480px");
   await expect(page.locator("header")).toBeHidden();
+  await expect(page.locator("footer")).toBeHidden();
   await expectMessage(page, "greeting");
   await expect(root).not.toHaveAttribute("data-home-intro");
   await expect(heading).toBeVisible();
   await expect(heading).toHaveCSS("opacity", "1");
   await expect(heading).toHaveCSS("transform", "none");
   await expect(page.locator("header")).toBeVisible();
+  await expect(page.locator("footer")).toBeVisible();
   await expect(page.locator(".signature")).toHaveCSS("width", "116px");
   const phases = () =>
     page.evaluate(() =>
@@ -56,6 +59,12 @@ test("home animates the character, greeting and signature in order; client navig
   }
   await expect(root).not.toHaveAttribute("data-home-greeting");
   await expectMessage(page, "greeting");
+  // Returning to Home must restore its route-specific stylesheet as well as the markup.
+  await expect(page.locator(".greeting")).toHaveCSS("position", "fixed");
+  await expect(page.locator('[data-message="greeting"] .bubble')).toHaveCSS(
+    "padding",
+    "14px 18px",
+  );
   expect(await phases()).toEqual([
     ...intro,
     "data-home-greeting-pending",
@@ -68,6 +77,30 @@ test("home animates the character, greeting and signature in order; client navig
     "/contact",
   );
   await expect(page.locator(".greeting")).toHaveCount(0);
+});
+
+test("RollText follows pointer hover and keyboard focus on the parent link", async ({
+  page,
+}) => {
+  await openPage(page, "/about");
+  const about = page.getByRole("link", { name: /About/ });
+  const blog = page.getByRole("link", { name: "Read Blog" });
+  const firstLetter = ".roll__a > span:first-child";
+  await about.hover();
+  await expect(about.locator(firstLetter)).toHaveCSS(
+    "transform",
+    "matrix(1, 0, 0, 1, 0, -17.5)",
+  );
+  await page.mouse.move(500, 300);
+  await page.getByRole("link", { name: /Contact/ }).focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(blog).toBeFocused();
+  await expect(blog.locator(firstLetter)).toHaveCSS(
+    "transform",
+    "matrix(1, 0, 0, 1, 0, -17.5)",
+  );
+  await expect(about.locator(firstLetter)).toHaveCSS("transform", "none");
 });
 
 test("Work and the card move together without resizing the background", async ({

@@ -6,7 +6,9 @@ import SiteHeader from "../components/SiteHeader.astro";
 import WorkPanel from "../components/WorkPanel.astro";
 import { site } from "../data/site";
 import introScript from "../scripts/home-intro-init.js?url";
+import "../styles/tokens.css";
 import "../styles/global.css";
+import "../styles/interactions.css";
 
 interface Props {
   title: string;
@@ -49,3 +51,73 @@ const { title, page = "page" } = Astro.props;
     </script>
   </body>
 </html>
+
+<style>
+  .card {
+    position: fixed;
+    inset: var(--inset);
+    border-radius: 16px;
+    overflow: hidden;
+    background:
+      radial-gradient(100% 68% at 50% 0%, #f7fbff 0%, transparent 55%),
+      linear-gradient(
+        180deg,
+        var(--sky-top),
+        var(--sky-mid) 53%,
+        var(--sky-bottom)
+      );
+    isolation: isolate;
+  }
+
+  @media (min-width: 1024px) {
+    .card {
+      transition: right var(--work-motion);
+    }
+  }
+
+  .scroller {
+    position: absolute;
+    inset: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scroller.soon {
+    overflow: hidden;
+  }
+
+  /* Each page supplies its own main element through the default slot. */
+  .scroller > :global(main) {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .scroller.soon > :global(main) {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .bg-pixels,
+  .bg-fluid {
+    position: absolute;
+    inset: 0;
+    width: calc(100vw - 2 * var(--inset));
+    max-width: none;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .bg-fluid {
+    filter: blur(18px);
+  }
+</style>

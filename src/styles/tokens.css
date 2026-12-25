@@ -1,0 +1,25 @@
+:root {
+  --font: var(--font-line-seed-jp), "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --ink: #122033;
+  --dark: #1a1a1a;
+  --chip: #f4f7fb;
+  --sky-top: #a4c9fa;
+  --sky-mid: #c6defb;
+  --sky-bottom: #eef4fb;
+  --foot: #7f97b8;
+  --foot-link: #4f6f9a;
+  --inset: 20px;
+  --pad: 12px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --work-width: calc(100vw / 3);
+  --work-motion: 720ms cubic-bezier(0.65, 0, 0.16, 1);
+  --nav-z: 50;
+  --footer-z: 46;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --inset: 16px;
+  }
+}

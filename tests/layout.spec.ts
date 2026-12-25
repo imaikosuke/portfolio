@@ -50,6 +50,13 @@ test("phone spacing and navigation switch at their own boundaries", async ({
       .evaluate((bar) => bar.clientWidth);
     expect(barWidth).toBe(width - (width === 760 ? 32 : 40));
     await expect(burger).toBeVisible({ visible: barWidth < 930 });
+    await expect(page.locator("header .pill--dark")).toBeVisible({
+      visible: width > 760,
+    });
+    await expect(page.locator(".footer__links")).toHaveCSS(
+      "writing-mode",
+      width === 760 ? "vertical-rl" : "horizontal-tb",
+    );
   }
 });
 
@@ -73,6 +80,19 @@ test("Work switches between a sheet and a side panel and resizes the nav contain
     await expect(page.locator(".nav")).toHaveCSS(
       "gap",
       compact ? "10px" : "16px",
+    );
+    await expect(page.locator(".actions")).toHaveCSS("gap", "12px");
+    for (const pill of [
+      clock,
+      page.locator(".pill--health"),
+      page.locator("header .pill--dark"),
+    ]) {
+      await expect(pill).toHaveCSS("font-size", compact ? "13px" : "14px");
+      await expect(pill).toHaveCSS("padding-left", compact ? "10px" : "14px");
+    }
+    await expect(page.locator("header .pill--dark")).toHaveCSS(
+      "padding-right",
+      compact ? "10px" : "12px",
     );
     await page.locator(".card").evaluate(async (el) => {
       await Promise.all(el.getAnimations().map((a) => a.finished));

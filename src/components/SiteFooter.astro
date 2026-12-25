@@ -1,6 +1,6 @@
 ---
 import { footerLinks, site } from "../data/site";
-import RollText from "./RollText.astro";
+import BlogLink from "./BlogLink.astro";
 import StatusDot from "./StatusDot.astro";
 ---
 
@@ -10,21 +10,7 @@ import StatusDot from "./StatusDot.astro";
       <StatusDot />
       Blog
     </span>
-    <a
-      class="pill pill--dark"
-      href={site.blogUrl}
-      target="_blank"
-      rel="noopener"
-    >
-      <span class="sr-only">Read Blog</span>
-      <RollText text="Read Blog" />
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path
-          fill="currentColor"
-          d="M3.33 14c-.36 0-.68-.13-.94-.39A1.28 1.28 0 0 1 2 12.67V3.33c0-.36.13-.68.39-.94.26-.26.58-.39.94-.39H8v1.33H3.33v9.34h9.34V8H14v4.67c0 .36-.13.68-.39.94-.26.26-.58.39-.94.39H3.33Zm3.14-3.53-.94-.94 6.2-6.2H9.33V2H14v4.67h-1.33V4.27l-6.2 6.2Z"
-        ></path>
-      </svg>
-    </a>
+    <BlogLink />
   </div>
   <p class="footer__copy">
     Copyright © {site.copyrightYear} {site.name}
@@ -39,3 +25,124 @@ import StatusDot from "./StatusDot.astro";
     ))}
   </ul>
 </footer>
+
+<style>
+  .footer {
+    position: relative;
+    z-index: var(--footer-z);
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 0 22px 22px;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .footer__copy {
+    grid-column: 2;
+    text-align: center;
+    color: var(--foot);
+  }
+
+  .footer__links {
+    justify-self: end;
+    display: flex;
+    gap: 20px;
+    color: var(--foot-link);
+  }
+
+  .footer__links a {
+    position: relative;
+  }
+
+  .footer__links a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  .footer__links a:hover::after {
+    transform: scaleX(1);
+  }
+
+  .footer__status {
+    display: none;
+  }
+
+  :global(.soon) .footer {
+    position: absolute;
+    inset: auto 0 0;
+    pointer-events: none;
+  }
+
+  :global(.soon) .footer__copy,
+  :global(.soon) .footer :global(a) {
+    pointer-events: auto;
+  }
+
+  @media (max-width: 1000px) {
+    .footer {
+      font-size: 12px;
+      padding: 0 14px 18px;
+    }
+
+    .footer__links {
+      gap: 12px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .footer {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 24px;
+      text-align: center;
+    }
+
+    .footer__status {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      order: 1;
+    }
+
+    :global(.soon) .footer__status {
+      display: none;
+    }
+
+    :global(.soon) .footer {
+      padding: 0 0 16px;
+      font-size: clamp(10px, 2.9vw, 12px);
+    }
+
+    :global(.soon) .footer__links {
+      position: absolute;
+      bottom: 16px;
+      right: 12px;
+      writing-mode: vertical-rl;
+    }
+
+    :global(.soon) .footer__links a {
+      padding: 6px 10px;
+      margin: -6px -10px;
+    }
+
+    .footer__links {
+      order: 2;
+    }
+
+    .footer__copy {
+      order: 3;
+    }
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+import { site } from "../data/site";
+import RollText from "./RollText.astro";
+---
+
+<a class="pill pill--dark" href={site.blogUrl} target="_blank" rel="noopener">
+  <span class="sr-only">Read Blog</span>
+  <RollText text="Read Blog" />
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path
+      fill="currentColor"
+      d="M3.33 14c-.36 0-.68-.13-.94-.39A1.28 1.28 0 0 1 2 12.67V3.33c0-.36.13-.68.39-.94.26-.26.58-.39.94-.39H8v1.33H3.33v9.34h9.34V8H14v4.67c0 .36-.13.68-.39.94-.26.26-.58.39-.94.39H3.33Zm3.14-3.53-.94-.94 6.2-6.2H9.33V2H14v4.67h-1.33V4.27l-6.2 6.2Z"
+    ></path>
+  </svg>
+</a>
+
+<style>
+  .pill--dark {
+    background: var(--dark);
+    color: #fff;
+    gap: 8px;
+    padding-right: var(--pill-padding-inline, 12px);
+  }
+
+  .pill--dark svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  a.pill--dark:hover {
+    background: #000;
+  }
+
+  a.pill--dark:hover svg {
+    transform: translate(1px, -1px);
+  }
+</style>

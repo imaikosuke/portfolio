@@ -1,0 +1,118 @@
+---
+const messages = {
+  greeting: "Hello, thank you for coming!",
+  work: "Here’s what I’ve worked on!",
+  oura: "I track my health with my Oura Ring!",
+};
+---
+
+<div class="greeting">
+  <img
+    src="/icon-transparent.png"
+    alt=""
+    width="1254"
+    height="1254"
+    fetchpriority="high"
+  />
+  <div class="bubble-wrap" lang="en">
+    {Object.entries(messages).map(([name, text]) => (
+      <div class="bubble-message" data-message={name}>
+        <p class="bubble">{text}</p>
+        <svg class="bubble-tail" viewBox="42 44 19 14" aria-hidden="true">
+          <path d="M43.2523 45.569C49.832 44.1854 53.7727 44.511 59.7471 45.6565C60.3661 45.7752 60.4087 46.6801 59.8225 46.9116C56.5601 48.1996 54.6814 50.3215 54.4294 56.4515C54.4075 56.9837 53.7588 57.2542 53.3801 56.8796L42.959 46.5724C42.6224 46.2394 42.789 45.6664 43.2523 45.569Z"></path>
+        </svg>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .greeting {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: min(19vw, clamp(18dvh, 40dvh - 110px, 27dvh), 264px);
+    pointer-events: none;
+  }
+
+  .greeting img {
+    width: 100%;
+    height: auto;
+  }
+
+  .bubble-wrap {
+    --bubble-close-time: 180ms;
+    position: absolute;
+    left: 36%;
+    bottom: 89%;
+    display: grid;
+    justify-items: start;
+    width: max-content;
+    transform-origin: 20% 100%;
+  }
+
+  .bubble-message {
+    grid-area: 1 / 1;
+    transform-origin: 20% 100%;
+    visibility: hidden;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: all var(--bubble-close-time) ease-out;
+  }
+
+  .bubble {
+    padding: 14px 18px;
+    border-radius: 20px;
+    background: white;
+    font-size: clamp(13px, 1.25vw, 16px);
+    line-height: 1.2;
+  }
+
+  .bubble-tail {
+    width: 19px;
+    height: 14px;
+    margin: -3px 0 0 15%;
+    fill: white;
+    scale: -1 1;
+  }
+
+  @media (max-width: 760px) {
+    .greeting {
+      width: min(26vw, 26dvh, 165px);
+    }
+
+    .bubble-wrap {
+      left: 28%;
+    }
+
+    .bubble {
+      padding: 11px 14px;
+      border-radius: 16px;
+    }
+  }
+
+  @media (max-height: 600px) and (orientation: landscape) {
+    .greeting {
+      width: 18dvh;
+    }
+
+    .bubble-wrap {
+      left: max(22px, 24%);
+    }
+
+    .bubble {
+      font-size: 12px;
+      padding: 8px 12px;
+    }
+
+    .bubble-tail {
+      margin-left: 8%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bubble-wrap {
+      --bubble-close-time: 0s;
+    }
+  }
+</style>

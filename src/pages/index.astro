@@ -1,34 +1,11 @@
 ---
 import ComingSoon from "../components/ComingSoon.astro";
+import HomeGreeting from "../components/home/HomeGreeting.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { site } from "../data/site";
-
-const messages = {
-  greeting: "Hello, thank you for coming!",
-  work: "Here’s what I’ve worked on!",
-  oura: "I track my health with my Oura Ring!",
-};
 ---
 
 <SiteLayout title={site.title} page="home">
   <ComingSoon />
-  <div slot="overlay" class="greeting">
-    <img
-      src="/icon-transparent.png"
-      alt=""
-      width="1254"
-      height="1254"
-      fetchpriority="high"
-    />
-    <div class="bubble-wrap" lang="en">
-      {Object.entries(messages).map(([name, text]) => (
-        <div class="bubble-message" data-message={name}>
-          <p class="bubble">{text}</p>
-          <svg class="bubble-tail" viewBox="42 44 19 14" aria-hidden="true">
-            <path d="M43.2523 45.569C49.832 44.1854 53.7727 44.511 59.7471 45.6565C60.3661 45.7752 60.4087 46.6801 59.8225 46.9116C56.5601 48.1996 54.6814 50.3215 54.4294 56.4515C54.4075 56.9837 53.7588 57.2542 53.3801 56.8796L42.959 46.5724C42.6224 46.2394 42.789 45.6664 43.2523 45.569Z"></path>
-          </svg>
-        </div>
-      ))}
-    </div>
-  </div>
+  <HomeGreeting slot="overlay" />
 </SiteLayout>

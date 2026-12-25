@@ -1,0 +1,107 @@
+/* site.ts synchronizes the Work button and panel. Match the panel width on desktop. */
+@media (min-width: 1024px) {
+  .card:has(.nav__work-toggle[aria-expanded="true"]) {
+    right: var(--work-width);
+  }
+}
+
+/* home-intro.ts sets these phases on <html> during the first load and client navigation. */
+[data-home-intro]:not([data-home-intro="moving"]) .signature {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(480px, 76vw, 85dvh);
+  pointer-events: none;
+}
+
+[data-home-intro]:not([data-home-intro="moving"]) :is(.topbar, .footer),
+:is([data-home-intro="pending"], [data-home-greeting="pending"]) .greeting,
+:is(
+    [data-home-intro="pending"],
+    [data-home-intro="entering"],
+    [data-home-greeting="pending"],
+    [data-home-greeting="entering"]
+  )
+  .bubble-wrap {
+  visibility: hidden;
+}
+
+[data-home-intro="writing"] .signature {
+  visibility: visible;
+}
+
+::view-transition-group(signature) {
+  animation-duration: 780ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.16, 1);
+}
+
+/* Scale the full-size drawing throughout the move. */
+::view-transition-old(signature) {
+  animation: none;
+}
+
+::view-transition-new(signature) {
+  display: none;
+}
+
+/* Keep the outgoing character and message animations available on every route. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-astro-transition] .greeting img {
+    view-transition-name: home-character;
+  }
+
+  [data-astro-transition] .bubble-wrap {
+    view-transition-name: home-bubble;
+  }
+
+  ::view-transition-old(home-character):only-child,
+  [data-astro-transition-fallback="old"] .greeting img {
+    animation: character-enter 850ms cubic-bezier(0.37, 0, 0.14, 1) reverse both;
+  }
+
+  ::view-transition-old(home-bubble):only-child,
+  [data-astro-transition-fallback="old"] .bubble-wrap {
+    animation: bubble-exit 180ms ease-out both;
+  }
+
+  ::view-transition-new(home-character),
+  ::view-transition-new(home-bubble) {
+    animation: none;
+  }
+}
+
+@keyframes character-enter {
+  from {
+    transform: translate(-100%, 100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes bubble-exit {
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* SiteLayout renders .card, WorkPanel and .greeting as siblings in this order.
+   Health takes priority while expanded. Otherwise the panel’s inert state selects the message. */
+.card:has(.pill--health[aria-expanded="true"])
+  ~ .greeting
+  [data-message="oura"],
+.card:has(.pill--health[aria-expanded="false"])
+  ~ #work-panel[inert]
+  ~ .greeting
+  [data-message="greeting"],
+.card:has(.pill--health[aria-expanded="false"])
+  ~ #work-panel:not([inert])
+  ~ .greeting
+  [data-message="work"] {
+  visibility: inherit;
+  opacity: 1;
+  transform: scale(1);
+  transition: all 320ms var(--ease-spring) var(--bubble-close-time);
+}

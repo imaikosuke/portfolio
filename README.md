@@ -15,15 +15,15 @@ pnpm dev
 
 ## 編集するファイル
 
-| 変更内容                          | ファイル                                                                             |
-| --------------------------------- | ------------------------------------------------------------------------------------ |
-| トップページと各ページ            | [index.astro](src/pages/index.astro)、[src/pages/](src/pages/)                       |
-| 共通レイアウトと UI               | [SiteLayout.astro](src/layouts/SiteLayout.astro)、[src/components/](src/components/) |
-| ナビゲーション、SNS、サイト情報   | [src/data/site.ts](src/data/site.ts)                                                 |
-| ブラウザでの動作、Three.js の描画 | [src/scripts/](src/scripts/)                                                         |
-| スタイル                          | [src/styles/](src/styles/)                                                           |
-| フォントとビルド設定              | [astro.config.mjs](astro.config.mjs)                                                 |
-| Worker と本番の配信設定           | [cloudflare.config.ts](cloudflare.config.ts)、[public/_headers](public/_headers)     |
+| 変更内容                          | ファイル                                                                                                |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| トップページと各ページ            | [index.astro](src/pages/index.astro)、[src/pages/](src/pages/)                                          |
+| 共通レイアウトと UI               | [SiteLayout.astro](src/layouts/SiteLayout.astro)、[src/components/](src/components/)                    |
+| ナビゲーション、SNS、サイト情報   | [src/data/site.ts](src/data/site.ts)                                                                    |
+| ブラウザでの動作、Three.js の描画 | [src/scripts/](src/scripts/)                                                                            |
+| スタイル                          | 各部品の `<style>` と [共通CSS](src/styles/)。[変更先の決め方](docs/css-architecture.md#変更先の決め方) |
+| フォントとビルド設定              | [astro.config.mjs](astro.config.mjs)                                                                    |
+| Worker と本番の配信設定           | [cloudflare.config.ts](cloudflare.config.ts)、[public/_headers](public/_headers)                        |
 
 現在は `/`、`/about`、`/contact` の本文に [ComingSoon.astro](src/components/ComingSoon.astro) を表示しています。ヘッダーのWorkを押すと、同じページ内に [WorkPanel.astro](src/components/WorkPanel.astro) が開きます。ヘッダーの体調スコアは [Health.astro](src/components/Health.astro) の固定値です。
 
