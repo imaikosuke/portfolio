@@ -690,8 +690,36 @@ a.pill--dark:hover svg {
   position: absolute;
   left: 36%;
   bottom: 89%;
+  display: grid;
+  justify-items: start;
   width: max-content;
   transform-origin: 20% 100%;
+}
+
+.bubble-message {
+  grid-area: 1 / 1;
+  transform-origin: 20% 100%;
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+#work-panel[inert] ~ .greeting [data-message="greeting"],
+#work-panel:not([inert]) ~ .greeting [data-message="work"] {
+  visibility: inherit;
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bubble-message {
+    transition: all 180ms ease-out;
+  }
+
+  #work-panel[inert] ~ .greeting [data-message="greeting"],
+  #work-panel:not([inert]) ~ .greeting [data-message="work"] {
+    transition: all 320ms var(--ease-spring) 180ms;
+  }
 }
 
 .bubble {
