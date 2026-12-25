@@ -27,7 +27,7 @@ export function bindWorkSheet(
 
   const start = (target: EventTarget | null, y: number) => {
     if (desktop.matches || panel.inert || !(target instanceof Element)) return;
-    if (target.closest("button")) return;
+    if (target.closest("button, a")) return;
     if (history.contains(target) && history.scrollTop > 0) return;
     startY = y;
   };
