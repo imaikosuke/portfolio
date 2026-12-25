@@ -29,6 +29,22 @@ for (const path of ["/", "/about", "/contact"]) {
   });
 }
 
+test("the first layout selects the menu before navigation scripts run", async ({
+  page,
+}) => {
+  await page.route("**/*.js", (route) => route.abort());
+  for (const width of [390, 844, 969, 970]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await expect(page.locator(".nav__burger")).toBeVisible({
+      visible: width < 970,
+    });
+    await expect(page.locator(".nav__items")).toBeVisible({
+      visible: width >= 970,
+    });
+  }
+});
+
 test("phone spacing and navigation switch at their own boundaries", async ({
   page,
 }) => {

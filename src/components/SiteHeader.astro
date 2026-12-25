@@ -188,55 +188,59 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
     background: rgba(255, 255, 255, 0.55);
   }
 
-  .topbar.is-compact {
-    justify-content: stretch;
-  }
+  @media (width < 1024px) {
+    @container site-frame (width < 930px) {
+      .topbar {
+        justify-content: stretch;
+      }
 
-  .topbar.is-compact .nav {
-    flex: 1;
-  }
+      .topbar .nav {
+        flex: 1;
+      }
 
-  .topbar.is-compact .nav__burger {
-    display: block;
-  }
+      .topbar .nav__burger {
+        display: block;
+      }
 
-  .topbar.is-compact .nav__items {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(100% + 6px);
-    flex-direction: column;
-    gap: 2px;
-    padding: 6px;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 10px 30px -12px rgba(16, 54, 99, 0.3);
-    opacity: 0;
-    translate: 0 -6px;
-    visibility: hidden;
-    transition:
-      opacity 0.25s var(--ease-out),
-      translate 0.3s var(--ease-out),
-      visibility 0s 0.3s;
-  }
+      .topbar .nav__items {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(100% + 6px);
+        flex-direction: column;
+        gap: 2px;
+        padding: 6px;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 10px 30px -12px rgba(16, 54, 99, 0.3);
+        opacity: 0;
+        translate: 0 -6px;
+        visibility: hidden;
+        transition:
+          opacity 0.25s var(--ease-out),
+          translate 0.3s var(--ease-out),
+          visibility 0s 0.3s;
+      }
 
-  .topbar.is-compact .nav.is-open .nav__items {
-    opacity: 1;
-    translate: 0 0;
-    visibility: visible;
-    transition:
-      opacity 0.25s var(--ease-out),
-      translate 0.3s var(--ease-out);
-  }
+      .topbar .nav.is-open .nav__items {
+        opacity: 1;
+        translate: 0 0;
+        visibility: visible;
+        transition:
+          opacity 0.25s var(--ease-out),
+          translate 0.3s var(--ease-out);
+      }
 
-  .topbar.is-compact .nav__item {
-    padding: 10px;
-    font-size: 15px;
+      .topbar .nav__item {
+        padding: 10px;
+        font-size: 15px;
+      }
+    }
   }
 
   @media (min-width: 1024px) {
     .topbar {
-      container-type: inline-size;
+      container: desktop-header / inline-size;
       flex-wrap: wrap;
       row-gap: 8px;
     }
@@ -246,7 +250,7 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
     }
   }
 
-  @container (max-width: 925px) {
+  @container desktop-header (max-width: 925px) {
     .nav {
       gap: 10px;
       padding-left: 12px;

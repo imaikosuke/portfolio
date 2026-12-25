@@ -31,9 +31,9 @@ function mountNav() {
     nav.classList.remove("is-open");
     burger.ariaExpanded = "false";
   };
-  const measure = (isDesktop: boolean) => {
-    const compact = !isDesktop && bar.clientWidth < 930;
-    bar.classList.toggle("is-compact", compact);
+  const isCompact = () => getComputedStyle(burger).display !== "none";
+  const syncMenu = () => {
+    const compact = isCompact();
     if (!compact) closeMenu();
     if (
       compact &&
@@ -43,7 +43,7 @@ function mountNav() {
       burger.focus();
     if (!compact && document.activeElement === burger) work.focus();
   };
-  const desktop = observeDesktop(measure, signal);
+  const desktop = observeDesktop(syncMenu, signal);
   const setWork = (open: boolean, restoreFocus = true) => {
     closeMenu();
     work.ariaExpanded = String(open);
@@ -57,7 +57,7 @@ function mountNav() {
       }
     }
     if (restoreFocus) {
-      const target = bar.classList.contains("is-compact") ? burger : work;
+      const target = isCompact() ? burger : work;
       target.focus({ preventScroll: true });
     }
   };
@@ -109,7 +109,7 @@ function mountNav() {
   scroller.addEventListener("scroll", glass, { passive: true });
   glass();
 
-  const observer = new ResizeObserver(() => measure(desktop.matches));
+  const observer = new ResizeObserver(syncMenu);
   observer.observe(bar);
   document.addEventListener(
     "astro:before-swap",
