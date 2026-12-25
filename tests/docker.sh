@@ -9,7 +9,7 @@ gid=$(id -g)
 docker run --rm --init --ipc=host --platform linux/amd64 \
   --user "$uid:$gid" -e HOME=/tmp \
   -v "$PWD:/app" -w /app \
-  --tmpfs "/app/node_modules:uid=$uid,gid=$gid" \
+  --tmpfs "/app/node_modules:exec,uid=$uid,gid=$gid" \
   --tmpfs "/app/.astro:uid=$uid,gid=$gid" \
   "mcr.microsoft.com/playwright:v${playwright}-noble" \
   sh -ec '
