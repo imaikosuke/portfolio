@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "test:e2e": "playwright test",
     "deploy:check": "secretlint --maskSecrets 'dist/**/*' && cd .astro && cf deploy ../dist --dry-run",
     "deploy:preview": "cd .astro && cf previews deploy ../dist",
     "deploy:production": "cd .astro && cf deploy --prebuilt",
@@ -28,6 +29,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.61.1",
     "@types/three": "^0.187.0",
     "cf": "1.2.0",
     "eslint": "^10.17.0",

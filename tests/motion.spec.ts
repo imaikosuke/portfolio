@@ -1,0 +1,123 @@
+import { test, expect } from "@playwright/test";
+import { expectMessage, openPage, phone } from "./site";
+
+test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+test("home animates the character, greeting and signature in order; client navigation only replays the greeting", async ({
+  page,
+}) => {
+  // Capture even short phases which can pass between Playwright assertions.
+  await page.addInitScript(() => {
+    new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.attributeName && record.oldValue)
+          performance.mark(record.attributeName + "-" + record.oldValue);
+      }
+    }).observe(document, {
+      attributes: true,
+      subtree: true,
+      attributeOldValue: true,
+      attributeFilter: ["data-home-intro", "data-home-greeting"],
+    });
+  });
+  await openPage(page);
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-home-intro", "writing");
+  await expect(page.locator(".signature")).toBeVisible();
+  await expect(page.locator("header")).toBeHidden();
+  await expectMessage(page, "greeting");
+  await expect(root).not.toHaveAttribute("data-home-intro");
+  await expect(page.locator("header")).toBeVisible();
+  await expect(page.locator(".signature")).toHaveCSS("width", "116px");
+  const phases = () =>
+    page.evaluate(() =>
+      performance
+        .getEntriesByType("mark")
+        .map((entry) => entry.name)
+        .filter((name) => name.startsWith("data-home-")),
+    );
+  const intro = ["pending", "entering", "greeting", "writing", "moving"].map(
+    (phase) => "data-home-intro-" + phase,
+  );
+  expect(await phases()).toEqual(intro);
+  for (const path of ["/about", "/contact", "/"]) {
+    await page.locator(`.nav__items a[href="${path}"]`).click();
+    await expect(page.locator(".nav__items [aria-current]")).toHaveAttribute(
+      "href",
+      path,
+    );
+    await expect(page.locator(".greeting")).toHaveCount(path === "/" ? 1 : 0);
+  }
+  await expect(root).not.toHaveAttribute("data-home-greeting");
+  await expectMessage(page, "greeting");
+  expect(await phases()).toEqual([
+    ...intro,
+    "data-home-greeting-pending",
+    "data-home-greeting-entering",
+    "data-home-greeting-greeting",
+  ]);
+  await page.goBack();
+  await expect(page.locator(".nav__items [aria-current]")).toHaveAttribute(
+    "href",
+    "/contact",
+  );
+  await expect(page.locator(".greeting")).toHaveCount(0);
+});
+
+test("Work and the card move together without resizing the background", async ({
+  page,
+}) => {
+  await openPage(page, "/about");
+  const pixels = page.locator(".bg-pixels");
+  await expect(pixels).toHaveCSS("width", "1400px");
+  await expect(page.locator(".card")).toHaveAttribute("data-bg-ready", "1");
+  await page.mouse.click(500, 300);
+  await expect
+    .poll(() =>
+      pixels.evaluate((canvas) => {
+        if (!(canvas instanceof HTMLCanvasElement))
+          throw new Error("Missing canvas");
+        const region = canvas
+          .getContext("2d")
+          ?.getImageData(360, 160, 240, 240);
+        return region?.data.some((value) => value !== 0);
+      }),
+    )
+    .toBe(true);
+  await page.getByRole("button", { name: /Work/ }).click();
+  await page.waitForFunction(() => {
+    const panel = document
+      .querySelector("#work-panel")
+      ?.getBoundingClientRect();
+    const card = document.querySelector(".card")?.getBoundingClientRect();
+    return (
+      panel &&
+      card &&
+      panel.left > 970 &&
+      panel.left < 1410 &&
+      Math.abs(panel.left - card.right) < 1
+    );
+  });
+  await expect(page.locator(".card")).toHaveCSS("right", "480px");
+  await expect(pixels).toHaveCSS("width", "1400px");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#work-panel")).toBeHidden();
+  await expect(page.locator(".card")).toHaveCSS("right", "20px");
+});
+
+test.describe("mobile focus", () => {
+  test.use({ viewport: phone, hasTouch: true });
+  test("opening Work focuses close and Escape returns focus to Menu", async ({
+    page,
+  }) => {
+    await openPage(page, "/about");
+    const menu = page.getByRole("button", { name: "Menu" });
+    await menu.tap();
+    await page.getByRole("button", { name: /Work/ }).tap();
+    await expect(
+      page.getByRole("button", { name: "Workを閉じる" }),
+    ).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+  });
+});

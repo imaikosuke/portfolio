@@ -42,6 +42,23 @@ TypeScript ファイルには型情報を使った ESLint ルールを適用し�
 
 ローカルの依存関係をインストールすると Lefthook が pre-commit フックを登録します。コミット時は未ステージの変更を含むプロジェクト全体に `pnpm verify` が走ります。自動修正や再ステージは行いません。フックの再登録には `pnpm exec lefthook install`、手動実行には `pnpm exec lefthook run pre-commit --force` を使います。
 
+### ブラウザで表示と操作を検査する
+
+[Playwright](playwright.config.ts) で本番ビルドを検査します。初回とPlaywrightの更新時は `pnpm exec playwright install --only-shell chromium` でブラウザを用意します。
+
+```sh
+pnpm build
+pnpm test:e2e
+```
+
+テストは `dist/` を `127.0.0.1:4329` で一時的に配信します。ソースを編集したら再ビルドしてください。基準画像の環境は Apple Silicon の macOS 26 とロックファイルで固定した Chromium です。別環境ではフォントや描画の差が出ることがあります。
+
+- [表示](tests/visual.spec.ts) は時刻とWorkのプレビュー画像を固定し、動きを減らす設定で撮影します。3ページを縦横のスマホとPCで比較し、メニュー、Work、Healthの展開も確認します。画像比較から除外するのはリングの描画領域だけです。
+- [画面幅の境界](tests/layout.spec.ts)、[タッチとキーボード操作](tests/input.spec.ts)、[動きを有効にした初回表示とページ遷移](tests/motion.spec.ts) は別途検査します。リングの回転は操作前後の画像を比較します。
+- 失敗時は `test-results/` のスクリーンショットとトレースを確認します。画像不一致なら `*-expected.png`、`*-actual.png`、`*-diff.png` が残ります。操作の再生には `pnpm exec playwright show-trace test-results/<テスト名>/trace.zip` を使います。
+
+意図したデザイン変更に限り、対象を絞って基準画像を更新します。例えば `pnpm test:e2e visual --grep '390×844' --update-snapshots=changed` を実行し、[基準画像](tests/snapshots/) の差分を確認してから通常の `pnpm test:e2e` を再実行します。CSSの整理中は基準画像を維持します。
+
 ## ビルドと公開
 
 ### 公開前の確認
@@ -49,6 +66,7 @@ TypeScript ファイルには型情報を使った ESLint ルールを適用し�
 ```sh
 pnpm verify
 pnpm build
+pnpm test:e2e
 pnpm deploy:check
 ```
 
@@ -66,7 +84,7 @@ pnpm deploy:preview
 
 ### 本番デプロイ
 
-[GitHub Actions のワークフロー](.github/workflows/continuous-integration.yml) がすべてのブランチへの push で検査、ビルド、ドライランを実行します。`main` のみ、別ジョブが同じ実行の成果物を取得し、`pnpm deploy:production` で再ビルドせずに公開します。再デプロイする場合は GitHub の **Actions → Continuous Integration → Run workflow** で `main` を選択します。
+[GitHub Actions のワークフロー](.github/workflows/continuous-integration.yml) がすべてのブランチへの push で検査、ビルド、ドライランを実行します。macOS のジョブで同じビルドの `dist/` をブラウザ検査し、失敗時は `browser-test-results` を7日間保存します。検査に合格した `main` のみ、別ジョブが同じ実行の成果物を取得し、`pnpm deploy:production` で再ビルドせずに公開します。再デプロイする場合は GitHub の **Actions → Continuous Integration → Run workflow** で `main` を選択します。
 
 GitHub の `Production` 環境はデプロイ元を `main` に限定しています。以下の値は本番デプロイのステップだけに渡します。
 
