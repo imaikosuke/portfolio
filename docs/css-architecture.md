@@ -8,7 +8,7 @@
 
 調査時点は `2d40003`。全3ページが [SiteLayout](../src/layouts/SiteLayout.astro) と [ComingSoon](../src/components/ComingSoon.astro) を使用している。
 
-- [global.css](../src/styles/global.css) は1,119行、[bento.css](../src/styles/bento.css) は63行。ほかに11個のAstroコンポーネントに計931行のスタイルがある。空行を含み、`<style>` タグは除く。未接続のコンポーネントも含むソースの規模。
+- 調査時は [global.css](../src/styles/global.css) が1,119行、旧 `bento.css` が63行。ほかに11個のAstroコンポーネントに計931行のスタイルがあった。空行を含み、`<style>` タグは除く。未接続のコンポーネントも含むソースの規模。
 - 例えば吹き出しの余白は通常、狭幅、横長で定義が分散している。表示するメッセージはHealthの `aria-expanded`、Workの `inert`、レイアウト内の兄弟順に依存する。余白の変更だけなら、この条件を読む必要がない配置にしたい。
 - 既存の `dist/` では3ページ共通の外部CSSが24,435バイト（gzip 6,345バイト）。各HTML内のフォント用スタイルは245個の `@font-face` を含み、各190,937バイト（単体gzip 62,281バイト）。圧縮値はローカルでの試算で、実際の転送量や遅延は未測定。着手時のビルドで再計測する。
 - 調査時点のCIでは `pnpm verify` による静的検査を実施していた。Phase 1でブラウザ検査を追加した。
@@ -55,6 +55,12 @@
 アイコンの外観は [DesktopIcons](../src/components/desktop/DesktopIcons.astro) に、親の配置とスクリプトが生成するプレビューは同部品から読み込む [desktop-stage.css](../src/components/desktop/desktop-stage.css) に移した。再利用時は `[data-home-stage]` 内の `.stage__origin` にDesktopIconsを置き、`mountDesktop()` を呼ぶ。スクロール領域直下の3Dキャラクターの寸法は [CharacterStage](../src/components/character/CharacterStage.astro) が持つ。
 
 `global.css` は1,119行から760行に、3ページ共通の外部CSSは24,435バイトから19,972バイトに減少した。ローカルのgzip圧縮レベル9で6,345バイトから5,278バイトになった。Phase 1の基準画像13枚に差分はなく、全20テストが通過した。別途、一時ページで未接続の部品を再利用し、幅390pxと1440pxでアイコンとキャラクターの寸法、プレビューの表示と非表示を確認した。
+
+### Phase 3 の検証記録
+
+[ComingSoon](../src/components/ComingSoon.astro) の `<style>` に旧 `bento.css` を移した。外部の祖先である `.page-home` と `[data-home-intro]` だけを `:global(...)` で参照する。レイアウト共通の `main` と `.soon main` は `global.css` に残した。
+
+[余白の検査](../tests/layout.spec.ts) で3ページ各8サイズの計算値が移行前後で一致した。例えば844×390では左右の内側余白は全ページ22px、下マージンはホームが159.3px、AboutとContactが42pxになる。[初回表示の検査](../tests/motion.spec.ts) では署名の描画中に見出しが隠れ、演出後に元の位置で表示されることを確認した。全23テストが通過し、基準画像13枚の差分はゼロ。スコープ属性の追加に伴い、共通の外部CSSはgzip圧縮レベル9で5,278バイトから5,294バイトになった。
 
 ### 移行中に維持する挙動
 

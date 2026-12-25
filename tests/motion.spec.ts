@@ -22,11 +22,17 @@ test("home animates the character, greeting and signature in order; client navig
   });
   await openPage(page);
   const root = page.locator("html");
+  const heading = page.locator("main h1");
   await expect(root).toHaveAttribute("data-home-intro", "writing");
+  await expect(heading).toHaveCSS("visibility", "hidden");
+  await expect(heading).toHaveCSS("opacity", "0");
   await expect(page.locator(".signature")).toBeVisible();
   await expect(page.locator("header")).toBeHidden();
   await expectMessage(page, "greeting");
   await expect(root).not.toHaveAttribute("data-home-intro");
+  await expect(heading).toBeVisible();
+  await expect(heading).toHaveCSS("opacity", "1");
+  await expect(heading).toHaveCSS("transform", "none");
   await expect(page.locator("header")).toBeVisible();
   await expect(page.locator(".signature")).toHaveCSS("width", "116px");
   const phases = () =>

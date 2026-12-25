@@ -1,6 +1,34 @@
 import { test, expect } from "@playwright/test";
 import { openPage } from "./site";
 
+// On Home the space for the character survives the short-landscape padding change.
+const comingSoonLayouts = [
+  { width: 390, height: 844, padding: 12, homeMargin: 183.1 },
+  { width: 760, height: 600, padding: 42, homeMargin: 212 },
+  { width: 761, height: 600, padding: 22, homeMargin: 198.59 },
+  { width: 844, height: 390, padding: 22, homeMargin: 159.3 },
+  { width: 940, height: 601, padding: 18, homeMargin: 216.27 },
+  { width: 941, height: 601, padding: 22, homeMargin: 42 },
+  { width: 1160, height: 1200, padding: 18, homeMargin: 274.4 },
+  { width: 1161, height: 1200, padding: 22, homeMargin: 42 },
+];
+
+for (const path of ["/", "/about", "/contact"]) {
+  test(`ComingSoon spacing on ${path}`, async ({ page }) => {
+    await openPage(page, path);
+    const main = page.getByRole("main");
+    for (const { width, height, padding, homeMargin } of comingSoonLayouts) {
+      await page.setViewportSize({ width, height });
+      const size = `${width}×${height}`;
+      await expect(main, size).toHaveCSS("padding", `12px ${padding}px 14px`);
+      await expect(main, size).toHaveCSS(
+        "margin-bottom",
+        path === "/" ? `${homeMargin}px` : "42px",
+      );
+    }
+  });
+}
+
 test("phone spacing and navigation switch at their own boundaries", async ({
   page,
 }) => {
