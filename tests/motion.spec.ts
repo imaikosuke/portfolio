@@ -58,6 +58,35 @@ test("home animates the character, greeting and signature in order; client navig
     (phase) => "data-home-intro-" + phase,
   );
   expect(await phases()).toEqual(intro);
+  await page.locator('.nav__items a[href="/"]').click();
+  await expect(page.locator("header")).toHaveAttribute("data-nav-ready", "1");
+  const stayed = await page.evaluate(async () => {
+    const until = performance.now() + 1000;
+    while (performance.now() < until) {
+      const image = document.querySelector(".greeting img");
+      const bubble = document.querySelector(".bubble-wrap");
+      if (!(image instanceof HTMLElement) || !(bubble instanceof HTMLElement))
+        return false;
+      const imageStyle = getComputedStyle(image);
+      const bubbleStyle = getComputedStyle(bubble);
+      if (
+        imageStyle.transform !== "none" ||
+        imageStyle.visibility === "hidden" ||
+        bubbleStyle.visibility === "hidden" ||
+        bubbleStyle.transform !== "none" ||
+        document.documentElement.dataset.homeGreeting
+      )
+        return false;
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    }
+    return true;
+  });
+  expect(stayed).toBe(true);
+  expect(await phases()).toEqual(intro);
   for (const path of ["/about", "/contact", "/"]) {
     await page.locator(`.nav__items a[href="${path}"]`).click();
     await expect(page.locator(".nav__items [aria-current]")).toHaveAttribute(

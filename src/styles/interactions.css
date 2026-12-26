@@ -24,13 +24,14 @@
   visibility: hidden;
 }
 
-/* Keep the outgoing character and message animations available on every route. */
+/* Keep the outgoing character and message animations available on every route.
+   data-home-stay means the character was already on Home, so it stays still. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-astro-transition] .greeting img {
+  html:not([data-home-stay]) [data-astro-transition] .greeting img {
     view-transition-name: home-character;
   }
 
-  [data-astro-transition] .bubble-wrap {
+  html:not([data-home-stay]) [data-astro-transition] .bubble-wrap {
     view-transition-name: home-bubble;
   }
 

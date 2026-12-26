@@ -67,19 +67,57 @@ async function settleSignature(signature: SVGSVGElement) {
   ).finished;
 }
 
+let greetingVisible = false;
+
+function isHome(url: URL) {
+  return (url.pathname.replace(/\/$/, "") || "/") === "/";
+}
+
+function transitionUrl(event: Event, key: "from" | "to") {
+  if (!(key in event)) return;
+  const value: unknown = Reflect.get(event, key);
+  return value instanceof URL ? value : undefined;
+}
+
+// Home → Home still swaps the page. Keep the character out of that transition.
+function markHomeStay(event: Event) {
+  const from = transitionUrl(event, "from");
+  const to = transitionUrl(event, "to");
+  if (from && to && isHome(from) && isHome(to)) root.dataset.homeStay = "";
+  else delete root.dataset.homeStay;
+}
+
+const homeStay = new AbortController();
+document.addEventListener("astro:before-preparation", markHomeStay, {
+  signal: homeStay.signal,
+});
+document.addEventListener("astro:before-swap", markHomeStay, {
+  signal: homeStay.signal,
+});
+
 export function prepareHomeGreeting() {
-  if (!document.querySelector(".greeting")) {
+  const greeting = document.querySelector(".greeting");
+  const staying = Boolean(greeting) && greetingVisible;
+  greetingVisible = Boolean(greeting);
+  if (!greeting) {
     delete root.dataset.homeGreeting;
+    delete root.dataset.homeStay;
     return;
   }
   if (root.dataset.homeIntro === "pending") return;
-  if (!motionAllowed()) return;
+  if (staying) root.dataset.homeStay = "";
+  else delete root.dataset.homeStay;
+  if (staying || !motionAllowed()) {
+    delete root.dataset.homeGreeting;
+    return;
+  }
   root.dataset.homeGreeting = "pending";
 }
 
 export async function mountHomeIntro() {
   const image = document.querySelector<HTMLImageElement>(".greeting img");
   const bubble = document.querySelector<HTMLElement>(".bubble-wrap");
+  greetingVisible = Boolean(image);
   if (root.dataset.homeIntro === "pending") {
     const signature = document.querySelector<SVGSVGElement>(".signature");
     if (!image || !bubble || !signature) {
