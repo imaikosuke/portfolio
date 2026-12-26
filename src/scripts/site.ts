@@ -57,47 +57,39 @@ function mountNav() {
     string,
     { panel: HTMLElement; toggle: HTMLButtonElement; content: HTMLElement }
   >();
-  let active: { panel: HTMLElement; toggle: HTMLButtonElement } | undefined;
-
-  const hidePanel = (restoreFocus: boolean) => {
-    if (!active) return;
-    const { panel, toggle } = active;
-    active = undefined;
-    bar.classList.remove("is-hidden");
-    toggle.ariaExpanded = "false";
-    panel.inert = true;
-    if (restoreFocus) {
-      const target = isCompact() ? burger : toggle;
-      target.focus({ preventScroll: true });
-    }
-  };
-
-  const closePanel = (restoreFocus = true) => {
-    if (!active) return;
-    const url = new URL(location.href);
-    url.hash = "";
-    history.replaceState(history.state, "", url);
-    hidePanel(restoreFocus);
-  };
-
   const syncPanel = (focus: boolean) => {
-    const next = panels.get(location.hash);
-    if (active === next) return;
-    hidePanel(focus && !next);
-    if (!next) return;
-    closeMenu();
-    active = next;
-    const { panel, toggle, content } = next;
-    toggle.ariaExpanded = "true";
-    panel.inert = false;
-    if (document.documentElement.dataset.directAbout === undefined)
-      panel.classList.add("is-revealed");
-    content.scrollTop = 0;
-    const target = desktop.matches
-      ? toggle
-      : (panel.querySelector("button") ?? (isCompact() ? burger : toggle));
-    if (focus || (!desktop.matches && panel.id === "work-panel"))
-      target.focus({ preventScroll: true });
+    const names = location.hash.slice(1).split("+");
+    let target: HTMLElement | undefined;
+    for (const [name, { panel, toggle, content }] of panels) {
+      const open = names.includes(name);
+      if (panel.inert === !open) continue;
+      toggle.ariaExpanded = String(open);
+      panel.inert = !open;
+      bar.classList.remove("is-hidden");
+      if (focus) target = isCompact() ? burger : toggle;
+      if (!open) continue;
+      closeMenu();
+      if (document.documentElement.dataset.directAbout === undefined)
+        panel.classList.add("is-revealed");
+      content.scrollTop = 0;
+      if (!desktop.matches && name === "work")
+        target = panel.querySelector("button") ?? target;
+    }
+    target?.focus({ preventScroll: true });
+  };
+
+  const openPanels = () =>
+    [...panels].filter(([, { panel }]) => !panel.inert).map(([name]) => name);
+
+  const closePanel = (name?: string, restoreFocus = true) => {
+    const url = new URL(location.href);
+    url.hash = name
+      ? openPanels()
+          .filter((key) => key !== name)
+          .join("+")
+      : "";
+    history.replaceState(history.state, "", url);
+    syncPanel(restoreFocus);
   };
 
   for (const toggle of toggles) {
@@ -106,8 +98,8 @@ function mountNav() {
     );
     const content = panel?.querySelector<HTMLElement>(".panel-content");
     if (!panel || !content) continue;
-    const hash = "#" + panel.id.replace(/-panel$/, "");
-    panels.set(hash, { panel, toggle, content });
+    const name = panel.id.replace(/-panel$/, "");
+    panels.set(name, { panel, toggle, content });
 
     if (panel.id === "work-panel") {
       bindPanelSheet(
@@ -115,7 +107,7 @@ function mountNav() {
         content,
         desktop,
         () => {
-          if (active?.panel === panel) closePanel();
+          if (!panel.inert) closePanel(name);
         },
         signal,
       );
@@ -162,12 +154,12 @@ function mountNav() {
       "click",
       () => {
         closeMenu();
-        if (active?.panel === panel) {
-          closePanel();
+        if (!panel.inert) {
+          closePanel(name);
           return;
         }
         // Astro handles same-page fragments without replacing the document.
-        navigate(hash)
+        navigate("#" + [...openPanels(), name].sort().join("+"))
           .then(() => {
             if (!signal.aborted) syncPanel(true);
           })
@@ -194,22 +186,24 @@ function mountNav() {
   document.addEventListener(
     "click",
     (event) => {
-      if (!(event.target instanceof Element)) return;
+      const { target } = event;
+      if (!(target instanceof Element)) return;
+      const visible = [...panels.values()].filter(({ panel }) => !panel.inert);
       if (
-        active &&
-        !active.panel.contains(event.target) &&
-        !event.target.closest(".nav__item[aria-controls]")
+        visible.length &&
+        !visible.some(({ panel }) => panel.contains(target)) &&
+        !target.closest(".nav__item[aria-controls]")
       ) {
-        const link = event.target.closest("a[href]");
+        const link = target.closest("a[href]");
         if (link?.getAttribute("href") === "/" && location.pathname === "/") {
           event.preventDefault();
-          closePanel(false);
+          closePanel(undefined, false);
         } else if (desktop.matches && (!link || !nav.contains(link))) {
-          closePanel(false);
+          closePanel(undefined, false);
         }
       }
       if (!nav.classList.contains("is-open")) return;
-      if (event.target.closest(".nav__burger")) return;
+      if (target.closest(".nav__burger")) return;
       closeMenu();
     },
     { capture: true, signal },
@@ -217,7 +211,9 @@ function mountNav() {
   document.addEventListener(
     "keydown",
     (event) => {
-      if (event.key === "Escape") closePanel();
+      if (event.key !== "Escape") return;
+      const name = openPanels().at(-1);
+      if (name) closePanel(name);
     },
     { signal },
   );

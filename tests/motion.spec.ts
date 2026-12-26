@@ -141,7 +141,7 @@ test("RollText follows pointer hover and keyboard focus on the parent control", 
   await expect(about.locator(firstLetter)).toHaveCSS("transform", "none");
 });
 
-test("About opens on the left without navigating and switches to Work", async ({
+test("About and Work open independently on opposite sides", async ({
   page,
 }) => {
   await openPage(page, "/contact");
@@ -154,12 +154,23 @@ test("About opens on the left without navigating and switches to Work", async ({
   await expect(panel).toBeInViewport({ ratio: 1 });
   await expect(card).toHaveCSS("left", "480px");
   await expect(panel).toContainText("@imaikosuke");
-  await page.getByRole("button", { name: /Work/ }).click();
-  await expect(page).toHaveURL("/contact#work");
-  await expect(about).toHaveAttribute("aria-expanded", "false");
-  await expect(panel).toBeHidden();
-  await expect(card).toHaveCSS("left", "20px");
+  const work = page.getByRole("button", { name: /Work/ });
+  await work.click();
+  await expect(page).toHaveURL("/contact#about+work");
+  await expect(about).toHaveAttribute("aria-expanded", "true");
+  await expect(work).toHaveAttribute("aria-expanded", "true");
+  await expect(panel).toBeVisible();
+  await expect(card).toHaveCSS("left", "480px");
   await expect(card).toHaveCSS("right", "480px");
+  await about.click();
+  await expect(page).toHaveURL("/contact#work");
+  await expect(panel).toBeHidden();
+  await expect(page.locator("#work-panel")).toBeVisible();
+  await about.click();
+  await expect(page).toHaveURL("/contact#about+work");
+  await work.click();
+  await expect(page).toHaveURL("/contact#about");
+  await expect(panel).toBeVisible();
 });
 
 test("shared panel URLs survive reload and browser history", async ({
@@ -171,18 +182,23 @@ test("shared panel URLs survive reload and browser history", async ({
   await expect(about).toBeVisible();
   await expect(page.locator("header")).toBeVisible();
   await page.getByRole("button", { name: /Work/ }).click();
-  await expect(page).toHaveURL("/#work");
+  await expect(page).toHaveURL("/#about+work");
   await page.reload();
+  await expect(about).toBeVisible();
   await expect(work).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL("/#about");
   await expect(about).toBeVisible();
+  await expect(work).toBeHidden();
   await page.goForward();
-  await expect(page).toHaveURL("/#work");
+  await expect(page).toHaveURL("/#about+work");
   await expect(work).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/#about");
   await expect(work).toBeHidden();
+  await expect(about).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL("/");
 });
 
 test("browser history restores panels across page navigation", async ({
@@ -350,11 +366,13 @@ test.describe("mobile focus", () => {
     await expect(bar).toHaveCSS("translate", "none");
     await page.getByRole("button", { name: "Menu" }).tap();
     await page.getByRole("button", { name: /Work/ }).tap();
-    await expect(page).toHaveURL("/#work");
-    await expect(page.locator("#about-panel")).toBeHidden();
-    await expect(
-      page.getByRole("button", { name: "Workを閉じる" }),
-    ).toBeFocused();
+    await expect(page).toHaveURL("/#about+work");
+    await expect(page.locator("#about-panel")).toBeVisible();
+    const close = page.getByRole("button", { name: "Workを閉じる" });
+    await expect(close).toBeFocused();
+    await close.tap();
+    await expect(page).toHaveURL("/#about");
+    await expect(content).toHaveJSProperty("scrollTop", 150);
   });
 
   test("opening Work focuses close and Escape returns focus to Menu", async ({

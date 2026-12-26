@@ -79,6 +79,20 @@ test("phone spacing and navigation switch at their own boundaries", async ({
   }
 });
 
+test("the header fits between both panels at the desktop breakpoint", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await openPage(page, "/#about+work");
+  const header = page.locator("header");
+  await expect(header.getByRole("button", { name: /Work/ })).toBeInViewport();
+  await expect(header.getByRole("link", { name: /Contact/ })).toBeInViewport();
+  await expect(header.getByRole("link", { name: /Blog/ })).toBeInViewport();
+  expect(await header.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
+    await header.evaluate((el) => el.clientWidth),
+  );
+});
+
 test("Work switches between a sheet and a side panel and resizes the nav container", async ({
   page,
 }) => {
