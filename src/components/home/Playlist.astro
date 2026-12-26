@@ -6,7 +6,7 @@ if (!first) throw new Error("Playlist requires at least one track");
 ---
 
 <music-player class="tile playlist">
-  <img class="wash" src={first.cover} alt="" />
+  <img class="wash" width="152" height="172" src={first.cover} alt="" />
   <h2 class="tile-heading">
     <Icon name="playlist" /> Playlist
     <button
@@ -130,9 +130,7 @@ if (!first) throw new Error("Playlist requires at least one track");
     />
   </audio>
 </music-player>
-<script>
-  import "../../scripts/music-player";
-</script>
+<script src="../../scripts/music-player.ts"></script>
 <style>
   .playlist {
     grid-area: playlist;

@@ -5,7 +5,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import { site } from "../data/site";
 ---
 
-<SiteLayout title={site.title} page="home">
+<SiteLayout title={site.title} description={site.description} page="home">
   <ComingSoon />
   <HomeGreeting slot="overlay" />
 </SiteLayout>

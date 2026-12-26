@@ -1,6 +1,6 @@
 import { decodeXML } from "entities";
 import { ELEMENT_NODE } from "ultrahtml";
-import { querySelector, querySelectorAll } from "ultrahtml/selector";
+import { querySelectorAll } from "ultrahtml/selector";
 import snapshot from "./blog-snapshot.json";
 import { fetchDocument, fetchOgImage } from "./document";
 import { site } from "./site";
@@ -25,7 +25,7 @@ export async function latestPosts() {
     return await Promise.all(
       posts.map(async (item) => {
         const read = (tag: string) => {
-          const element = querySelector(item, tag);
+          const element = querySelectorAll(item, tag)[0];
           const node =
             element?.type === ELEMENT_NODE ? element.children[0] : undefined;
           if (!node || typeof node.value !== "string")

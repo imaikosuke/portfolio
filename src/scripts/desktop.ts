@@ -22,10 +22,24 @@ export function mountDesktop(root: ParentNode = document) {
     );
   };
   fit();
-  addEventListener("resize", fit);
+  const events = new AbortController();
+  const { signal } = events;
+  document.addEventListener(
+    "astro:before-swap",
+    () => {
+      events.abort();
+      clearTimeout(showTimer);
+      clearTimeout(hideTimer);
+    },
+    { once: true },
+  );
+  addEventListener("resize", fit, { signal });
 
-  const clearSel = () =>
-    files.forEach((file) => file.classList.remove("is-selected"));
+  const clearSel = () => {
+    files.forEach((file) => {
+      file.classList.remove("is-selected");
+    });
+  };
   const open = (file: HTMLAnchorElement) => {
     if (file.target === "_blank") window.open(file.href, "_blank", "noopener");
     else location.href = file.href;
@@ -34,7 +48,9 @@ export function mountDesktop(root: ParentNode = document) {
 
   let lastPointer = "mouse";
   files.forEach((file) => {
-    file.addEventListener("dragstart", (event) => event.preventDefault());
+    file.addEventListener("dragstart", (event) => {
+      event.preventDefault();
+    });
     file.addEventListener("pointerdown", (event) => {
       lastPointer = event.pointerType;
     });
@@ -137,10 +153,14 @@ export function mountDesktop(root: ParentNode = document) {
     });
   });
 
-  document.addEventListener("pointerdown", (event) => {
-    if (!(event.target instanceof Element) || !event.target.closest(".file"))
-      clearSel();
-  });
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest(".file"))
+        clearSel();
+    },
+    { signal },
+  );
 
   const ql = document.createElement("div");
   ql.className = "ql";
@@ -181,9 +201,9 @@ export function mountDesktop(root: ParentNode = document) {
     }
     x = clamp(x, 8, stage.clientWidth - width - 8);
     y = clamp(y, 8, stage.clientHeight - height - 8);
-    ql.style.left = `${x}px`;
-    ql.style.top = `${y}px`;
-    ql.style.transformOrigin = `${icon.left + icon.width / 2 - stageRect.left - x}px ${below ? 0 : height}px`;
+    ql.style.left = `${String(x)}px`;
+    ql.style.top = `${String(y)}px`;
+    ql.style.transformOrigin = `${String(icon.left + icon.width / 2 - stageRect.left - x)}px ${String(below ? 0 : height)}px`;
   };
 
   const show = (file: HTMLAnchorElement) => {
@@ -207,7 +227,9 @@ export function mountDesktop(root: ParentNode = document) {
     clearTimeout(showTimer);
     clearTimeout(hideTimer);
     hideTimer = window.setTimeout(
-      () => ql.classList.remove("is-on"),
+      () => {
+        ql.classList.remove("is-on");
+      },
       now ? 0 : 120,
     );
   };
@@ -216,7 +238,9 @@ export function mountDesktop(root: ParentNode = document) {
     file.addEventListener("pointerenter", (event) => {
       if (event.pointerType === "mouse") {
         clearTimeout(showTimer);
-        showTimer = window.setTimeout(() => show(file), 350);
+        showTimer = window.setTimeout(() => {
+          show(file);
+        }, 350);
       }
     });
     file.addEventListener("pointerleave", (event) => {
@@ -231,28 +255,39 @@ export function mountDesktop(root: ParentNode = document) {
     });
   });
 
-  document.addEventListener("pointerdown", (event) => {
-    if (
-      !(event.target instanceof Element) ||
-      !event.target.closest(".logos .file")
-    )
-      hide(true);
-  });
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (
+        !(event.target instanceof Element) ||
+        !event.target.closest(".logos .file")
+      )
+        hide(true);
+    },
+    { signal },
+  );
 
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") return hide(true);
-    if (
-      event.key !== " " ||
-      (event.target instanceof Element &&
-        event.target.closest("input, textarea, button"))
-    )
-      return;
-    const selected =
-      files.find((file) => file.classList.contains("is-selected")) ||
-      document.activeElement?.closest(".logos .file");
-    if (!(selected instanceof HTMLAnchorElement)) return;
-    event.preventDefault();
-    if (ql.classList.contains("is-on") && current === selected) hide(true);
-    else show(selected);
-  });
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape") {
+        hide(true);
+        return;
+      }
+      if (
+        event.key !== " " ||
+        (event.target instanceof Element &&
+          event.target.closest("input, textarea, button"))
+      )
+        return;
+      const selected =
+        files.find((file) => file.classList.contains("is-selected")) ||
+        document.activeElement?.closest(".logos .file");
+      if (!(selected instanceof HTMLAnchorElement)) return;
+      event.preventDefault();
+      if (ql.classList.contains("is-on") && current === selected) hide(true);
+      else show(selected);
+    },
+    { signal },
+  );
 }

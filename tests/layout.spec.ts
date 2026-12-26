@@ -19,11 +19,14 @@ for (const path of ["/", "/about", "/contact"]) {
     const main = page.getByRole("main");
     for (const { width, height, padding, homeMargin } of comingSoonLayouts) {
       await page.setViewportSize({ width, height });
-      const size = `${width}×${height}`;
-      await expect(main, size).toHaveCSS("padding", `12px ${padding}px 14px`);
+      const size = `${String(width)}×${String(height)}`;
+      await expect(main, size).toHaveCSS(
+        "padding",
+        `12px ${String(padding)}px 14px`,
+      );
       await expect(main, size).toHaveCSS(
         "margin-bottom",
-        path === "/" ? `${homeMargin}px` : "42px",
+        path === "/" ? `${String(homeMargin)}px` : "42px",
       );
     }
   });

@@ -177,8 +177,18 @@ export function mountBackground(card: HTMLElement) {
     }
   };
 
+  const events = new AbortController();
+  const { signal } = events;
+  document.addEventListener(
+    "astro:before-swap",
+    () => {
+      events.abort();
+      cancelAnimationFrame(raf);
+    },
+    { once: true },
+  );
   fit();
-  addEventListener("resize", fit);
+  addEventListener("resize", fit, { signal });
 
   addEventListener(
     "pointermove",
@@ -190,16 +200,20 @@ export function mountBackground(card: HTMLElement) {
       lastMove = performance.now();
       if (!raf) raf = requestAnimationFrame(frame);
     },
-    { passive: true },
+    { passive: true, signal },
   );
 
-  addEventListener("pointerdown", (event) => {
-    if (event.pointerType === "touch" || event.button) return;
-    const rect = pixels.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    pulses.push({ x, y, t0: performance.now(), seed: Math.random() * 99 });
-    blobs.push({ x, y, vx: 0, vy: 0, r: 60, l: 0.8 });
-    if (!raf) raf = requestAnimationFrame(frame);
-  });
+  addEventListener(
+    "pointerdown",
+    (event) => {
+      if (event.pointerType === "touch" || event.button) return;
+      const rect = pixels.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      pulses.push({ x, y, t0: performance.now(), seed: Math.random() * 99 });
+      blobs.push({ x, y, vx: 0, vy: 0, r: 60, l: 0.8 });
+      if (!raf) raf = requestAnimationFrame(frame);
+    },
+    { signal },
+  );
 }

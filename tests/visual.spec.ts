@@ -10,7 +10,7 @@ for (const viewport of [
   { width: 844, height: 390 },
   { width: 1440, height: 900 },
 ]) {
-  test.describe(`${viewport.width}×${viewport.height}`, () => {
+  test.describe(`${String(viewport.width)}×${String(viewport.height)}`, () => {
     test.use({ viewport, hasTouch: viewport.width < 1024 });
     for (const path of ["/", "/about", "/contact"]) {
       test(path, async ({ page }) => {
@@ -26,7 +26,7 @@ for (const viewport of [
           await expectMessage(page, "greeting");
         }
         await expect(page).toHaveScreenshot(
-          `${path.slice(1) || "home"}-${viewport.width}.png`,
+          `${path.slice(1) || "home"}-${String(viewport.width)}.png`,
         );
       });
     }
@@ -40,7 +40,7 @@ test("Work previews hide the previous image until the next one decodes", async (
     route.fulfill({ path: "public/work/dmm.webp" }),
   );
   // Hold the second response so the stale-image check is independent of network speed.
-  const second = Promise.withResolvers<void>();
+  const second = Promise.withResolvers<undefined>();
   await page.route("**/work/monopo.webp", async (route) => {
     await second.promise;
     await route.fulfill({ path: "public/work/monopo.webp" });
@@ -60,7 +60,7 @@ test("Work previews hide the previous image until the next one decodes", async (
     ]);
     await expect(preview).toHaveCSS("opacity", "0");
   } finally {
-    second.resolve();
+    second.resolve(undefined);
   }
   await expect(preview).toHaveText("monopo.co.jp");
   await expect(preview).toHaveCSS("opacity", "1");

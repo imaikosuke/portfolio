@@ -3,7 +3,9 @@ export function observeDesktop(
   signal: AbortSignal,
 ) {
   const desktop = matchMedia("(min-width: 1024px)");
-  const update = () => onChange(desktop.matches);
+  const update = () => {
+    onChange(desktop.matches);
+  };
   desktop.addEventListener("change", update, { signal });
   update();
   return desktop;

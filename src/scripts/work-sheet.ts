@@ -42,7 +42,7 @@ export function bindWorkSheet(
     if (distance < 5 && !offset) return;
     offset = Math.max(0, distance);
     panel.classList.add("is-dragging");
-    panel.style.setProperty("--drag-offset", `${offset}px`);
+    panel.style.setProperty("--drag-offset", `${String(offset)}px`);
     backdrop.style.opacity = String(
       Math.max(0, 1 - offset / panel.clientHeight),
     );
@@ -98,7 +98,10 @@ export function bindWorkSheet(
     "touchstart",
     (event) => {
       const touch = event.touches[0];
-      if (event.touches.length !== 1 || !touch) return reset();
+      if (event.touches.length !== 1 || !touch) {
+        reset();
+        return;
+      }
       start(event.target, touch.clientY);
     },
     { passive: true, signal },
@@ -108,7 +111,10 @@ export function bindWorkSheet(
     (event) => {
       const touch = event.touches[0];
       if (!touch || startY === undefined) return;
-      if (!event.cancelable) return reset();
+      if (!event.cancelable) {
+        reset();
+        return;
+      }
       move(touch.clientY);
       if (offset) event.preventDefault();
     },

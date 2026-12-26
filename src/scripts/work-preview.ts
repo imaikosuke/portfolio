@@ -35,7 +35,7 @@ export function bindWorkPreview(
           margin,
           Math.min(center, panel.clientHeight - margin),
         );
-        preview.style.top = `${top}px`;
+        preview.style.top = `${String(top)}px`;
         preview.classList.add("is-visible");
       })
       .catch(() => {

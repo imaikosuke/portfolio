@@ -10,13 +10,13 @@ async function playGreeting(
   setPhase: (phase: "entering" | "greeting") => void,
 ) {
   await image.decode();
-  if (!image.isConnected) return false;
+  if (!document.contains(image)) return false;
   setPhase("entering");
   await image.animate(
     [{ transform: "translate(-100%, 100%)" }, { transform: "none" }],
     { duration: 850, easing: "cubic-bezier(.37, 0, .14, 1)" },
   ).finished;
-  if (!image.isConnected) return false;
+  if (!document.contains(image)) return false;
 
   setPhase("greeting");
   await bubble.animate(
@@ -26,7 +26,7 @@ async function playGreeting(
     ],
     { duration: 320, easing: "cubic-bezier(.34, 1.56, .64, 1)" },
   ).finished;
-  return image.isConnected;
+  return document.contains(image);
 }
 
 async function writeSignature(signature: SVGSVGElement) {
@@ -57,7 +57,7 @@ async function moveToHeader(signature: SVGSVGElement) {
   const dock = () => {
     root.dataset.homeIntro = "moving";
   };
-  if (document.startViewTransition) {
+  if ("startViewTransition" in document) {
     signature.style.viewTransitionName = "signature";
     const transition = document.startViewTransition(dock);
     await transition.finished;
@@ -72,7 +72,7 @@ async function moveToHeader(signature: SVGSVGElement) {
     [
       {
         transformOrigin: "top left",
-        transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${from.width / to.width})`,
+        transform: `translate(${String(from.x - to.x)}px, ${String(from.y - to.y)}px) scale(${String(from.width / to.width)})`,
       },
       { transformOrigin: "top left", transform: "none" },
     ],
@@ -104,12 +104,14 @@ export async function mountHomeIntro() {
       const greeted = await playGreeting(image, bubble, (phase) => {
         root.dataset.homeIntro = phase;
       });
-      if (!greeted || !signature.isConnected) return;
+      if (!greeted || !document.contains(signature)) return;
 
       root.dataset.homeIntro = "writing";
       await writeSignature(signature);
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      if (signature.isConnected) await moveToHeader(signature);
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 600);
+      });
+      if (document.contains(signature)) await moveToHeader(signature);
     } finally {
       delete root.dataset.homeIntro;
     }

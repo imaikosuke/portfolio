@@ -51,7 +51,9 @@ class MusicPlayer extends HTMLElement {
       if (open) current.button.focus();
       else toggle.focus();
     };
-    toggle.onclick = () => showQueue(Boolean(queue.hidden));
+    toggle.onclick = () => {
+      showQueue(Boolean(queue.hidden));
+    };
     this.onkeydown = (event) => {
       if (event.key === "Escape" && !queue.hidden) showQueue(false);
     };
@@ -68,7 +70,7 @@ class MusicPlayer extends HTMLElement {
     const paint = (slider: HTMLInputElement) => {
       slider.style.setProperty(
         "--progress",
-        `${(100 * slider.valueAsNumber) / Number(slider.max)}%`,
+        `${String((100 * slider.valueAsNumber) / Number(slider.max))}%`,
       );
     };
     const progress = () => {
@@ -104,9 +106,10 @@ class MusicPlayer extends HTMLElement {
       play.classList.toggle("playing", !audio.paused);
       play.setAttribute("aria-label", audio.paused ? "再生" : "一時停止");
     };
-    play.addEventListener("click", () =>
-      audio.paused ? start() : audio.pause(),
-    );
+    play.addEventListener("click", () => {
+      if (audio.paused) start();
+      else audio.pause();
+    });
 
     const select = (position: number, autoplay = !audio.paused) => {
       const next = entryAt(position);
@@ -132,14 +135,20 @@ class MusicPlayer extends HTMLElement {
         select(index, true);
       };
     });
-    audio.onended = () => select(current.index + 1, true);
+    audio.onended = () => {
+      select(current.index + 1, true);
+    };
     this.requireElement(".previous", HTMLButtonElement).addEventListener(
       "click",
-      () => select(current.index - 1),
+      () => {
+        select(current.index - 1);
+      },
     );
     this.requireElement(".next", HTMLButtonElement).addEventListener(
       "click",
-      () => select(current.index + 1),
+      () => {
+        select(current.index + 1);
+      },
     );
     this.requireElement(".back", HTMLButtonElement).addEventListener(
       "click",

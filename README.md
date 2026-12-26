@@ -34,11 +34,22 @@ pnpm dev
 | コマンド          | 検査内容                                                                | 自動修正          |
 | ----------------- | ----------------------------------------------------------------------- | ----------------- |
 | `pnpm lint`       | ESLint による TypeScript、Astro、アクセシビリティの検査。警告も失敗扱い | `pnpm lint:fix`   |
+| `pnpm test:lint`  | 実際の ESLint 設定で正常例と違反例を検証                                | —                 |
 | `pnpm format`     | Oxfmt による書式の検査                                                  | `pnpm format:fix` |
 | `pnpm check`      | Astro と TypeScript の型チェック                                        | —                 |
 | `pnpm secretlint` | 機密情報の混入チェック                                                  | —                 |
 
-TypeScript ファイルには型情報を使った ESLint ルールを適用します。`.astro` のテンプレートと埋め込みスクリプトは ESLint で検査し、型チェックは `astro check` で行います。型設定は [tsconfig.json](tsconfig.json) で `astro/tsconfigs/strictest` を継承しています。
+[ESLint 設定](eslint.config.mjs) は TypeScript と `src/` 内の JavaScript に型情報付きの strict ルールを適用します。`.astro` は構文とアクセシビリティを ESLint で検査し、型は `astro check` で検査します。型設定は [tsconfig.json](tsconfig.json) で `astro/tsconfigs/strictest` を継承しています。
+
+### ページやブラウザ処理を追加するとき
+
+- 各ページで `SiteLayout` に固有の `title` と `description` を渡します。canonical は共通レイアウトで生成します。本文には `main` と、その中に空でない `h1` を1つずつ置きます。
+- `img`、`video`、`iframe` には正の整数の `width` と `height` を指定します。優先画像には `loading="lazy"` を併用しません。`iframe` は遅延読み込み、音声と動画は `preload="none"` または `"metadata"` にします。
+- ブラウザ処理は `src/scripts/` の `.ts` に置き、相対パスの `<script src="../scripts/example.ts"></script>` で読み込みます。初回描画前に必要な Home の `home-intro-init.js` だけ同期実行します。`client:load` と `client:only` は禁止し、Three.js の描画処理は必要なときに `import()` します。
+- `window` と `document` へのイベント登録は `{ signal }` で解除できるようにし、ページ遷移時や要素の切断時に `abort()` します。単発なら `{ once: true }` を使います。モジュール直下の `astro:page-load` と `astro:after-swap` はアプリ全体で使うため対象外です。`wheel`、`touchstart`、`touchmove` は `passive` を明示します。
+- `src/data/` は静的 import に限定し、ブラウザの DOM や UI のモジュールから独立させます。
+
+独自ルールは [Astro](lint/astro.ts) と [イベント登録](lint/listeners.ts) にあります。ルールを変更するときは [回帰テスト](lint/rules.test.ts) に正常例と違反例を追加します。
 
 ローカルの依存関係をインストールすると Lefthook が pre-commit フックを登録します。コミット時は未ステージの変更を含むプロジェクト全体に `pnpm verify` が走ります。自動修正や再ステージは行いません。フックの再登録には `pnpm exec lefthook install`、手動実行には `pnpm exec lefthook run pre-commit --force` を使います。
 
@@ -56,6 +67,8 @@ pnpm test:e2e
 CIと同じ環境で確認するには、Dockerを起動してビルド後に `pnpm test:e2e:docker` を実行します。[実行スクリプト](tests/docker.sh) は `@playwright/test` と同じバージョンの公式Playwrightイメージ（Ubuntu 24.04、linux/amd64）を選び、[Linux用の基準画像](tests/snapshots/linux/) と比較します。Apple Silicon では Docker Desktop の Rosetta による amd64 エミュレーションが必要です。QEMU では Chromium が起動できません。
 
 - [表示](tests/visual.spec.ts) は時刻とWorkのプレビュー画像を固定し、動きを減らす設定で撮影します。3ページを縦横のスマホとPCで比較し、メニュー、Work、Healthの展開も確認します。画像比較から除外するのはリングの描画領域だけです。
+- [SEO と初期表示](tests/quality.spec.ts) は `dist/**/index.html` を列挙し、JavaScript 無効時の見出し、タイトルと説明の重複、canonical、意図しない noindex、メディアの寸法を検査します。幅390pxと1440pxで初期読み込みの非圧縮 JS を40 KiB以下、画像を Home では1,100 KiB以下、その他では80 KiB以下に制限します。Home の上限には既存の約1 MiBの PNG を含みます。
+- 動きを減らした Chromium で初期表示中のユーザー入力によらないレイアウトシフトを合計し、0.1を超えると失敗します。これらは回帰検出用の基準です。実ユーザーの LCP、INP、CLS は別途計測が必要です。
 - [画面幅の境界](tests/layout.spec.ts)、[タッチとキーボード操作](tests/input.spec.ts)、[動きを有効にした初回表示とページ遷移](tests/motion.spec.ts) は別途検査します。リングの回転は操作前後の画像を比較します。
 - 失敗時は `test-results/` のスクリーンショットとトレースを確認します。画像不一致なら `*-expected.png`、`*-actual.png`、`*-diff.png` が残ります。操作の再生には `pnpm exec playwright show-trace test-results/<テスト名>/trace.zip` を使います。
 

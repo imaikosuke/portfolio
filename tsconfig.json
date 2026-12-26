@@ -5,7 +5,8 @@
     "src/**/*",
     "cloudflare.config.ts",
     "playwright.config.ts",
-    "tests/**/*.ts"
+    "tests/**/*.ts",
+    "lint/**/*.ts"
   ],
   "exclude": ["dist"]
 }

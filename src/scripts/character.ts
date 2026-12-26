@@ -126,9 +126,9 @@ export function mountCharacter(stage: HTMLElement) {
     selected = view;
     yaw = view === "all" || view === "free" ? angle : views[view];
     stage.dataset.angle = view;
-    controls.forEach((button) =>
-      button.setAttribute("aria-pressed", String(button.dataset.view === view)),
-    );
+    controls.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.view === view));
+    });
     invalidate();
   }
 
@@ -231,8 +231,12 @@ export function mountCharacter(stage: HTMLElement) {
       }
       if (part instanceof THREE.DirectionalLight) part.shadow.dispose();
     });
-    geometries.forEach((g) => g.dispose());
-    materials.forEach((m) => m.dispose());
+    geometries.forEach((g) => {
+      g.dispose();
+    });
+    materials.forEach((m) => {
+      m.dispose();
+    });
     renderer.dispose();
   };
 }

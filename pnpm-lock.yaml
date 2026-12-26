@@ -218,6 +218,12 @@ importers:
       '@types/three':
         specifier: ^0.187.0
         version: 0.187.0
+      '@typescript-eslint/types':
+        specifier: 8.76.0
+        version: 8.76.0
+      astro-eslint-parser:
+        specifier: 3.2.0
+        version: 3.2.0(supports-color@10.2.2)
       cf:
         specifier: 1.2.0
         version: 1.2.0(@types/node@26.6.12)

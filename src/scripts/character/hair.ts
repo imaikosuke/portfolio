@@ -214,7 +214,7 @@ export function buildHair(head: THREE.Group, materials: CharacterMaterials) {
   const { hair: hairMaterial } = materials;
   mesh(back, "Crown", scalp(), hairMaterial);
   bangs.forEach((profile, i) =>
-    mesh(front, "Fringe." + i, lock(profile), hairMaterial),
+    mesh(front, "Fringe." + String(i), lock(profile), hairMaterial),
   );
   for (const side of [-1, 1]) {
     const suffix = side === 1 ? "L" : "R";
@@ -235,7 +235,7 @@ export function buildHair(head: THREE.Group, materials: CharacterMaterials) {
             });
       mesh(
         isFront ? front : back,
-        (isFront ? "Temple." : "Nape.") + suffix + i,
+        (isFront ? "Temple." : "Nape.") + suffix + String(i),
         lock(profile),
         hairMaterial,
       );

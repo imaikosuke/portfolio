@@ -132,7 +132,13 @@ class HealthScore extends HTMLElement {
       },
       { signal },
     );
-    button.addEventListener("blur", () => setOpen(false), { signal });
+    button.addEventListener(
+      "blur",
+      () => {
+        setOpen(false);
+      },
+      { signal },
+    );
     button.addEventListener(
       "keydown",
       (event) => {

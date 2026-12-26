@@ -4,7 +4,6 @@ import { ClientRouter } from "astro:transitions";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import WorkPanel from "../components/WorkPanel.astro";
-import { site } from "../data/site";
 import introScript from "../scripts/home-intro-init.js?url";
 import "../styles/tokens.css";
 import "../styles/global.css";
@@ -12,10 +11,15 @@ import "../styles/interactions.css";
 
 interface Props {
   title: string;
+  description: string;
   page?: string;
 }
 
-const { title, page = "page" } = Astro.props;
+const { title, description, page = "page" } = Astro.props;
+const canonical = new URL(
+  Astro.url.pathname.replace(/\/$/, "") || "/",
+  Astro.site,
+);
 ---
 
 <!doctype html>
@@ -23,7 +27,8 @@ const { title, page = "page" } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={site.description} />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <Font cssVariable="--font-line-seed-jp" />
     <ClientRouter />
@@ -42,13 +47,7 @@ const { title, page = "page" } = Astro.props;
     </div>
     <WorkPanel />
     <slot name="overlay" />
-    <script>
-      import { prepareHomeGreeting } from "../scripts/home-intro";
-      import { mountSite } from "../scripts/site";
-
-      document.addEventListener("astro:after-swap", prepareHomeGreeting);
-      document.addEventListener("astro:page-load", () => mountSite());
-    </script>
+    <script src="../scripts/site.ts"></script>
   </body>
 </html>
 

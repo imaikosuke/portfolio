@@ -8,7 +8,7 @@ const { gallery = false } = Astro.props;
 
 <character-stage class:list={["character-stage", { gallery }]}>
   <canvas
-    role="img"
+    role={gallery ? "application" : undefined}
     tabindex={gallery ? 0 : undefined}
     aria-hidden={gallery ? undefined : "true"}
     aria-label={
@@ -41,19 +41,7 @@ const { gallery = false } = Astro.props;
   )}
 </character-stage>
 
-<script>
-  import { mountCharacter } from "../../scripts/character";
-  class CharacterStage extends HTMLElement {
-    dispose?: () => void;
-    connectedCallback() {
-      this.dispose = mountCharacter(this);
-    }
-    disconnectedCallback() {
-      this.dispose?.();
-    }
-  }
-  customElements.define("character-stage", CharacterStage);
-</script>
+<script src="../../scripts/character-stage.ts"></script>
 
 <style>
   .character-stage {

@@ -8,7 +8,7 @@ async function getPreview(website: string) {
   const url = await fetchOgImage(website);
   if (!url.startsWith("https://")) throw new Error("Expected HTTPS og:image");
   const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`HTTP ${String(response.status)}`);
   return sharp(await response.arrayBuffer())
     .resize(640, 336, { fit: "contain", background: "white" })
     .webp({ quality: 90 })

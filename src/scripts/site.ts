@@ -1,6 +1,6 @@
 import { observeDesktop } from "../utils/viewport";
 import { mountBackground } from "./background";
-import { mountHomeIntro } from "./home-intro";
+import { mountHomeIntro, prepareHomeGreeting } from "./home-intro";
 import { bindWorkPreview } from "./work-preview";
 import { bindWorkSheet } from "./work-sheet";
 
@@ -62,7 +62,15 @@ function mountNav() {
     }
   };
 
-  bindWorkSheet(panel, history, desktop, () => setWork(false), signal);
+  bindWorkSheet(
+    panel,
+    history,
+    desktop,
+    () => {
+      setWork(false);
+    },
+    signal,
+  );
   bindWorkPreview(panel, history, desktop, signal);
   panel.addEventListener(
     "transitionend",
@@ -77,7 +85,13 @@ function mountNav() {
     },
     { signal },
   );
-  work.addEventListener("click", () => setWork(panel.inert), { signal });
+  work.addEventListener(
+    "click",
+    () => {
+      setWork(panel.inert);
+    },
+    { signal },
+  );
   document.addEventListener(
     "click",
     (event) => {
@@ -127,7 +141,7 @@ function mountNav() {
   });
 }
 
-export function mountSite() {
+function mountSite() {
   const card = document.querySelector<HTMLElement>(".card");
   if (card) mountBackground(card);
   mountNav();
@@ -135,3 +149,6 @@ export function mountSite() {
     console.warn("Home intro failed", error);
   });
 }
+
+document.addEventListener("astro:after-swap", prepareHomeGreeting);
+document.addEventListener("astro:page-load", mountSite);
