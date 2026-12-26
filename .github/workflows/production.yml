@@ -68,12 +68,65 @@ jobs:
   publish-release:
     needs: [verify-release, deploy-production]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
+      pull-requests: read
     steps:
-      - name: Publish GitHub Release with generated notes
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish GitHub Release with direct commits and merged pull requests
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ needs.verify-release.outputs.tag }}
-        run: gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TAG" --generate-notes
+        shell: bash
+        run: |
+          previous=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 \
+            --json tagName --jq '.[0].tagName // empty')
+          target="refs/tags/$RELEASE_TAG"
+          astro=15258426c7f07eecb85c76aaa240eab513e5245f
+          options=()
+          notes=()
+          prs=()
+          if [[ -n "$previous" ]]; then
+            range="refs/tags/$previous..$target"
+            options+=(--generate-notes --notes-start-tag "$previous")
+          else
+            # GitHub requires a previous tag for generated notes. The Astro migration
+            # was on a feature branch, so include it explicitly before its PR.
+            git merge-base --is-ancestor "$astro" "$target"
+            range="$astro..$target"
+            subject=$(git show -s --format=%s "$astro")
+            notes+=("## Astro への移行" "" "- [${astro:0:7}]($GITHUB_SERVER_URL/$GH_REPO/commit/$astro) $subject" "")
+          fi
+
+          git log --first-parent --format='%H %s' "$range" > "$RUNNER_TEMP/commits.txt"
+          direct=()
+          while read -r sha subject; do
+            if [[ -z "$previous" ]] && ! git merge-base --is-ancestor "$astro" "$sha"; then
+              continue
+            fi
+            # Squash and rebase merges also appear as non-merge commits.
+            pr=$(gh api "repos/$GH_REPO/commits/$sha/pulls" \
+              --jq '.[0] | select(. != null) | "- \(.title) (#\(.number))"')
+            if [[ -n "$pr" ]]; then
+              prs+=("$pr")
+            else
+              direct+=("- [${sha:0:7}]($GITHUB_SERVER_URL/$GH_REPO/commit/$sha) $subject")
+            fi
+          done < "$RUNNER_TEMP/commits.txt"
+
+          if (( ${#direct[@]} )); then
+            notes+=("## main への直接コミット" "" "${direct[@]}" "")
+          fi
+          if [[ -z "$previous" ]] && (( ${#prs[@]} )); then
+            notes+=("## マージ済み PR" "" "${prs[@]}")
+          fi
+          if (( ${#notes[@]} )); then
+            body=$(printf '%s\n' "${notes[@]}")
+            options+=(--notes "$body")
+          fi
+          gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TAG" "${options[@]}"

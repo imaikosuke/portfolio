@@ -123,6 +123,8 @@ pnpm release
 
 [Production](.github/workflows/production.yml) は新しいリリースタグのCIが成功すると、タグの指すコミットが検査時と同じで、`main` の履歴に含まれることを確認します。そのCIの成果物を `pnpm deploy:production` で配信し、成功後に同じタグの GitHub Release を自動生成したリリースノート付きで公開します。ブランチへのpush、手動のCI実行、既存タグの付け替えでは公開されません。
 
+初回のリリースノートは [Astro への移行コミット](https://github.com/imaikosuke/portfolio/commit/15258426c7f07eecb85c76aaa240eab513e5245f) を含め、そこから今回のタグまでのマージ済み PR と `main` への直接コミットを掲載します。2回目以降は前回の正式リリースからの変更を対象に、GitHub が生成する PR 一覧に直接コミットの件名とリンクを追加します。スカッシュやリベースで取り込んだコミットは、GitHub API で関連する PR を確認して重複を防ぎます。
+
 GitHub Release の公開だけが失敗した場合は、Actions の該当する Production 実行で **Re-run failed jobs** を選びます。
 
 GitHub の `Production` 環境はデプロイ元を `main` に限定しています。以下の値は本番デプロイのステップだけに渡します。
