@@ -14,24 +14,32 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
-      startsWith(github.event.workflow_run.display_title, 'refs/tags/')
+      startsWith(github.event.workflow_run.display_title, 'refs/tags/v')
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.verify.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify the tag still points to the tested commit on main
+      - name: Verify the release tag and tested commit on main
+        id: verify
         env:
           RELEASE_REF: ${{ github.event.workflow_run.display_title }}
           RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          git check-ref-format "$RELEASE_REF"
+          if [[ ! $RELEASE_REF =~ ^refs/tags/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Skipping non-release tag: $RELEASE_REF"
+            exit 0
+          fi
           test "$(git rev-parse --verify "$RELEASE_REF^{commit}")" = "$RELEASE_SHA"
           git merge-base --is-ancestor "$RELEASE_SHA" refs/remotes/origin/main
+          echo "tag=${RELEASE_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
 
   deploy-production:
     needs: verify-release
+    if: needs.verify-release.outputs.tag != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency: production
@@ -56,3 +64,16 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  publish-release:
+    needs: [verify-release, deploy-production]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish GitHub Release with generated notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.verify-release.outputs.tag }}
+        run: gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TAG" --generate-notes

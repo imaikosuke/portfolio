@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "release": "node scripts/release.ts",
     "test:lint": "node --test lint/rules.test.ts",
     "test:e2e": "sh tests/docker.sh",
     "deploy:check": "secretlint --maskSecrets 'dist/**/*' && cd .astro && cf deploy ../dist --dry-run",
@@ -29,8 +30,10 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@clack/prompts": "1.9.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
     "@types/three": "^0.188.0",
     "@typescript-eslint/types": "8.77.0",
     "astro-eslint-parser": "3.2.0",

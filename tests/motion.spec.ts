@@ -151,7 +151,7 @@ test("About and Work replace each other on desktop", async ({ page }) => {
   await expect(about).toHaveAttribute("aria-expanded", "true");
   await expect(panel).toBeInViewport({ ratio: 1 });
   await expect(card).toHaveCSS("left", "480px");
-  await expect(panel).toContainText("@imaikosuke");
+  await expect(panel.getByRole("heading", { name: "About" })).toBeVisible();
   await expect(panel.locator(".panel-content")).toHaveCSS(
     "scrollbar-width",
     "none",
@@ -360,6 +360,10 @@ test.describe("mobile focus", () => {
       ),
     ).toBe(0);
     await content.evaluate((el) => {
+      // Keep the scroll distance independent of the profile length.
+      const spacer = document.createElement("div");
+      spacer.style.height = String(el.clientHeight + 200) + "px";
+      el.append(spacer);
       el.scrollTop = 200;
     });
     await expect(bar).toHaveCSS("translate", "0px -100%");

@@ -109,16 +109,21 @@ pnpm deploy:preview
 
 ブラウザ検査では、Docker内で使うnpmのダウンロードキャッシュとpnpmのストアを再利用します。Playwrightとpnpmのバージョンを含む `package.json`、ロックファイル、ワークスペース設定、実行スクリプトからキャッシュキーを作ります。毎回 `pnpm install --frozen-lockfile` で依存関係を検証します。
 
-本番を公開するときは、最新の `main` に新しいタグを付けてpushします。タグ名はリリースごとに変えます。
+本番リリースは、変更をコミットして `origin/main` と同期した `main` で実行します。
 
 ```sh
-git switch main
-git pull --ff-only
-git tag v1.0.0
-git push origin refs/tags/v1.0.0
+pnpm release
 ```
 
-[Production](.github/workflows/production.yml) は新しいタグのCIが成功すると、タグの指すコミットが検査時と同じで、`main` の履歴に含まれることを確認します。そのCIの成果物を取得し、`pnpm deploy:production` で再ビルドせずに公開します。ブランチへのpush、手動のCI実行、既存タグの付け替えでは公開されません。
+上下キーでバージョンを選び、Enter を押すと選択したタグを作成して `origin` にpushします。Ctrl+C で選択を中止できます。初回は **Minor** が選択済みで、Enter を押すと `v0.1.0` になります。
+
+候補は [Semantic Versioning](https://semver.org/lang/ja/) に従い、`origin` にある最新の `vMAJOR.MINOR.PATCH` タグから計算します。初回は `0.0.0` を起点にします。たとえば最新が `v0.1.0` なら、Major は `v1.0.0`、Minor は `v0.2.0`、Patch は `v0.1.1` です。`package.json` のバージョン更新は不要です。
+
+コマンドはタグのpushが完了すると終了します。その後の進捗は [GitHub Actions](https://github.com/imaikosuke/portfolio/actions) で確認できます。
+
+[Production](.github/workflows/production.yml) は新しいリリースタグのCIが成功すると、タグの指すコミットが検査時と同じで、`main` の履歴に含まれることを確認します。そのCIの成果物を `pnpm deploy:production` で配信し、成功後に同じタグの GitHub Release を自動生成したリリースノート付きで公開します。ブランチへのpush、手動のCI実行、既存タグの付け替えでは公開されません。
+
+GitHub Release の公開だけが失敗した場合は、Actions の該当する Production 実行で **Re-run failed jobs** を選びます。
 
 GitHub の `Production` 環境はデプロイ元を `main` に限定しています。以下の値は本番デプロイのステップだけに渡します。
 

@@ -5,6 +5,7 @@
     "src/**/*",
     "cloudflare.config.ts",
     "playwright.config.ts",
+    "scripts/**/*.ts",
     "tests/**/*.ts",
     "lint/**/*.ts"
   ],
