@@ -33,7 +33,7 @@
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.66.1",
     "@types/three": "^0.187.0",
-    "@typescript-eslint/types": "8.76.0",
+    "@typescript-eslint/types": "8.77.0",
     "astro-eslint-parser": "3.2.0",
     "cf": "1.2.0",
     "eslint": "^10.17.0",
