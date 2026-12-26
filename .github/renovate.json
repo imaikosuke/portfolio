@@ -8,8 +8,8 @@
   "internalChecksFilter": "strict",
   "separateMajorMinor": false,
   "automerge": true,
-  "platformAutomerge": false,
-  "rebaseWhen": "behind-base-branch",
+  "platformAutomerge": true,
+  "rebaseWhen": "conflicted",
   "vulnerabilityAlerts": {
     "enabled": true,
     "schedule": [],
