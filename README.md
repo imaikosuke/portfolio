@@ -80,7 +80,7 @@ CIと同じ環境で確認するには、Dockerを起動してビルド後に `p
 
 GitHubのDependabotアラートに基づく脆弱性修正は、Renovateが検知した時点で起票します。土曜日や公開から3日後まで待つ必要はありません。
 
-通常の更新も脆弱性修正も、GitHubが `check-and-build` と `browser-tests` の成功を確認してから自動マージします。Renovateは競合したPRをリベースします。競合がなければ、ほかのPRが先にマージされてもそのままマージできます。更新を組み合わせた状態は `main` のCIで検査します。
+通常の更新も脆弱性修正も、Renovateが最新の `main` にリベースし、GitHubが `check-and-build` と `browser-tests` の成功を確認してから自動マージします。ほかのPRが先にマージされた場合は、更新を組み合わせた状態で再検査します。
 
 ## ビルドと公開
 
@@ -108,6 +108,8 @@ pnpm deploy:preview
 ### 本番デプロイ
 
 [CI](.github/workflows/continuous-integration.yml) はブランチとタグのpushで検査、ビルド、ドライランを実行します。Docker内で同じビルドの `dist/` をブラウザ検査し、失敗時は `browser-test-results` を7日間保存します。
+
+ブラウザ検査では、Docker内で使うnpmのダウンロードキャッシュとpnpmのストアを再利用します。Playwrightとpnpmのバージョンを含む `package.json`、ロックファイル、ワークスペース設定、実行スクリプトからキャッシュキーを作ります。毎回 `pnpm install --frozen-lockfile` で依存関係を検証します。
 
 本番を公開するときは、最新の `main` に新しいタグを付けてpushします。タグ名はリリースごとに変えます。
 

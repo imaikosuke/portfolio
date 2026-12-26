@@ -12,7 +12,7 @@
   "separateMajorMinor": false,
   "automerge": true,
   "platformAutomerge": true,
-  "rebaseWhen": "conflicted",
+  "rebaseWhen": "behind-base-branch",
   "vulnerabilityAlerts": {
     "enabled": true,
     "schedule": [],
