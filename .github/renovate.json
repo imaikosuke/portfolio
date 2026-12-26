@@ -30,6 +30,12 @@
     {
       "matchPackageNames": ["three", "@types/three"],
       "groupName": "Three.js"
+    },
+    {
+      "description": "typescript-eslint (>=4.8.4 <6.1.0) と @astrojs/check (^5 || ^6) が TypeScript 7 に未対応のため、7 系への major 更新 PR は作成しない。",
+      "matchManagers": ["npm"],
+      "matchDepNames": ["typescript"],
+      "allowedVersions": "<7.0.0"
     }
   ]
 }
