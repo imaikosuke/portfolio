@@ -32,12 +32,17 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
             <RollText text={item.label} />
           </>
         );
-        if (!("href" in item)) {
+        if ("panel" in item) {
           return (
             <button
-              class="nav__item nav__work-toggle"
+              class="nav__item"
               type="button"
-              aria-controls="work-panel"
+              aria-controls={item.panel}
+              aria-current={
+                item.panel === "about-panel" && pathname === "/about"
+                  ? "page"
+                  : undefined
+              }
               aria-expanded="false"
             >
               {content}
@@ -192,6 +197,42 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
   }
 
   @media (width < 1024px) {
+    .topbar {
+      transition:
+        gap var(--panel-motion),
+        translate 280ms var(--ease-out);
+    }
+
+    .topbar.is-hidden {
+      translate: 0 -100%;
+    }
+
+    .actions {
+      max-width: 300px;
+      transition:
+        max-width var(--panel-motion),
+        opacity 180ms ease,
+        visibility 0s 180ms;
+    }
+
+    .topbar:has([aria-controls="about-panel"][aria-expanded="true"]) {
+      gap: 0;
+      padding: calc(var(--pad) + var(--inset));
+    }
+
+    .topbar:has([aria-controls="about-panel"][aria-expanded="true"]) .nav {
+      flex: 1;
+      box-shadow: 0 4px 20px rgb(16 54 99 / 10%);
+    }
+
+    .topbar:has([aria-controls="about-panel"][aria-expanded="true"]) .actions {
+      max-width: 0;
+      overflow: clip;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
     @container site-frame (width < 930px) {
       .topbar {
         justify-content: stretch;

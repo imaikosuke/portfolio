@@ -1,6 +1,6 @@
-export function bindWorkSheet(
+export function bindPanelSheet(
   panel: HTMLElement,
-  history: HTMLElement,
+  content: HTMLElement,
   desktop: MediaQueryList,
   close: () => void,
   signal: AbortSignal,
@@ -28,7 +28,7 @@ export function bindWorkSheet(
   const start = (target: EventTarget | null, y: number) => {
     if (desktop.matches || panel.inert || !(target instanceof Element)) return;
     if (target.closest("button, a")) return;
-    if (history.contains(target) && history.scrollTop > 0) return;
+    if (content.contains(target) && content.scrollTop > 0) return;
     startY = y;
   };
 

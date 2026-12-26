@@ -79,8 +79,11 @@ test.describe("touch", () => {
   }) => {
     await openPage(page);
     const menu = page.getByRole("button", { name: "Menu" });
+    const work = page
+      .getByRole("navigation")
+      .getByRole("button", { name: /Work/ });
     await menu.tap();
-    await page.getByRole("button", { name: /Work/ }).tap();
+    await work.tap();
     const sheet = page.locator("#work-panel");
     const history = sheet.locator(".work-history");
     await expect(sheet).toHaveCSS("translate", "0px");
@@ -96,7 +99,7 @@ test.describe("touch", () => {
     await expect(sheet).toHaveAttribute("inert");
     await expect(menu).toBeFocused();
     await menu.tap();
-    await page.getByRole("button", { name: /Work/ }).tap();
+    await work.tap();
     await expect(history).toHaveJSProperty("scrollTop", 0);
     await page.getByRole("button", { name: "Workを閉じる" }).tap();
     await expect(menu).toBeFocused();

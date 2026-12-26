@@ -89,6 +89,20 @@ import StatusDot from "./StatusDot.astro";
     pointer-events: auto;
   }
 
+  @media (width < 1024px) {
+    .footer {
+      transition:
+        opacity 240ms var(--ease-out),
+        visibility 0s 240ms;
+    }
+
+    :global(.scroller:has(#about-panel:not([inert]))) .footer {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+  }
+
   @media (max-width: 1000px) {
     .footer {
       font-size: 12px;

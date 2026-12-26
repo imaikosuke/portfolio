@@ -35,13 +35,18 @@ const messages = {
     pointer-events: none;
   }
 
+  @media (width >= 1024px) {
+    .greeting {
+      transition: left var(--panel-motion);
+    }
+  }
+
   .greeting img {
     width: 100%;
     height: auto;
   }
 
   .bubble-wrap {
-    --bubble-close-time: 180ms;
     position: absolute;
     left: 36%;
     bottom: 89%;
@@ -76,6 +81,40 @@ const messages = {
     scale: -1 1;
   }
 
+  @media (width < 1024px) {
+    .greeting {
+      transition: translate var(--character-duration) var(--character-easing);
+    }
+
+    :global(html:not([data-home-intro], [data-home-greeting])) .bubble-wrap {
+      transition:
+        opacity var(--bubble-open-time) var(--ease-spring)
+          var(--character-duration),
+        transform var(--bubble-open-time) var(--ease-spring)
+          var(--character-duration),
+        visibility 0s var(--character-duration);
+    }
+
+    :global(body:has(#about-panel:not([inert]))) .greeting {
+      translate: -100% 100%;
+      visibility: hidden;
+      transition:
+        translate var(--character-duration) cubic-bezier(0.86, 0, 0.63, 1)
+          var(--bubble-close-time),
+        visibility 0s calc(var(--bubble-close-time) + var(--character-duration));
+    }
+
+    :global(body:has(#about-panel:not([inert]))) .bubble-wrap {
+      opacity: 0;
+      transform: scale(0.6);
+      visibility: hidden;
+      transition:
+        opacity var(--bubble-close-time) ease-out,
+        transform var(--bubble-close-time) ease-out,
+        visibility 0s var(--bubble-close-time);
+    }
+  }
+
   @media (max-width: 760px) {
     .greeting {
       width: min(26vw, 26dvh, 165px);
@@ -107,12 +146,6 @@ const messages = {
 
     .bubble-tail {
       margin-left: 8%;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .bubble-wrap {
-      --bubble-close-time: 0s;
     }
   }
 </style>

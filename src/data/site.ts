@@ -12,8 +12,8 @@ export const site = {
 
 export const navItems = [
   { href: "/", label: "Home", index: 1 },
-  { href: "/about", label: "About", index: 2 },
-  { label: "Work", index: 3 },
+  { panel: "about-panel", label: "About", index: 2 },
+  { panel: "work-panel", label: "Work", index: 3 },
   { href: "/contact", label: "Contact", index: 4 },
 ] as const;
 

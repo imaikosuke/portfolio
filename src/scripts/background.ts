@@ -38,7 +38,7 @@ export function mountBackground(card: HTMLElement) {
   let lastMove = 0;
 
   const fit = () => {
-    // Work clips the canvases at the card edge without changing their size.
+    // The side panels clip the canvases at the card edge without changing their size.
     const bounds = pixels.getBoundingClientRect();
     width = bounds.width;
     height = bounds.height;

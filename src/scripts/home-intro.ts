@@ -12,20 +12,15 @@ async function playGreeting(
   await image.decode();
   if (!document.contains(image)) return false;
   setPhase("entering");
-  await image.animate(
-    [{ transform: "translate(-100%, 100%)" }, { transform: "none" }],
-    { duration: 850, easing: "cubic-bezier(.37, 0, .14, 1)" },
-  ).finished;
+  await Promise.all(
+    image.getAnimations().map((animation) => animation.finished),
+  );
   if (!document.contains(image)) return false;
 
   setPhase("greeting");
-  await bubble.animate(
-    [
-      { opacity: 0, transform: "scale(.6)" },
-      { opacity: 1, transform: "scale(1)" },
-    ],
-    { duration: 320, easing: "cubic-bezier(.34, 1.56, .64, 1)" },
-  ).finished;
+  await Promise.all(
+    bubble.getAnimations().map((animation) => animation.finished),
+  );
   return document.contains(image);
 }
 
@@ -51,20 +46,6 @@ async function writeSignature(signature: SVGSVGElement) {
     return animation.finished;
   });
   await Promise.all(animations);
-}
-
-async function settleSignature(signature: SVGSVGElement) {
-  const from = signature.getBoundingClientRect();
-  root.dataset.homeIntro = "settling";
-  const to = signature.getBoundingClientRect();
-  if (from.width === 0 || to.width === 0 || from.width === to.width) return;
-  await signature.animate(
-    [
-      { transform: `scale(${String(from.width / to.width)})` },
-      { transform: "none" },
-    ],
-    { duration: 550, easing: "cubic-bezier(.22, 1, .36, 1)" },
-  ).finished;
 }
 
 let greetingVisible = false;
@@ -136,7 +117,6 @@ export async function mountHomeIntro() {
       await new Promise<void>((resolve) => {
         setTimeout(resolve, 600);
       });
-      if (document.contains(signature)) await settleSignature(signature);
     } finally {
       delete root.dataset.homeIntro;
     }

@@ -1,18 +1,29 @@
-/* site.ts synchronizes the Work button and panel. Match the panel width on desktop. */
+/* The card and the home character follow the open panel on desktop. */
 @media (min-width: 1024px) {
-  .card:has(.nav__work-toggle[aria-expanded="true"]) {
-    right: var(--work-width);
+  .card:has([aria-controls="work-panel"][aria-expanded="true"]) {
+    right: var(--panel-width);
+  }
+
+  .card:has([aria-controls="about-panel"][aria-expanded="true"]) {
+    left: var(--panel-width);
+  }
+
+  .card:has(#about-panel:not([inert])) ~ .greeting {
+    left: var(--panel-width);
   }
 }
 
-/* home-intro.ts sets these phases on <html> during the first load and client navigation. */
-[data-home-intro]:not([data-home-intro="settling"]) .signature {
-  width: min(480px, 76vw, 85dvh);
+/* The initial shared About view is already open when the header is mounted. */
+[data-direct-about] *,
+[data-direct-about] *::before,
+[data-direct-about] *::after {
+  transition: none !important;
+  animation: none !important;
 }
 
-[data-home-intro]:not([data-home-intro="writing"], [data-home-intro="settling"])
-  .signature,
-[data-home-intro]:not([data-home-intro="settling"]) :is(.topbar, .footer),
+/* home-intro.ts sets these phases on <html> during the first load and client navigation. */
+[data-home-intro]:not([data-home-intro="writing"]) .signature,
+[data-home-intro] :is(.topbar, .footer),
 :is([data-home-intro="pending"], [data-home-greeting="pending"]) .greeting,
 :is(
     [data-home-intro="pending"],
@@ -27,6 +38,18 @@
 /* Keep the outgoing character and message animations available on every route.
    data-home-stay means the character was already on Home, so it stays still. */
 @media (prefers-reduced-motion: no-preference) {
+  :is([data-home-intro="entering"], [data-home-greeting="entering"])
+    .greeting
+    img {
+    animation: character-enter var(--character-duration) var(--character-easing)
+      both;
+  }
+
+  :is([data-home-intro="greeting"], [data-home-greeting="greeting"])
+    .bubble-wrap {
+    animation: bubble-enter var(--bubble-open-time) var(--ease-spring) both;
+  }
+
   html:not([data-home-stay]) [data-astro-transition] .greeting img {
     view-transition-name: home-character;
   }
@@ -37,12 +60,13 @@
 
   ::view-transition-old(home-character):only-child,
   [data-astro-transition-fallback="old"] .greeting img {
-    animation: character-enter 850ms cubic-bezier(0.37, 0, 0.14, 1) reverse both;
+    animation: character-enter var(--character-duration) var(--character-easing)
+      var(--bubble-close-time) reverse both;
   }
 
   ::view-transition-old(home-bubble):only-child,
   [data-astro-transition-fallback="old"] .bubble-wrap {
-    animation: bubble-exit 180ms ease-out both;
+    animation: bubble-enter var(--bubble-close-time) ease-in reverse both;
   }
 
   ::view-transition-new(home-character),
@@ -60,14 +84,14 @@
   }
 }
 
-@keyframes bubble-exit {
-  to {
+@keyframes bubble-enter {
+  from {
     opacity: 0;
     transform: scale(0.6);
   }
 }
 
-/* SiteLayout renders .card, WorkPanel and .greeting as siblings in this order.
+/* SiteLayout renders .card, the panels and .greeting as siblings in this order.
    Health takes priority while expanded. Otherwise the panel’s inert state selects the message. */
 .card:has(.pill--health[aria-expanded="true"])
   ~ .greeting
@@ -83,5 +107,6 @@
   visibility: inherit;
   opacity: 1;
   transform: scale(1);
-  transition: all 320ms var(--ease-spring) var(--bubble-close-time);
+  transition: all var(--bubble-open-time) var(--ease-spring)
+    var(--bubble-close-time);
 }

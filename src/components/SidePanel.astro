@@ -1,0 +1,233 @@
+---
+interface Props {
+  label: "About" | "Work";
+}
+
+const { label } = Astro.props;
+---
+
+{label === "Work" && <div class="panel-backdrop" aria-hidden="true"></div>}
+<aside id={label.toLowerCase() + "-panel"} aria-label={label} inert>
+  {label === "Work" && (
+    <div class="sheet-header">
+      <span lang="en">{label}</span>
+      <button type="button" aria-label={label + "を閉じる"}>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <path
+            d="M4 4l10 10M14 4 4 14"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+  )}
+  <div class:list={["panel-content", { "work-history": label === "Work" }]}>
+    <slot />
+  </div>
+  <slot name="preview" />
+</aside>
+
+<style>
+  aside {
+    --entry-offset: var(--panel-width) 0;
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: var(--panel-width);
+    visibility: hidden;
+    translate: calc(100% - var(--inset)) 0;
+    transition:
+      translate var(--panel-motion),
+      visibility 0s var(--panel-duration);
+  }
+
+  @media (width >= 1024px) {
+    #about-panel {
+      --entry-offset: calc(-1 * var(--panel-width)) 0;
+      inset: 0 auto 0 0;
+    }
+
+    #about-panel[inert] {
+      translate: calc(var(--inset) - 100%) 0;
+    }
+  }
+
+  aside:not([inert]) {
+    translate: 0;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .sheet-header,
+  .panel-backdrop {
+    display: none;
+  }
+
+  .panel-content {
+    height: 100%;
+    padding: clamp(24px, 4vw, 64px) clamp(18px, 2.2vw, 48px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    mask-image: linear-gradient(
+      transparent,
+      black 16px,
+      black calc(100% - 16px),
+      transparent
+    );
+  }
+
+  .is-revealed :global(article) {
+    animation: enter-panel var(--panel-motion) both;
+    animation-delay: calc(200ms + var(--index, 0) * 100ms);
+  }
+
+  .is-revealed[inert] :global(article) {
+    animation-play-state: paused;
+  }
+
+  @keyframes enter-panel {
+    from {
+      translate: var(--entry-offset);
+    }
+  }
+
+  aside:focus-visible {
+    outline-offset: -4px;
+  }
+
+  @media (width < 1024px) {
+    .panel-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: rgb(18 32 51 / 32%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 300ms ease;
+    }
+
+    .panel-backdrop:has(+ aside:not([inert])) {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .panel-backdrop:has(+ aside.is-dragging) {
+      transition: none;
+    }
+
+    #about-panel {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      translate: none;
+      opacity: 0;
+      transition:
+        opacity 360ms var(--ease-out),
+        visibility 0s 360ms;
+    }
+
+    #about-panel:not([inert]) {
+      opacity: 1;
+      transition-delay: 240ms, 0s;
+    }
+
+    #about-panel .panel-content {
+      padding: calc(var(--header-height) + 16px) clamp(24px, 7vw, 54px)
+        max(28px, env(safe-area-inset-bottom));
+      background: radial-gradient(circle, #c9cdd2 1px, transparent 1.2px) center
+        top / 20px 20px local;
+      mask-image: linear-gradient(transparent, black 72px);
+      scrollbar-width: none;
+    }
+
+    #about-panel::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 72px;
+      pointer-events: none;
+      backdrop-filter: blur(5px);
+      mask-image: linear-gradient(black, transparent);
+    }
+
+    #about-panel :global(article) {
+      animation: none;
+    }
+
+    #work-panel {
+      --entry-offset: 0 75dvh;
+      display: flex;
+      flex-direction: column;
+      inset: auto 0 0;
+      width: 100%;
+      height: 75dvh;
+      overflow: hidden;
+      border-radius: 18px 18px 0 0;
+      background: white;
+      box-shadow: 0 -6px 24px rgb(18 32 51 / 14%);
+      z-index: 2;
+      translate: 0 100%;
+    }
+
+    #work-panel:not([inert]) {
+      translate: 0 var(--drag-offset, 0px);
+    }
+
+    #work-panel.is-dragging {
+      transition: none;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: none;
+      padding: 4px 12px 4px 24px;
+      border-bottom: 1px solid #e3e9f1;
+      font-weight: 700;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+
+    .sheet-header::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      translate: -50% 0;
+      width: 40px;
+      height: 5px;
+      background: #aab6c5;
+      border-radius: 4px;
+    }
+
+    .sheet-header button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      color: #52647a;
+    }
+
+    .work-history {
+      min-height: 0;
+      padding: 22px 24px max(28px, env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    aside,
+    #about-panel:not([inert]),
+    #about-panel {
+      transition-delay: 0s;
+    }
+
+    .is-revealed :global(article) {
+      animation: none;
+    }
+  }
+</style>

@@ -3,6 +3,8 @@ import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
+import SidePanel from "../components/SidePanel.astro";
+import Profile from "../components/home/Profile.astro";
 import WorkPanel from "../components/WorkPanel.astro";
 import introScript from "../scripts/home-intro-init.js?url";
 import "../styles/tokens.css";
@@ -43,6 +45,11 @@ const canonical = new URL(
         <SiteHeader />
         <slot />
         <SiteFooter />
+        <SidePanel label="About">
+          <article>
+            <Profile />
+          </article>
+        </SidePanel>
       </div>
     </div>
     <WorkPanel />
@@ -52,6 +59,15 @@ const canonical = new URL(
 </html>
 
 <style>
+  body {
+    --sky: linear-gradient(
+      180deg,
+      var(--sky-top),
+      var(--sky-mid) 53%,
+      var(--sky-bottom)
+    );
+  }
+
   .card {
     position: fixed;
     inset: var(--inset);
@@ -59,18 +75,54 @@ const canonical = new URL(
     overflow: hidden;
     background:
       radial-gradient(100% 68% at 50% 0%, #f7fbff 0%, transparent 55%),
-      linear-gradient(
-        180deg,
-        var(--sky-top),
-        var(--sky-mid) 53%,
-        var(--sky-bottom)
-      );
+      var(--sky);
     isolation: isolate;
+  }
+
+  @media (width < 1024px) {
+    .card:has(#about-panel:not([inert])) {
+      inset: 0;
+      border-radius: 0;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity var(--panel-motion);
+      pointer-events: none;
+      background: white;
+    }
+
+    .card:has(#about-panel:not([inert]))::before {
+      opacity: 1;
+    }
+
+    .bg-fluid,
+    .bg-pixels,
+    .scroller > :global(main) {
+      transition:
+        opacity 280ms var(--ease-out),
+        visibility 0s 280ms;
+    }
+
+    .card:has(#about-panel:not([inert])) :is(.bg-fluid, .bg-pixels),
+    .scroller:has(#about-panel:not([inert])) > :global(main) {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .scroller:has(#about-panel:not([inert])) > :global(main) {
+      pointer-events: none;
+    }
   }
 
   @media (min-width: 1024px) {
     .card {
-      transition: right var(--work-motion);
+      transition:
+        left var(--panel-motion),
+        right var(--panel-motion);
     }
   }
 

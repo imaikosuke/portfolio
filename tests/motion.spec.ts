@@ -26,7 +26,7 @@ test("home animates the character, greeting and signature in order; client navig
   await expect(root).toHaveAttribute("data-home-intro", "writing");
   await expect(heading).toBeVisible();
   await expect(page.locator(".signature")).toBeVisible();
-  await expect(page.locator(".signature")).toHaveCSS("width", "480px");
+  await expect(page.locator(".signature")).toHaveCSS("width", "540px");
   await expect(page.locator("header")).toBeHidden();
   await expect(page.locator("footer")).toBeHidden();
   await expectMessage(page, "greeting");
@@ -54,7 +54,7 @@ test("home animates the character, greeting and signature in order; client navig
         .map((entry) => entry.name)
         .filter((name) => name.startsWith("data-home-")),
     );
-  const intro = ["pending", "entering", "greeting", "writing", "settling"].map(
+  const intro = ["pending", "entering", "greeting", "writing"].map(
     (phase) => "data-home-intro-" + phase,
   );
   expect(await phases()).toEqual(intro);
@@ -87,7 +87,7 @@ test("home animates the character, greeting and signature in order; client navig
   });
   expect(stayed).toBe(true);
   expect(await phases()).toEqual(intro);
-  for (const path of ["/about", "/contact", "/"]) {
+  for (const path of ["/contact", "/"]) {
     await page.locator(`.nav__items a[href="${path}"]`).click();
     await expect(page.locator(".nav__items [aria-current]")).toHaveAttribute(
       "href",
@@ -117,11 +117,11 @@ test("home animates the character, greeting and signature in order; client navig
   await expect(page.locator(".greeting")).toHaveCount(0);
 });
 
-test("RollText follows pointer hover and keyboard focus on the parent link", async ({
+test("RollText follows pointer hover and keyboard focus on the parent control", async ({
   page,
 }) => {
   await openPage(page, "/about");
-  const about = page.getByRole("link", { name: /About/ });
+  const about = page.getByRole("button", { name: /About/ });
   const blog = page.getByRole("link", { name: "Read Blog" });
   const firstLetter = ".roll__a > span:first-child";
   await about.hover();
@@ -139,6 +139,65 @@ test("RollText follows pointer hover and keyboard focus on the parent link", asy
     "matrix(1, 0, 0, 1, 0, -17.5)",
   );
   await expect(about.locator(firstLetter)).toHaveCSS("transform", "none");
+});
+
+test("About opens on the left without navigating and switches to Work", async ({
+  page,
+}) => {
+  await openPage(page, "/contact");
+  const about = page.getByRole("button", { name: /About/ });
+  const panel = page.locator("#about-panel");
+  const card = page.locator(".card");
+  await about.click();
+  await expect(page).toHaveURL("/contact#about");
+  await expect(about).toHaveAttribute("aria-expanded", "true");
+  await expect(panel).toBeInViewport({ ratio: 1 });
+  await expect(card).toHaveCSS("left", "480px");
+  await expect(panel).toContainText("@imaikosuke");
+  await page.getByRole("button", { name: /Work/ }).click();
+  await expect(page).toHaveURL("/contact#work");
+  await expect(about).toHaveAttribute("aria-expanded", "false");
+  await expect(panel).toBeHidden();
+  await expect(card).toHaveCSS("left", "20px");
+  await expect(card).toHaveCSS("right", "480px");
+});
+
+test("shared panel URLs survive reload and browser history", async ({
+  page,
+}) => {
+  await openPage(page, "/#about");
+  const about = page.locator("#about-panel");
+  const work = page.locator("#work-panel");
+  await expect(about).toBeVisible();
+  await expect(page.locator("header")).toBeVisible();
+  await page.getByRole("button", { name: /Work/ }).click();
+  await expect(page).toHaveURL("/#work");
+  await page.reload();
+  await expect(work).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL("/#about");
+  await expect(about).toBeVisible();
+  await page.goForward();
+  await expect(page).toHaveURL("/#work");
+  await expect(work).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL("/");
+  await expect(work).toBeHidden();
+});
+
+test("browser history restores panels across page navigation", async ({
+  page,
+}) => {
+  await openPage(page, "/?source=link");
+  await page.getByRole("button", { name: /Work/ }).click();
+  await expect(page).toHaveURL("/?source=link#work");
+  await page.getByRole("link", { name: /Contact/ }).click();
+  await expect(page).toHaveURL("/contact");
+  await page.goBack();
+  await expect(page.locator("#work-panel")).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL("/?source=link");
+  await expect(page.locator("#work-panel")).toBeHidden();
 });
 
 test("Work and the card move together without resizing the background", async ({
@@ -184,6 +243,120 @@ test("Work and the card move together without resizing the background", async ({
 
 test.describe("mobile focus", () => {
   test.use({ viewport: phone, hasTouch: true });
+  test("About fills the screen and keeps the expanded menu above the profile", async ({
+    page,
+  }) => {
+    await openPage(page);
+    const menu = page.getByRole("button", { name: "Menu" });
+    const panel = page.locator("#about-panel");
+    const card = page.locator(".card");
+    const nav = page.locator(".nav");
+    await menu.tap();
+    const width = await nav.evaluate((el) => el.clientWidth);
+    const timings = () =>
+      page.evaluate(() => {
+        const timing = (selector: string, property: string) => {
+          const animation = document
+            .querySelector(selector)
+            ?.getAnimations()
+            .find(
+              (item) =>
+                item instanceof CSSTransition &&
+                item.transitionProperty === property,
+            );
+          if (!animation?.effect)
+            throw new Error("Missing " + property + " transition");
+          const { delay, endTime } = animation.effect.getComputedTiming();
+          return { delay, endTime };
+        };
+        return {
+          character: timing(".greeting", "translate"),
+          bubble: timing(".bubble-wrap", "opacity"),
+        };
+      });
+    await page.getByRole("button", { name: /About/ }).tap();
+    await expect(page).toHaveURL("/#about");
+    const exit = await timings();
+    expect(exit.character.delay).toBe(exit.bubble.endTime);
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+    await expect(panel).toHaveCSS("translate", "none");
+    await expect(panel).toHaveCSS("opacity", "1");
+    await expect(panel.locator("article")).toHaveCSS("animation-name", "none");
+    await expect(page.locator(".greeting")).toBeHidden();
+    await expect(page.locator(".greeting")).toHaveCSS(
+      "translate",
+      "-100% 100%",
+    );
+    await expect(page.locator("footer")).toBeHidden();
+    await expect(page.locator("main")).toBeHidden();
+    await expect(page.locator("health-score")).toBeHidden();
+    await expect(menu).toBeFocused();
+    await expect(nav).toHaveCSS("width", "334px");
+    expect(await nav.evaluate((el) => el.clientWidth)).toBeGreaterThan(width);
+    await expect(card).toHaveCSS("inset", "0px");
+    await expect(card).toHaveCSS("border-radius", "0px");
+    const content = panel.locator(".panel-content");
+    await expect(content).toHaveCSS("background-image", /radial-gradient/);
+    await expect(content).toHaveCSS("background-size", "20px 20px");
+    await expect(content).toHaveCSS("background-attachment", "local");
+    await menu.tap();
+    await nav.getByRole("link", { name: /Home/ }).tap();
+    const entry = await timings();
+    expect(entry.bubble.delay).toBe(entry.character.endTime);
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+    await expect(page).toHaveURL("/");
+    await expect(panel).toBeHidden();
+    await expect(page.locator(".greeting")).toBeVisible();
+    await expect(page.locator("footer")).toBeVisible();
+    await expect(page.locator("health-score")).toBeVisible();
+    await expect(page.locator(".bubble-wrap")).toHaveCSS("opacity", "1");
+  });
+
+  test("the About header follows scroll direction and stays available to the menu", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      for (const name of ["animationstart", "transitionrun"]) {
+        document.addEventListener(name, (event) => {
+          if (
+            event.target instanceof Element &&
+            event.target.closest(".card, .greeting") &&
+            getComputedStyle(event.target).visibility === "visible" &&
+            event.target.getClientRects().length > 0
+          ) {
+            performance.mark("initial-about-motion");
+          }
+        });
+      }
+    });
+    await openPage(page, "/#about");
+    const bar = page.locator("header");
+    const content = page.locator("#about-panel .panel-content");
+    await expect(content).toBeVisible();
+    await expect(content).toHaveCSS("mask-image", /linear-gradient/);
+    await expect(page.locator(".card")).toHaveCSS("inset", "0px");
+    expect(
+      await page.evaluate(
+        () => performance.getEntriesByName("initial-about-motion").length,
+      ),
+    ).toBe(0);
+    await content.evaluate((el) => {
+      el.scrollTop = 200;
+    });
+    await expect(bar).toHaveCSS("translate", "0px -100%");
+    await content.evaluate((el) => {
+      el.scrollTop = 150;
+    });
+    await expect(bar).toHaveCSS("translate", "none");
+    await page.getByRole("button", { name: "Menu" }).tap();
+    await page.getByRole("button", { name: /Work/ }).tap();
+    await expect(page).toHaveURL("/#work");
+    await expect(page.locator("#about-panel")).toBeHidden();
+    await expect(
+      page.getByRole("button", { name: "Workを閉じる" }),
+    ).toBeFocused();
+  });
+
   test("opening Work focuses close and Escape returns focus to Menu", async ({
     page,
   }) => {
@@ -194,7 +367,9 @@ test.describe("mobile focus", () => {
     await expect(
       page.getByRole("button", { name: "Workを閉じる" }),
     ).toBeFocused();
+    await expect(page).toHaveURL("/about#work");
     await page.keyboard.press("Escape");
+    await expect(page).toHaveURL("/about");
     await expect(menu).toBeFocused();
   });
 });

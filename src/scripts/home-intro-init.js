@@ -1,7 +1,24 @@
-// Run synchronously before the first paint, only on a fresh Home load.
-if (
-  globalThis.document.readyState === "loading" &&
-  globalThis.matchMedia("(prefers-reduced-motion: no-preference)").matches
-) {
-  globalThis.document.documentElement.dataset.homeIntro = "pending";
+// Set the shared About view before the first paint, including on reload.
+if (globalThis.document.readyState === "loading") {
+  const root = globalThis.document.documentElement;
+  if (globalThis.location.hash === "#about") {
+    root.dataset.directAbout = "";
+    const observer = new MutationObserver(() => {
+      const panel = globalThis.document.getElementById("about-panel");
+      const toggle = globalThis.document.querySelector(
+        '[aria-controls="about-panel"]',
+      );
+      if (!panel || !toggle) return;
+      panel.inert = false;
+      toggle.ariaExpanded = "true";
+      observer.disconnect();
+    });
+    observer.observe(root, { childList: true, subtree: true });
+  } else if (
+    globalThis.matchMedia("(prefers-reduced-motion: no-preference)").matches
+  ) {
+    if (globalThis.location.hash === "#work")
+      root.dataset.homeGreeting = "pending";
+    else root.dataset.homeIntro = "pending";
+  }
 }
