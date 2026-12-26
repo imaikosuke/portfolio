@@ -58,6 +58,10 @@ function mountNav() {
     { panel: HTMLElement; toggle: HTMLButtonElement; content: HTMLElement }
   >();
   const syncPanel = (focus: boolean) => {
+    if (desktop.matches && location.hash === "#about+work") {
+      // Keep the foreground sheet when a stacked view moves to desktop.
+      history.replaceState(history.state, "", "#work");
+    }
     const names = location.hash.slice(1).split("+");
     let target: HTMLElement | undefined;
     for (const [name, { panel, toggle, content }] of panels) {
@@ -66,7 +70,7 @@ function mountNav() {
       toggle.ariaExpanded = String(open);
       panel.inert = !open;
       bar.classList.remove("is-hidden");
-      if (focus) target = isCompact() ? burger : toggle;
+      if (focus && (open || !target)) target = isCompact() ? burger : toggle;
       if (!open) continue;
       closeMenu();
       if (document.documentElement.dataset.directAbout === undefined)
@@ -159,7 +163,8 @@ function mountNav() {
           return;
         }
         // Astro handles same-page fragments without replacing the document.
-        navigate("#" + [...openPanels(), name].sort().join("+"))
+        const names = desktop.matches ? [name] : [...openPanels(), name].sort();
+        navigate("#" + names.join("+"))
           .then(() => {
             if (!signal.aborted) syncPanel(true);
           })
@@ -171,6 +176,13 @@ function mountNav() {
     );
   }
   syncPanel(false);
+  desktop.addEventListener(
+    "change",
+    () => {
+      syncPanel(true);
+    },
+    { signal },
+  );
   if (document.documentElement.dataset.directAbout !== undefined) {
     // Commit the initial layout before restoring transitions for subsequent clicks.
     bar.getBoundingClientRect();

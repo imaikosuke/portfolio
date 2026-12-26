@@ -315,24 +315,6 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
     }
   }
 
-  @container desktop-header (width < 430px) {
-    .nav {
-      flex-wrap: wrap;
-      justify-content: center;
-      padding: 6px;
-    }
-
-    .nav__item small {
-      display: none;
-    }
-
-    .actions {
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-inline: auto;
-    }
-  }
-
   @media (max-width: 930px) {
     .topbar,
     .actions {

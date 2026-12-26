@@ -1,7 +1,12 @@
 // Set the shared About view before the first paint, including on reload.
 if (globalThis.document.readyState === "loading") {
   const root = globalThis.document.documentElement;
-  if (globalThis.location.hash.slice(1).split("+").includes("about")) {
+  const hash = globalThis.location.hash;
+  const stacked = hash === "#about+work";
+  if (
+    hash === "#about" ||
+    (stacked && !globalThis.matchMedia("(min-width: 1024px)").matches)
+  ) {
     root.dataset.directAbout = "";
     const observer = new MutationObserver(() => {
       const panel = globalThis.document.getElementById("about-panel");
@@ -17,8 +22,7 @@ if (globalThis.document.readyState === "loading") {
   } else if (
     globalThis.matchMedia("(prefers-reduced-motion: no-preference)").matches
   ) {
-    if (globalThis.location.hash === "#work")
-      root.dataset.homeGreeting = "pending";
+    if (hash === "#work" || stacked) root.dataset.homeGreeting = "pending";
     else root.dataset.homeIntro = "pending";
   }
 }

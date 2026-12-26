@@ -70,7 +70,7 @@ const { label } = Astro.props;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
+    scrollbar-width: none;
     mask-image: linear-gradient(
       transparent,
       black 16px,
@@ -141,7 +141,6 @@ const { label } = Astro.props;
       background: radial-gradient(circle, #c9cdd2 1px, transparent 1.2px) center
         top / 20px 20px local;
       mask-image: linear-gradient(transparent, black 72px);
-      scrollbar-width: none;
     }
 
     #about-panel::after {

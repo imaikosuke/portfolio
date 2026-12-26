@@ -79,18 +79,32 @@ test("phone spacing and navigation switch at their own boundaries", async ({
   }
 });
 
-test("the header fits between both panels at the desktop breakpoint", async ({
+test("only Work stays open when stacked panels reach desktop width", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.setViewportSize({ width: 1023, height: 768 });
   await openPage(page, "/#about+work");
-  const header = page.locator("header");
-  await expect(header.getByRole("button", { name: /Work/ })).toBeInViewport();
-  await expect(header.getByRole("link", { name: /Contact/ })).toBeInViewport();
-  await expect(header.getByRole("link", { name: /Blog/ })).toBeInViewport();
-  expect(await header.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
-    await header.evaluate((el) => el.clientWidth),
+  const about = page.locator("#about-panel");
+  const work = page.locator("#work-panel");
+  for (const panel of [about, work]) {
+    await expect(panel).toBeVisible();
+    await expect(panel.locator(".panel-content")).toHaveCSS(
+      "scrollbar-width",
+      "none",
+    );
+  }
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(page).toHaveURL("/#work");
+  await expect(about).toBeHidden();
+  await expect(work).toBeVisible();
+  await expect(work.locator(".panel-content")).toHaveCSS(
+    "scrollbar-width",
+    "none",
   );
+  await openPage(page, "/#about+work");
+  await expect(page).toHaveURL("/#work");
+  await expect(about).toBeHidden();
+  await expect(work).toBeVisible();
 });
 
 test("Work switches between a sheet and a side panel and resizes the nav container", async ({

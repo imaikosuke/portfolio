@@ -141,9 +141,7 @@ test("RollText follows pointer hover and keyboard focus on the parent control", 
   await expect(about.locator(firstLetter)).toHaveCSS("transform", "none");
 });
 
-test("About and Work open independently on opposite sides", async ({
-  page,
-}) => {
+test("About and Work replace each other on desktop", async ({ page }) => {
   await openPage(page, "/contact");
   const about = page.getByRole("button", { name: /About/ });
   const panel = page.locator("#about-panel");
@@ -154,22 +152,26 @@ test("About and Work open independently on opposite sides", async ({
   await expect(panel).toBeInViewport({ ratio: 1 });
   await expect(card).toHaveCSS("left", "480px");
   await expect(panel).toContainText("@imaikosuke");
+  await expect(panel.locator(".panel-content")).toHaveCSS(
+    "scrollbar-width",
+    "none",
+  );
   const work = page.getByRole("button", { name: /Work/ });
   await work.click();
-  await expect(page).toHaveURL("/contact#about+work");
-  await expect(about).toHaveAttribute("aria-expanded", "true");
-  await expect(work).toHaveAttribute("aria-expanded", "true");
-  await expect(panel).toBeVisible();
-  await expect(card).toHaveCSS("left", "480px");
-  await expect(card).toHaveCSS("right", "480px");
-  await about.click();
   await expect(page).toHaveURL("/contact#work");
+  await expect(about).toHaveAttribute("aria-expanded", "false");
+  await expect(work).toHaveAttribute("aria-expanded", "true");
+  await expect(work).toBeFocused();
   await expect(panel).toBeHidden();
+  await expect(card).toHaveCSS("left", "20px");
+  await expect(card).toHaveCSS("right", "480px");
   await expect(page.locator("#work-panel")).toBeVisible();
   await about.click();
-  await expect(page).toHaveURL("/contact#about+work");
-  await work.click();
   await expect(page).toHaveURL("/contact#about");
+  await expect(about).toBeFocused();
+  await expect(work).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#work-panel")).toBeHidden();
+  await expect(card).toHaveCSS("right", "20px");
   await expect(panel).toBeVisible();
 });
 
@@ -182,23 +184,20 @@ test("shared panel URLs survive reload and browser history", async ({
   await expect(about).toBeVisible();
   await expect(page.locator("header")).toBeVisible();
   await page.getByRole("button", { name: /Work/ }).click();
-  await expect(page).toHaveURL("/#about+work");
+  await expect(page).toHaveURL("/#work");
   await page.reload();
-  await expect(about).toBeVisible();
+  await expect(about).toBeHidden();
   await expect(work).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL("/#about");
   await expect(about).toBeVisible();
   await expect(work).toBeHidden();
   await page.goForward();
-  await expect(page).toHaveURL("/#about+work");
+  await expect(page).toHaveURL("/#work");
   await expect(work).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page).toHaveURL("/#about");
-  await expect(work).toBeHidden();
-  await expect(about).toBeVisible();
-  await page.keyboard.press("Escape");
   await expect(page).toHaveURL("/");
+  await expect(work).toBeHidden();
 });
 
 test("browser history restores panels across page navigation", async ({

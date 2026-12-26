@@ -39,16 +39,6 @@ const messages = {
     .greeting {
       transition: left var(--panel-motion);
     }
-
-    :global(body:has(#about-panel:not([inert])):has(#work-panel:not([inert])))
-      .greeting {
-      max-width: calc(var(--panel-width) - 210px);
-    }
-
-    :global(body:has(#about-panel:not([inert])):has(#work-panel:not([inert])))
-      .bubble-wrap {
-      max-width: calc(var(--panel-width) - 36% - 12px);
-    }
   }
 
   .greeting img {
