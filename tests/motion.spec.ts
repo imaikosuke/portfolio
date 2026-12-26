@@ -182,15 +182,18 @@ test("shared panel URLs survive reload and browser history", async ({
   const about = page.locator("#about-panel");
   const work = page.locator("#work-panel");
   await expect(about).toBeVisible();
+  await expectMessage(page, "about");
   await expect(page.locator("header")).toBeVisible();
   await page.getByRole("button", { name: /Work/ }).click();
   await expect(page).toHaveURL("/#work");
+  await expectMessage(page, "work");
   await page.reload();
   await expect(about).toBeHidden();
   await expect(work).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL("/#about");
   await expect(about).toBeVisible();
+  await expectMessage(page, "about");
   await expect(work).toBeHidden();
   await page.goForward();
   await expect(page).toHaveURL("/#work");
@@ -198,6 +201,7 @@ test("shared panel URLs survive reload and browser history", async ({
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL("/");
   await expect(work).toBeHidden();
+  await expectMessage(page, "greeting");
 });
 
 test("browser history restores panels across page navigation", async ({

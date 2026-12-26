@@ -96,11 +96,15 @@
 .card:has(.pill--health[aria-expanded="true"])
   ~ .greeting
   [data-message="oura"],
-.card:has(.pill--health[aria-expanded="false"])
+.card:has(.pill--health[aria-expanded="false"]):has(#about-panel[inert])
   ~ #work-panel[inert]
   ~ .greeting
   [data-message="greeting"],
-.card:has(.pill--health[aria-expanded="false"])
+.card:has(.pill--health[aria-expanded="false"]):has(#about-panel:not([inert]))
+  ~ #work-panel[inert]
+  ~ .greeting
+  [data-message="about"],
+.card:has(.pill--health[aria-expanded="false"]):has(#about-panel[inert])
   ~ #work-panel:not([inert])
   ~ .greeting
   [data-message="work"] {
