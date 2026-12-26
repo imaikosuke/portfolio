@@ -6,16 +6,13 @@
 }
 
 /* home-intro.ts sets these phases on <html> during the first load and client navigation. */
-[data-home-intro]:not([data-home-intro="moving"]) .signature {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
+[data-home-intro]:not([data-home-intro="settling"]) .signature {
   width: min(480px, 76vw, 85dvh);
-  pointer-events: none;
 }
 
-[data-home-intro]:not([data-home-intro="moving"]) :is(.topbar, .footer),
+[data-home-intro]:not([data-home-intro="writing"], [data-home-intro="settling"])
+  .signature,
+[data-home-intro]:not([data-home-intro="settling"]) :is(.topbar, .footer),
 :is([data-home-intro="pending"], [data-home-greeting="pending"]) .greeting,
 :is(
     [data-home-intro="pending"],
@@ -25,24 +22,6 @@
   )
   .bubble-wrap {
   visibility: hidden;
-}
-
-[data-home-intro="writing"] .signature {
-  visibility: visible;
-}
-
-::view-transition-group(signature) {
-  animation-duration: 780ms;
-  animation-timing-function: cubic-bezier(0.65, 0, 0.16, 1);
-}
-
-/* Scale the full-size drawing throughout the move. */
-::view-transition-old(signature) {
-  animation: none;
-}
-
-::view-transition-new(signature) {
-  display: none;
 }
 
 /* Keep the outgoing character and message animations available on every route. */

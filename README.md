@@ -55,16 +55,14 @@ pnpm dev
 
 ### ブラウザで表示と操作を検査する
 
-[Playwright](playwright.config.ts) で本番ビルドを検査します。初回とPlaywrightの更新時は `pnpm exec playwright install --only-shell chromium` でブラウザを用意します。
+[Playwright](playwright.config.ts) で本番ビルドを検査します。ローカルでもCIでも、Docker上のLinuxとChromiumだけを使います。
 
 ```sh
 pnpm build
 pnpm test:e2e
 ```
 
-テストは `dist/` を `127.0.0.1:4329` で一時的に配信します。ソースを編集したら再ビルドしてください。Apple Silicon の macOS 26 では [macOS用の基準画像](tests/snapshots/) を使います。
-
-CIと同じ環境で確認するには、Dockerを起動してビルド後に `pnpm test:e2e:docker` を実行します。[実行スクリプト](tests/docker.sh) は `@playwright/test` と同じバージョンの公式Playwrightイメージ（Ubuntu 24.04、linux/amd64）を選び、[Linux用の基準画像](tests/snapshots/linux/) と比較します。Apple Silicon では Docker Desktop の Rosetta による amd64 エミュレーションが必要です。QEMU では Chromium が起動できません。
+テストは `dist/` を `127.0.0.1:4329` で一時的に配信します。ソースを編集したら再ビルドしてください。[実行スクリプト](tests/docker.sh) は `@playwright/test` と同じバージョンの公式Playwrightイメージ（Ubuntu 24.04、linux/arm64）を選び、Chromium だけで [基準画像](tests/snapshots/) と比較します。CI のブラウザ検査も同じ linux/arm64 環境です。
 
 - [表示](tests/visual.spec.ts) は時刻とWorkのプレビュー画像を固定し、動きを減らす設定で撮影します。3ページを縦横のスマホとPCで比較し、メニュー、Work、Healthの展開も確認します。画像比較から除外するのはリングの描画領域だけです。
 - [SEO と初期表示](tests/quality.spec.ts) は `dist/**/index.html` を列挙し、JavaScript 無効時の見出し、タイトルと説明の重複、canonical、意図しない noindex、メディアの寸法を検査します。幅390pxと1440pxで初期読み込みの非圧縮 JS を40 KiB以下、画像を Home では1,100 KiB以下、その他では80 KiB以下に制限します。Home の上限には既存の約1 MiBの PNG を含みます。
@@ -72,7 +70,7 @@ CIと同じ環境で確認するには、Dockerを起動してビルド後に `p
 - [画面幅の境界](tests/layout.spec.ts)、[タッチとキーボード操作](tests/input.spec.ts)、[動きを有効にした初回表示とページ遷移](tests/motion.spec.ts) は別途検査します。リングの回転は操作前後の画像を比較します。
 - 失敗時は `test-results/` のスクリーンショットとトレースを確認します。画像不一致なら `*-expected.png`、`*-actual.png`、`*-diff.png` が残ります。操作の再生には `pnpm exec playwright show-trace test-results/<テスト名>/trace.zip` を使います。
 
-意図した表示変更に限り、対象を絞って基準画像を更新します。例えば `pnpm test:e2e:docker visual --grep '390×844' --update-snapshots=changed` を実行し、画像の差分を確認してから `pnpm test:e2e:docker` を再実行します。macOS用も同じ引数で `pnpm test:e2e` を実行します。
+意図した表示変更に限り、対象を絞って基準画像を更新します。例えば `pnpm test:e2e visual --grep '390×844' --update-snapshots=changed` を実行し、画像の差分を確認してから `pnpm test:e2e` を再実行します。
 
 ## 依存関係の更新
 

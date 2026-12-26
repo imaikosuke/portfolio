@@ -34,28 +34,13 @@
       transform 0.55s var(--ease-out);
   }
 
-  :global([data-home-intro]) .coming-soon {
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(12px);
-    transition: none;
-  }
-
   @media (max-width: 940px), (max-width: 1160px) and (orientation: portrait) {
-    :global(.page-home) .home-content {
-      margin-bottom: min(19vw + 54px, 27dvh + 54px, 310px);
-    }
-
     .home-content {
       padding-inline: 18px;
     }
   }
 
   @media (max-width: 760px) {
-    :global(.page-home) .home-content {
-      margin-bottom: clamp(170px, 29vw + 70px, 212px);
-    }
-
     .home-content {
       padding-inline: 12px;
     }

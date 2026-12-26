@@ -1,18 +1,17 @@
 ---
-import { navItems, site } from "../data/site";
+import { navItems } from "../data/site";
 import BlogLink from "./BlogLink.astro";
 import Health from "./Health.astro";
 import LocalTime from "./LocalTime.astro";
 import RollText from "./RollText.astro";
-import Signature from "./Signature.astro";
 
 const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
 
 <header class="topbar">
   <nav class="nav" aria-label="Main">
-    <a class="nav__logo" href="/" aria-label={`${site.name}, home`}>
-      <Signature />
+    <a class="nav__logo" href="/" aria-label="imaikosuke.dev, home">
+      imaikosuke.dev
     </a>
     <button
       class="nav__burger"
@@ -95,6 +94,10 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
     border-radius: 8px;
     line-height: 1;
     white-space: nowrap;
+  }
+
+  .nav__logo {
+    font-size: 14px;
   }
 
   .nav__items {
@@ -258,6 +261,10 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 
     .nav__item {
       padding-inline: 6px;
+      font-size: 13px;
+    }
+
+    .nav__logo {
       font-size: 13px;
     }
 

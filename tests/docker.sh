@@ -8,7 +8,7 @@ gid=$(id -g)
 cache_dir="$PWD/node_modules/.cache/docker-deps"
 mkdir -p "$cache_dir"
 
-docker run --rm --init --ipc=host --platform linux/amd64 \
+docker run --rm --init --ipc=host --platform linux/arm64 \
   --user "$uid:$gid" -e HOME=/tmp \
   -v "$PWD:/app" -w /app \
   -v "$cache_dir:/cache" \
@@ -20,5 +20,5 @@ docker run --rm --init --ipc=host --platform linux/amd64 \
     export PATH="/tmp/bin:$PATH"
     shift
     pnpm install --frozen-lockfile --ignore-scripts --store-dir /cache/pnpm --prefer-offline
-    pnpm test:e2e "$@"
+    pnpm exec playwright test "$@"
   ' sh "$pnpm" "$@"

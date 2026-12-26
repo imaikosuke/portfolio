@@ -53,30 +53,17 @@ async function writeSignature(signature: SVGSVGElement) {
   await Promise.all(animations);
 }
 
-async function moveToHeader(signature: SVGSVGElement) {
-  const dock = () => {
-    root.dataset.homeIntro = "moving";
-  };
-  if ("startViewTransition" in document) {
-    signature.style.viewTransitionName = "signature";
-    const transition = document.startViewTransition(dock);
-    await transition.finished;
-    signature.style.removeProperty("view-transition-name");
-    return;
-  }
-
+async function settleSignature(signature: SVGSVGElement) {
   const from = signature.getBoundingClientRect();
-  dock();
+  root.dataset.homeIntro = "settling";
   const to = signature.getBoundingClientRect();
+  if (from.width === 0 || to.width === 0 || from.width === to.width) return;
   await signature.animate(
     [
-      {
-        transformOrigin: "top left",
-        transform: `translate(${String(from.x - to.x)}px, ${String(from.y - to.y)}px) scale(${String(from.width / to.width)})`,
-      },
-      { transformOrigin: "top left", transform: "none" },
+      { transform: `scale(${String(from.width / to.width)})` },
+      { transform: "none" },
     ],
-    { duration: 780, easing: "cubic-bezier(.65, 0, .16, 1)" },
+    { duration: 550, easing: "cubic-bezier(.22, 1, .36, 1)" },
   ).finished;
 }
 
@@ -111,7 +98,7 @@ export async function mountHomeIntro() {
       await new Promise<void>((resolve) => {
         setTimeout(resolve, 600);
       });
-      if (document.contains(signature)) await moveToHeader(signature);
+      if (document.contains(signature)) await settleSignature(signature);
     } finally {
       delete root.dataset.homeIntro;
     }

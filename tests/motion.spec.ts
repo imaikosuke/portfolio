@@ -24,8 +24,7 @@ test("home animates the character, greeting and signature in order; client navig
   const root = page.locator("html");
   const heading = page.locator("main h1");
   await expect(root).toHaveAttribute("data-home-intro", "writing");
-  await expect(heading).toHaveCSS("visibility", "hidden");
-  await expect(heading).toHaveCSS("opacity", "0");
+  await expect(heading).toBeVisible();
   await expect(page.locator(".signature")).toBeVisible();
   await expect(page.locator(".signature")).toHaveCSS("width", "480px");
   await expect(page.locator("header")).toBeHidden();
@@ -33,11 +32,21 @@ test("home animates the character, greeting and signature in order; client navig
   await expectMessage(page, "greeting");
   await expect(root).not.toHaveAttribute("data-home-intro");
   await expect(heading).toBeVisible();
-  await expect(heading).toHaveCSS("opacity", "1");
-  await expect(heading).toHaveCSS("transform", "none");
   await expect(page.locator("header")).toBeVisible();
   await expect(page.locator("footer")).toBeVisible();
-  await expect(page.locator(".signature")).toHaveCSS("width", "116px");
+  await expect(page.locator(".signature")).toHaveCSS("width", "540px");
+  await expect(page.locator(".nav__logo")).toHaveText("imaikosuke.dev");
+  const logoType = await page.locator(".nav__logo").evaluate((logo) => {
+    const home = document.querySelector('.nav__item[href="/"]');
+    if (!(home instanceof HTMLElement)) throw new Error("Missing Home link");
+    const logoStyle = getComputedStyle(logo);
+    const homeStyle = getComputedStyle(home);
+    return {
+      logo: [logoStyle.fontFamily, logoStyle.fontSize, logoStyle.fontWeight],
+      home: [homeStyle.fontFamily, homeStyle.fontSize, homeStyle.fontWeight],
+    };
+  });
+  expect(logoType.logo).toEqual(logoType.home);
   const phases = () =>
     page.evaluate(() =>
       performance
@@ -45,7 +54,7 @@ test("home animates the character, greeting and signature in order; client navig
         .map((entry) => entry.name)
         .filter((name) => name.startsWith("data-home-")),
     );
-  const intro = ["pending", "entering", "greeting", "writing", "moving"].map(
+  const intro = ["pending", "entering", "greeting", "writing", "settling"].map(
     (phase) => "data-home-intro-" + phase,
   );
   expect(await phases()).toEqual(intro);

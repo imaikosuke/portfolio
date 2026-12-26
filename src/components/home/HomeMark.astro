@@ -1,0 +1,67 @@
+---
+import Signature from "../Signature.astro";
+---
+
+<main class="home-content">
+  <h1 class="home-mark">
+    <span class="sr-only">@imaikosuke</span>
+    <Signature />
+  </h1>
+</main>
+
+<style>
+  .home-content {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #526c902e transparent;
+    padding: 12px 22px 14px;
+    mask-image: linear-gradient(
+      transparent,
+      black 12px,
+      black calc(100% - 14px),
+      transparent
+    );
+    margin-bottom: 42px;
+    overscroll-behavior: contain;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .home-mark {
+    margin-block: auto;
+  }
+
+  @media (max-width: 940px), (max-width: 1160px) and (orientation: portrait) {
+    :global(.page-home) .home-content {
+      margin-bottom: min(19vw + 54px, 27dvh + 54px, 310px);
+    }
+
+    .home-content {
+      padding-inline: 18px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    :global(.page-home) .home-content {
+      margin-bottom: clamp(170px, 29vw + 70px, 212px);
+    }
+
+    .home-content {
+      padding-inline: 12px;
+    }
+  }
+
+  @media (max-height: 600px) and (orientation: landscape) {
+    .home-content {
+      margin-bottom: 42px;
+      padding-inline: 22px;
+    }
+  }
+
+  @media (max-height: 600px) and (max-width: 760px) and (orientation: landscape) {
+    .home-content {
+      padding-inline: 42px;
+    }
+  }
+</style>

@@ -1,11 +1,11 @@
 ---
-import ComingSoon from "../components/ComingSoon.astro";
 import HomeGreeting from "../components/home/HomeGreeting.astro";
+import HomeMark from "../components/home/HomeMark.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { site } from "../data/site";
 ---
 
 <SiteLayout title={site.title} description={site.description} page="home">
-  <ComingSoon />
+  <HomeMark />
   <HomeGreeting slot="overlay" />
 </SiteLayout>
