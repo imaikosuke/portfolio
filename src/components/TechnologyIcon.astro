@@ -17,13 +17,21 @@ const url = icons[`../assets/technologies/${name}.svg`];
 if (!url) throw new Error(`Missing technology icon: ${name}`);
 ---
 
-<svg
-  width={size}
-  height={size}
-  viewBox="0 0 24 24"
+<span
+  style={`--icon: url("${url}"); width: ${size}px`}
   aria-hidden={decorative ? "true" : undefined}
   role={decorative ? undefined : "img"}
   aria-label={decorative ? undefined : technologyLabels[name]}
->
-  <use href={`${url}#icon`} width="24" height="24" />
-</svg>
+></span>
+
+<style>
+  span {
+    display: block;
+    aspect-ratio: 1;
+    background: var(--icon) center / 100% 100% no-repeat;
+  }
+
+  :global(#work-panel[inert]:not(.is-revealed)) span {
+    background-image: none;
+  }
+</style>

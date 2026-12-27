@@ -382,7 +382,7 @@ test.describe("mobile focus", () => {
     await expect(content).toHaveJSProperty("scrollTop", 150);
   });
 
-  test("opening Work focuses close and Escape returns focus to Menu", async ({
+  test("Work keeps its scroll limit while opening and returns focus to Menu on Escape", async ({
     page,
   }) => {
     await openPage(page, "/about");
@@ -393,6 +393,18 @@ test.describe("mobile focus", () => {
       page.getByRole("button", { name: "Workを閉じる" }),
     ).toBeFocused();
     await expect(page).toHaveURL("/about#work");
+    const history = page.locator("#work-panel .work-history");
+    await expect(history).toHaveCSS("overscroll-behavior-y", "none");
+    const gap = await history.evaluate((list) => {
+      const last = list.querySelector("article:last-child");
+      if (!last) throw new Error("Missing final Work entry");
+      list.scrollTop = list.scrollHeight;
+      return (
+        list.getBoundingClientRect().bottom -
+        last.getBoundingClientRect().bottom
+      );
+    });
+    expect(gap).toBeCloseTo(28, 0);
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL("/about");
     await expect(menu).toBeFocused();
