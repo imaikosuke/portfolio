@@ -1,4 +1,7 @@
 ---
+import { Image } from "astro:assets";
+import character from "../../assets/icon-transparent.png";
+
 const messages = {
   greeting: "Hello, thank you for coming!",
   about: "A bit about me!",
@@ -8,12 +11,15 @@ const messages = {
 ---
 
 <div class="greeting">
-  <img
-    src="/icon-transparent.png"
+  <Image
+    src={character}
     alt=""
-    width="1254"
-    height="1254"
-    fetchpriority="high"
+    format="webp"
+    quality={92}
+    width={264}
+    widths={[128, 192, 264, 336, 400, 528, 792]}
+    sizes="(max-height: 600px) and (orientation: landscape) 18dvh, (max-width: 760px) min(26vw, 26dvh, 165px), min(19vw, clamp(18dvh, 40dvh - 110px, 27dvh), 264px)"
+    priority
   />
   <div class="bubble-wrap" lang="en">
     {Object.entries(messages).map(([name, text]) => (

@@ -81,7 +81,10 @@ test.describe("static HTML", () => {
   });
 });
 
-async function bodyBytes(responses: Response[], type: "script" | "image") {
+async function bodyBytes(
+  responses: Response[],
+  type: "script" | "image" | "font",
+) {
   const matches = responses.filter(
     (response) => response.request().resourceType() === type && response.ok(),
   );
@@ -94,7 +97,7 @@ async function bodyBytes(responses: Response[], type: "script" | "image") {
 for (const viewport of [phone, { width: 1440, height: 900 }]) {
   test.describe(`initial load at ${String(viewport.width)}px`, () => {
     test.use({ viewport });
-    for (const path of paths) {
+    for (const path of [...paths, "/#about"]) {
       test(`resource and layout budgets on ${path}`, async ({ page }) => {
         // A new context per route avoids undercounting cached resources.
         const responses: Response[] = [];
@@ -135,8 +138,22 @@ for (const viewport of [phone, { width: 1440, height: 900 }]) {
         const images = await bodyBytes(responses, "image");
         expect(js).toBeGreaterThan(0);
         expect(js).toBeLessThanOrEqual(40 * 1024);
-        // Home currently serves the 1,049,415-byte greeting PNG.
-        expect(images).toBeLessThanOrEqual((path === "/" ? 1100 : 80) * 1024);
+        expect(images).toBeLessThanOrEqual(80 * 1024);
+        if (path === "/") {
+          // Closed panels and the health tooltip should not load Japanese fonts.
+          expect(await bodyBytes(responses, "font")).toBeLessThanOrEqual(
+            80 * 1024,
+          );
+          const character = await page
+            .locator(".greeting img")
+            .evaluate((image) => {
+              if (!(image instanceof HTMLImageElement))
+                throw new Error("Missing character");
+              return image.currentSrc;
+            });
+          expect(character).toMatch(/\.webp$/);
+          if (viewport === phone) expect(images).toBeLessThanOrEqual(16 * 1024);
+        }
         expect(shifts).toBeLessThanOrEqual(0.1);
       });
     }

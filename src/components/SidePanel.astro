@@ -79,6 +79,12 @@ const { label } = Astro.props;
     );
   }
 
+  /* Skip layout and font downloads until opened. Keep the content during exit. */
+  aside[inert] .panel-content {
+    display: none;
+    transition: display 0s var(--panel-duration) allow-discrete;
+  }
+
   @media (width >= 1024px) and (prefers-reduced-motion: no-preference) {
     .is-revealed :global(article) {
       animation: enter-panel var(--panel-motion) both;
@@ -138,11 +144,22 @@ const { label } = Astro.props;
     }
 
     #about-panel .panel-content {
-      padding: calc(var(--header-height) + 16px) clamp(24px, 7vw, 54px)
-        max(28px, env(safe-area-inset-bottom));
+      /* Reserve the open header before ResizeObserver reports its height. */
+      --nav-height: 46px;
+      --initial-header-height: calc(
+        2 * (var(--pad) + var(--inset)) + var(--nav-height)
+      );
+      padding: calc(var(--header-height, var(--initial-header-height)) + 16px)
+        clamp(24px, 7vw, 54px) max(28px, env(safe-area-inset-bottom));
       background: radial-gradient(circle, #c9cdd2 1px, transparent 1.2px) center
         top / 24px 24px local;
       mask-image: linear-gradient(transparent, black 72px);
+    }
+
+    @container site-frame (width >= 930px) {
+      #about-panel .panel-content {
+        --nav-height: 43px;
+      }
     }
 
     #about-panel::after {

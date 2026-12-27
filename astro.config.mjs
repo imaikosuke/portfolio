@@ -6,8 +6,9 @@ export default defineConfig({
   integrations: [workPreviews],
   vite: {
     build: {
-      // Serve even small module scripts from our origin under script-src 'self'.
-      assetsInlineLimit: 0,
+      // Inline small route styles while keeping scripts external for script-src 'self'.
+      assetsInlineLimit: (path, content) =>
+        path.endsWith(".css") && content.length < 4096,
       rolldownOptions: {
         output: {
           codeSplitting: {

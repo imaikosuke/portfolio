@@ -73,7 +73,7 @@ const readiness = 88;
     background: white;
     border-radius: 18px;
     filter: drop-shadow(0 10px 18px rgb(16 54 99 / 14%));
-    visibility: hidden;
+    display: none;
     pointer-events: none;
     opacity: 0;
     transform-origin: var(--tip) 0;
@@ -81,7 +81,8 @@ const readiness = 88;
     transition:
       opacity 0.15s,
       transform 0.25s var(--ease-out),
-      visibility 0s 0.15s;
+      display 0s 0.15s;
+    transition-behavior: allow-discrete;
   }
   /* Keep the pointer over the tooltip while crossing the gap. */
   #health-info::before {
@@ -102,11 +103,16 @@ const readiness = 88;
     background: white;
   }
   [aria-expanded="true"] + #health-info {
-    visibility: visible;
+    display: block;
     pointer-events: auto;
     opacity: 1;
     transform: none;
     transition-delay: 0s;
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.95) translateY(-5px);
+    }
   }
   .ring {
     position: relative;

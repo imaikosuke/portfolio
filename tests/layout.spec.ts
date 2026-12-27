@@ -48,6 +48,27 @@ test("the first layout selects the menu before navigation scripts run", async ({
   }
 });
 
+test("direct About reserves the full header before navigation scripts run", async ({
+  page,
+}) => {
+  await page.route("**/*.js", (route) =>
+    route.request().url().includes("/home-intro-init.")
+      ? route.continue()
+      : route.abort(),
+  );
+  for (const width of [412, 844, 930, 1023]) {
+    await page.setViewportSize({ width, height: 823 });
+    await page.goto("/#about");
+    const header = page.locator("header");
+    const article = page.locator("#about-panel article");
+    await expect(article).toBeVisible();
+    const height = await header.evaluate((element) =>
+      Math.round(element.getBoundingClientRect().height),
+    );
+    expect((await article.boundingBox())?.y).toBe(height + 16);
+  }
+});
+
 test("phone spacing and navigation switch at their own boundaries", async ({
   page,
 }) => {
