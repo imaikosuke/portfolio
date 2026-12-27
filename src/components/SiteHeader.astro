@@ -89,6 +89,20 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
     pointer-events: auto;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-home-intro="revealing"]) .topbar {
+      animation: header-enter 1060ms var(--ease-out) 180ms backwards;
+    }
+
+    @keyframes header-enter {
+      from {
+        visibility: hidden;
+        opacity: 0;
+        transform: translateY(var(--enter-offset, -8px));
+      }
+    }
+  }
+
   .nav {
     position: relative;
     display: flex;
@@ -323,6 +337,10 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
   }
 
   @media (max-width: 760px) {
+    .topbar {
+      --enter-offset: -4px;
+    }
+
     .actions :global(.pill--dark) {
       display: none;
     }

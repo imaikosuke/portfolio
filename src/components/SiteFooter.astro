@@ -57,6 +57,25 @@ import StatusDot from "./StatusDot.astro";
     position: relative;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-home-intro="revealing"]) .footer__links,
+    :global([data-home-intro="revealing"]) .footer__copy {
+      animation: footer-enter 1040ms var(--ease-out) 260ms backwards;
+    }
+
+    :global([data-home-intro="revealing"]) .footer__links {
+      --enter-offset: 6px;
+    }
+
+    @keyframes footer-enter {
+      from {
+        visibility: hidden;
+        opacity: 0;
+        transform: translateY(var(--enter-offset, 0px));
+      }
+    }
+  }
+
   .footer__links a::after {
     content: "";
     position: absolute;
@@ -115,6 +134,10 @@ import StatusDot from "./StatusDot.astro";
   }
 
   @media (max-width: 760px) {
+    :global([data-home-intro="revealing"]) .footer__links {
+      --enter-offset: 4px;
+    }
+
     .footer {
       display: flex;
       flex-direction: column;

@@ -114,9 +114,18 @@ export async function mountHomeIntro() {
 
       root.dataset.homeIntro = "writing";
       await writeSignature(signature);
-      await new Promise<void>((resolve) => {
-        setTimeout(resolve, 600);
-      });
+      if (!document.contains(signature) || !motionAllowed()) return;
+
+      root.dataset.homeIntro = "revealing";
+      const elements = document.querySelectorAll(
+        ".topbar, .footer__links, .footer__copy",
+      );
+      const animations = [...elements].flatMap((element) =>
+        element.getAnimations(),
+      );
+      await Promise.allSettled(
+        animations.map((animation) => animation.finished),
+      );
     } finally {
       delete root.dataset.homeIntro;
     }

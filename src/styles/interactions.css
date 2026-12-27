@@ -22,8 +22,12 @@
 }
 
 /* home-intro.ts sets these phases on <html> during the first load and client navigation. */
-[data-home-intro]:not([data-home-intro="writing"]) .signature,
-[data-home-intro] :is(.topbar, .footer),
+[data-home-intro]:not(
+    [data-home-intro="writing"],
+    [data-home-intro="revealing"]
+  )
+  .signature,
+[data-home-intro]:not([data-home-intro="revealing"]) :is(.topbar, .footer),
 :is([data-home-intro="pending"], [data-home-greeting="pending"]) .greeting,
 :is(
     [data-home-intro="pending"],

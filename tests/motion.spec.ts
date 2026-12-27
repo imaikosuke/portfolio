@@ -3,6 +3,37 @@ import { expectMessage, openPage, phone } from "./site";
 
 test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
+for (const mobile of [false, true]) {
+  test(`home reveals the header and footer after writing on ${mobile ? "mobile" : "desktop"}`, async ({
+    page,
+  }) => {
+    if (mobile) await page.setViewportSize(phone);
+    await openPage(page);
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-home-intro",
+      "revealing",
+    );
+    await expect(page.locator(".signature")).toBeVisible();
+    const timings = await page.evaluate(() =>
+      [".topbar", ".footer__links", ".footer__copy"].map((selector) => {
+        const element = document.querySelector(selector);
+        const effect = element
+          ?.getAnimations()
+          .find((animation) => animation instanceof CSSAnimation)?.effect;
+        if (!(effect instanceof KeyframeEffect)) throw new Error(selector);
+        const { delay, duration } = effect.getTiming();
+        const start = effect.getKeyframes()[0];
+        return [delay, duration, start?.opacity, start?.transform];
+      }),
+    );
+    expect(timings).toEqual([
+      [180, 1060, "0", mobile ? "translateY(-4px)" : "translateY(-8px)"],
+      [260, 1040, "0", mobile ? "translateY(4px)" : "translateY(6px)"],
+      [260, 1040, "0", "translateY(0px)"],
+    ]);
+  });
+}
+
 test("home animates the character, greeting and signature in order; client navigation only replays the greeting", async ({
   page,
 }) => {
@@ -54,7 +85,7 @@ test("home animates the character, greeting and signature in order; client navig
         .map((entry) => entry.name)
         .filter((name) => name.startsWith("data-home-")),
     );
-  const intro = ["pending", "entering", "greeting", "writing"].map(
+  const intro = ["pending", "entering", "greeting", "writing", "revealing"].map(
     (phase) => "data-home-intro-" + phase,
   );
   expect(await phases()).toEqual(intro);
