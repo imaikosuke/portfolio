@@ -316,7 +316,7 @@ test.describe("mobile focus", () => {
     await expect(card).toHaveCSS("border-radius", "0px");
     const content = panel.locator(".panel-content");
     await expect(content).toHaveCSS("background-image", /radial-gradient/);
-    await expect(content).toHaveCSS("background-size", "20px 20px");
+    await expect(content).toHaveCSS("background-size", "24px 24px");
     await expect(content).toHaveCSS("background-attachment", "local");
     await menu.tap();
     await nav.getByRole("link", { name: /Home/ }).tap();
