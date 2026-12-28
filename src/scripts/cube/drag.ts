@@ -82,6 +82,18 @@ export function bindDrag(
   }
 
   canvas.addEventListener("pointerdown", start, { signal });
+  // Chromium can suppress the next button click after a fast touch swipe.
+  // Leave the canvas gesture entirely to the pointer handlers.
+  canvas.addEventListener(
+    "touchstart",
+    (event) => {
+      event.preventDefault();
+    },
+    {
+      passive: false,
+      signal,
+    },
+  );
   canvas.addEventListener("pointermove", move, { signal });
   canvas.addEventListener("pointerup", end, { signal });
   canvas.addEventListener("pointercancel", end, { signal });

@@ -12,7 +12,41 @@ import {
   scramble,
   type Move,
 } from "../src/scripts/cube/model";
+import {
+  introDuration,
+  introMoves,
+  introProgress,
+} from "../src/scripts/cube/intro";
 import { expectMessage, openPage, phone, settle } from "./site";
+
+test("intro alternates bursts and holds without overlapping turns or drifting past 30s", () => {
+  let end = 0;
+  let holds = 0;
+  let halfTurns = 0;
+  const durations = introMoves.map((move) => move.duration);
+  expect(Math.max(...durations)).toBeGreaterThan(2 * Math.min(...durations));
+  for (const [index, move] of introMoves.entries()) {
+    expect(move.start).toBeGreaterThanOrEqual(end);
+    if (move.start > end) {
+      holds++;
+      expect(introProgress(index, (end + move.start) / 2)).toBe(0);
+    }
+    end = move.start + move.duration;
+    expect(introProgress(index, move.start)).toBe(0);
+    expect(introProgress(index, end)).toBe(1);
+    if (move.continues) {
+      halfTurns++;
+      // The shared midpoint of a half-turn should have nonzero, continuous speed.
+      const before = 1 - introProgress(index, end - 1);
+      expect(before).toBeGreaterThan(0.001);
+      expect(introProgress(index + 1, end + 1)).toBeCloseTo(before, 6);
+    }
+  }
+  expect(holds).toBeGreaterThan(0);
+  expect(halfTurns).toBeGreaterThan(0);
+  expect(end).toBe(introDuration);
+  expect(end).toBe(30_000);
+});
 
 test("every turn preserves the grid and reversing all turns restores every transform", () => {
   const scene = new Scene();

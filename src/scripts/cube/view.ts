@@ -15,6 +15,18 @@ const {
 
 const axes: Axis[] = ["x", "y", "z"];
 const radius = 12.6;
+const home = new Vector3(7, 5.7, 9);
+// Reframe the cross, the left/right insertions and the last layer. Keep the
+// eye still between these changes so the turns remain easy to follow.
+const introViews = [
+  { start: 4900, end: 6750, eye: new Vector3(6, -5.8, 10) },
+  { start: 7120, end: 8650, eye: new Vector3(9, 4.2, 6) },
+  { start: 8850, end: 10_500, eye: new Vector3(-6.2, 5.4, 9) },
+  { start: 12_800, end: 14_430, eye: new Vector3(6, 3.5, 10) },
+  { start: 17_570, end: 19_200, eye: new Vector3(5, 12, 7) },
+  { start: 21_500, end: 23_100, eye: new Vector3(9, 8.5, 6) },
+  { start: 27_200, end: 29_240, eye: home },
+];
 const bounds = new Box3(
   new Vector3().setScalar(-1.48),
   new Vector3().setScalar(1.48),
@@ -48,6 +60,24 @@ export function createView(
 
   function draw() {
     renderer.render(scene, camera);
+  }
+
+  function setIntroView(elapsed: number) {
+    let previous = home;
+    for (const { start, end, eye } of introViews) {
+      if (elapsed < start) break;
+      if (elapsed < end) {
+        const t = (elapsed - start) / (end - start);
+        camera.position
+          .lerpVectors(previous, eye, t * t * (3 - 2 * t))
+          .setLength(radius);
+        camera.lookAt(0, 0, 0);
+        return;
+      }
+      previous = eye;
+    }
+    camera.position.copy(previous).setLength(radius);
+    camera.lookAt(0, 0, 0);
   }
 
   function orbit(dx: number, dy: number) {
@@ -99,8 +129,7 @@ export function createView(
       });
   }
 
-  camera.position.set(7, 5.7, 9).setLength(radius);
-  camera.lookAt(0, 0, 0);
+  setIntroView(0);
   resize();
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
@@ -109,5 +138,5 @@ export function createView(
     observer.disconnect();
     renderer.dispose();
   });
-  return { draw, orbit, pick };
+  return { draw, orbit, pick, setIntroView };
 }

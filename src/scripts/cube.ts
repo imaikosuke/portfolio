@@ -1,6 +1,6 @@
 import { faces } from "../data/cube";
 import { bindDrag, type Preview } from "./cube/drag";
-import { introDuration, introMoves } from "./cube/intro";
+import { introDuration, introMoves, introProgress } from "./cube/intro";
 import {
   createCube,
   faceMove,
@@ -44,24 +44,48 @@ export async function mountCube(root: HTMLElement, signal: AbortSignal) {
 
   const play = (moves: Move[], mode: Playback, drag?: Preview) => {
     const intro = mode === "intro";
-    const duration = {
-      intro: introDuration / introMoves.length,
-      turn:
-        245 *
-        Math.sqrt(Math.abs((moves[0]?.direction ?? 0) - (drag?.progress ?? 0))),
-      scramble: 94,
-      solve: 126,
-    }[mode];
+    const from = drag?.progress ?? 0;
+    const turnDuration =
+      245 * Math.sqrt(Math.abs((moves[0]?.direction ?? 0) - from));
     const start = performance.now();
     let index = 0;
     let pivot = drag?.pivot;
     sync(true);
+
+    function progress(elapsed: number) {
+      if (mode === "intro") return introProgress(index, elapsed);
+      const duration = { turn: turnDuration, scramble: 94, solve: 126 }[mode];
+      const local = elapsed - index * duration;
+      if (local >= duration) return 1;
+      const t = local / duration;
+      return drag ? 1 - (1 - t) ** 3 : t * t * (3 - 2 * t);
+    }
+
+    function advance(elapsed: number, skip: boolean) {
+      while (index < moves.length || pivot) {
+        const amount = skip ? 1 : progress(elapsed);
+        if (amount === 0) return false;
+        const move = moves[index];
+        if (!pivot && move) pivot = cube.begin(move);
+        if (!pivot) break;
+        const end = move?.direction ?? 0;
+        if (amount < 1) {
+          pivot.rotate(from + (end - from) * amount);
+          return false;
+        }
+        pivot.finish(end);
+        pivot = undefined;
+        index++;
+      }
+      return true;
+    }
 
     // Use the same absolute clock for the timer and all turns. Finish every
     // skipped quarter-turn before drawing the current one after a slow frame.
     const tick = () => {
       const elapsed = performance.now() - start;
       const skip = reducedMotion.matches;
+      if (intro) view.setIntroView(skip ? introDuration : elapsed);
       if (intro && !skip) {
         const tenths = Math.floor(Math.min(elapsed, introDuration) / 100);
         const label = (tenths / 10).toFixed(1) + "s";
@@ -69,24 +93,11 @@ export async function mountCube(root: HTMLElement, signal: AbortSignal) {
         timer.hidden = false;
       }
 
-      while (index < moves.length || pivot) {
-        const move = moves[index];
-        if (!pivot && move) pivot = cube.begin(move);
-        if (!pivot) break;
-        const end = move?.direction ?? 0;
-        const local = elapsed - index * duration;
-        if (!skip && local < duration) {
-          const t = local / duration;
-          const from = drag?.progress ?? 0;
-          const eased = drag ? 1 - (1 - t) ** 3 : t * t * (3 - 2 * t);
-          pivot.rotate(from + (end - from) * eased);
-          view.draw();
-          frame = requestAnimationFrame(tick);
-          return;
-        }
-        pivot.finish(end);
-        pivot = undefined;
-        index++;
+      const complete = advance(elapsed, skip);
+      view.draw();
+      if (!complete) {
+        frame = requestAnimationFrame(tick);
+        return;
       }
 
       if (intro) {
@@ -98,7 +109,6 @@ export async function mountCube(root: HTMLElement, signal: AbortSignal) {
           }, 1500);
       } else if (mode === "solve") history.length = 0;
       else history.push(...moves);
-      view.draw();
       sync(false);
     };
     // A busy renderer can delay the next animation frame past the deadline.
