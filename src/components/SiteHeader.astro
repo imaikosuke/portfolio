@@ -230,6 +230,8 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
     }
 
     .topbar:has([aria-controls="about-panel"][aria-expanded="true"]) {
+      position: fixed;
+      width: 100%;
       gap: 0;
       padding: calc(var(--pad) + var(--inset));
     }

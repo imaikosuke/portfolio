@@ -390,17 +390,11 @@ test.describe("mobile focus", () => {
         () => performance.getEntriesByName("initial-about-motion").length,
       ),
     ).toBe(0);
-    await content.evaluate((el) => {
-      // Keep the scroll distance independent of the profile length.
-      const spacer = document.createElement("div");
-      spacer.style.height = String(el.clientHeight + 200) + "px";
-      el.append(spacer);
-      el.scrollTop = 200;
-    });
+    await page.mouse.wheel(0, 200);
     await expect(bar).toHaveCSS("translate", "0px -100%");
-    await content.evaluate((el) => {
-      el.scrollTop = 150;
-    });
+    expect(await page.evaluate(() => window.scrollY)).toBe(200);
+    await expect(content).toHaveJSProperty("scrollTop", 0);
+    await page.mouse.wheel(0, -50);
     await expect(bar).toHaveCSS("translate", "none");
     await page.getByRole("button", { name: "Menu" }).tap();
     await page.getByRole("button", { name: /Work/ }).tap();
@@ -408,9 +402,11 @@ test.describe("mobile focus", () => {
     await expect(page.locator("#about-panel")).toBeVisible();
     const close = page.getByRole("button", { name: "Workを閉じる" });
     await expect(close).toBeFocused();
+    await page.mouse.move(100, 100);
+    await page.mouse.wheel(0, 100);
     await close.tap();
     await expect(page).toHaveURL("/#about");
-    await expect(content).toHaveJSProperty("scrollTop", 150);
+    expect(await page.evaluate(() => window.scrollY)).toBe(150);
   });
 
   test("Work keeps its scroll limit while opening and returns focus to Menu on Escape", async ({

@@ -76,6 +76,7 @@ function mountNav() {
       if (document.documentElement.dataset.directAbout === undefined)
         panel.classList.add("is-revealed");
       content.scrollTop = 0;
+      if (!desktop.matches && name === "about") window.scrollTo(0, 0);
       if (!desktop.matches && name === "work")
         target = panel.querySelector("button") ?? target;
     }
@@ -118,19 +119,18 @@ function mountNav() {
       bindWorkPreview(panel, content, desktop, signal);
     } else {
       let previous = 0;
-      content.addEventListener(
+      window.addEventListener(
         "scroll",
         () => {
+          const root = document.documentElement;
           const top = Math.max(
             0,
-            Math.min(
-              content.scrollTop,
-              content.scrollHeight - content.clientHeight,
-            ),
+            Math.min(window.scrollY, root.scrollHeight - root.clientHeight),
           );
           if (
             !desktop.matches &&
             !panel.inert &&
+            panels.get("work")?.panel.inert &&
             !nav.classList.contains("is-open") &&
             top !== previous
           ) {

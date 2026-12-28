@@ -80,9 +80,32 @@ const canonical = new URL(
   }
 
   @media (width < 1024px) {
+    /* Let the browser scroll the document while the profile fills the screen. */
+    body:has(#about-panel:not([inert])) {
+      height: auto;
+      overflow: visible;
+    }
+
+    html:has(#work-panel:not([inert])) {
+      overflow: hidden;
+    }
+
     .card:has(#about-panel:not([inert])) {
+      position: relative;
       inset: 0;
+      overflow: clip;
       border-radius: 0;
+    }
+
+    .scroller:has(#about-panel:not([inert])) {
+      position: relative;
+      display: block;
+      overflow: visible;
+    }
+
+    .scroller.soon:has(#about-panel:not([inert])) > :global(main) {
+      position: absolute;
+      inset: 0;
     }
 
     .card::before {
