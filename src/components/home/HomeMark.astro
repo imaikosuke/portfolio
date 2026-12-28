@@ -1,12 +1,20 @@
 ---
 import Signature from "../Signature.astro";
+import { aboutBadges } from "../../data/about-badges";
 ---
 
 <main class="home-content">
-  <h1 class="home-mark">
+  <h1 class="home-mark" data-badge-preview="">
     <span class="sr-only">@imaikosuke</span>
     <Signature />
   </h1>
+  <div class="previews" role="status">
+    {Object.entries(aboutBadges).map(([key, label]) => (
+      <div class="preview" data-badge-preview={key}>
+        {label}
+      </div>
+    ))}
+  </div>
 </main>
 
 <style>
@@ -30,6 +38,50 @@ import Signature from "../Signature.astro";
 
   .home-mark {
     margin-block: auto;
+  }
+
+  .previews {
+    display: none;
+  }
+
+  @media (width >= 1024px) {
+    .previews {
+      display: grid;
+      position: absolute;
+      inset: 12px 0 14px;
+      pointer-events: none;
+    }
+
+    .preview {
+      grid-area: 1 / 1;
+      place-items: center;
+      font-size: clamp(28px, 3vw, 48px);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .home-mark,
+    .preview {
+      transition:
+        translate 1100ms cubic-bezier(0.55, 0.04, 0.22, 1),
+        display 1100ms allow-discrete;
+    }
+
+    .home-content:has(.preview[data-active]) .home-mark,
+    .preview:not([data-active]) {
+      display: none;
+      translate: -100vw 0;
+    }
+
+    .preview[data-active] {
+      display: grid;
+    }
+
+    @starting-style {
+      [data-badge-preview][data-active] {
+        translate: 100vw 0;
+      }
+    }
   }
 
   @media (max-width: 940px), (max-width: 1160px) and (orientation: portrait) {

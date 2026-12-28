@@ -1,3 +1,7 @@
+---
+import { aboutBadges } from "../../data/about-badges";
+---
+
 <section>
   <h2 lang="en">About</h2>
   <p>
@@ -10,14 +14,32 @@
     <!-- 他にも、OpenTelemetryを使ってClaude
     Codeの利用状況を集計する仕組みの導入も進めました。 -->
   </p>
+  <div class="preview" data-badge-preview="markdown" role="status">
+    <div>
+      <span>{aboutBadges.markdown}</span>
+    </div>
+  </div>
   <p>
-    2004年生まれで、Markdownと同い年です。AIエージェントの普及で、Markdownが再び注目を集めています。私が生まれた頃からある技術が、今もこんなに活躍しているのを見ると感慨深いです。
+    2004年生まれで、
+    <button type="button" data-badge="markdown" aria-pressed="false">
+      {aboutBadges.markdown}
+    </button>
+    と同い年です。AIエージェントの普及で、Markdownが再び注目を集めています。私が生まれた頃からある技術が、今もこんなに活躍しているのを見ると感慨深いです。
   </p>
   <p>
     趣味は映画やドラマを観ることで、国内・海外のミステリーや日常系などジャンルは問わないです。
   </p>
+  <div class="preview" data-badge-preview="cube" role="status">
+    <div>
+      <span>{aboutBadges.cube}</span>
+    </div>
+  </div>
   <p>
-    特技はルービックキューブで、だいたい30秒で6面を揃えられます。手順さえ覚えれば誰でもできるんですが、目の前で揃えると頭が良いと思ってくれる人が多くて、コスパのいい特技だと思ってます。
+    特技は
+    <button type="button" data-badge="cube" aria-pressed="false">
+      {aboutBadges.cube}
+    </button>
+    で、だいたい30秒で6面を揃えられます。手順さえ覚えれば誰でもできるんですが、目の前で揃えると頭が良いと思ってくれる人が多くて、コスパのいい特技だと思ってます。
   </p>
 
   <h3>レゴからWebサイトへ</h3>
@@ -119,6 +141,60 @@
     white-space: nowrap;
   }
 
+  button {
+    padding-inline: 0.15em;
+    background:
+      linear-gradient(
+        178deg,
+        transparent 32%,
+        #e8f2ff 35% 82%,
+        transparent 85%
+      ),
+      linear-gradient(
+        181deg,
+        transparent 38%,
+        #e8f2ffa6 40% 80%,
+        transparent 83%
+      );
+    white-space: nowrap;
+  }
+
+  .preview {
+    display: none;
+  }
+
+  @media (width < 1024px) {
+    .preview {
+      display: grid;
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      opacity: 0;
+      transition:
+        grid-template-rows 800ms var(--ease-out),
+        opacity 400ms ease,
+        visibility 0s 800ms;
+    }
+
+    .preview[data-active] {
+      grid-template-rows: 1fr;
+      visibility: visible;
+      opacity: 1;
+      transition-delay: 0s;
+    }
+
+    .preview > div {
+      overflow: hidden;
+    }
+
+    .preview span {
+      display: block;
+      padding-block: 1em;
+      text-align: center;
+      font-size: 1.5em;
+      font-weight: 700;
+    }
+  }
+
   ul {
     padding-inline-start: 1.25em;
     list-style: disc;
@@ -132,7 +208,8 @@
     margin-inline-end: 0.5em;
   }
 
-  p + p {
+  p + p,
+  p + .preview {
     margin-top: 1em;
   }
 </style>

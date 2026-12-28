@@ -5,6 +5,37 @@ import { mountHomeIntro, prepareHomeGreeting } from "./home-intro";
 import { bindWorkPreview } from "./work-preview";
 import { bindPanelSheet } from "./panel-sheet";
 
+function bindAboutBadges(panel: HTMLElement, signal: AbortSignal) {
+  const buttons = panel.querySelectorAll<HTMLButtonElement>("[data-badge]");
+  const previews = document.querySelectorAll<HTMLElement>(
+    "[data-badge-preview]",
+  );
+  const select = (key?: string) => {
+    for (const button of buttons) {
+      button.ariaPressed = String(button.dataset.badge === key);
+    }
+    for (const preview of previews) {
+      preview.toggleAttribute(
+        "data-active",
+        preview.dataset.badgePreview === (key ?? ""),
+      );
+    }
+  };
+
+  for (const button of buttons) {
+    button.addEventListener(
+      "click",
+      () => {
+        select(
+          button.ariaPressed === "true" ? undefined : button.dataset.badge,
+        );
+      },
+      { signal },
+    );
+  }
+  return select;
+}
+
 function mountNav() {
   const bar = document.querySelector<HTMLElement>(".topbar");
   const nav = document.querySelector<HTMLElement>(".nav");
@@ -57,6 +88,7 @@ function mountNav() {
     string,
     { panel: HTMLElement; toggle: HTMLButtonElement; content: HTMLElement }
   >();
+  let resetBadges: (() => void) | undefined;
   const syncPanel = (focus: boolean) => {
     if (desktop.matches && location.hash === "#about+work") {
       // Keep the foreground sheet when a stacked view moves to desktop.
@@ -71,7 +103,10 @@ function mountNav() {
       panel.inert = !open;
       bar.classList.remove("is-hidden");
       if (focus && (open || !target)) target = isCompact() ? burger : toggle;
-      if (!open) continue;
+      if (!open) {
+        if (name === "about") resetBadges?.();
+        continue;
+      }
       closeMenu();
       if (document.documentElement.dataset.directAbout === undefined)
         panel.classList.add("is-revealed");
@@ -118,6 +153,7 @@ function mountNav() {
       );
       bindWorkPreview(panel, content, desktop, signal);
     } else {
+      resetBadges = bindAboutBadges(panel, signal);
       let previous = 0;
       window.addEventListener(
         "scroll",

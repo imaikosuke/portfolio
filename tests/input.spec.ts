@@ -1,5 +1,49 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectMessage, openPage, phone } from "./site";
+import { expectMessage, openPage, phone, settle } from "./site";
+
+test("About replaces the signature and resets the selection on close", async ({
+  page,
+}) => {
+  await openPage(page, "/#about");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const signature = page.locator(".signature");
+  const cube = page.getByRole("button", { name: "ルービックキューブ" });
+  const preview = page.locator("main [role=status] [data-badge-preview]");
+  await settle(page);
+  const original = await signature.boundingBox();
+  if (!original) throw new Error("Missing signature");
+  await cube.click();
+  await settle(page);
+  await expect(signature).not.toBeInViewport();
+  await expect(preview.filter({ visible: true })).toHaveText(
+    "ルービックキューブ",
+  );
+  const bounds = await preview.filter({ visible: true }).boundingBox();
+  if (!bounds) throw new Error("Missing badge");
+  expect(bounds.x + bounds.width / 2).toBeCloseTo(
+    original.x + original.width / 2,
+    0,
+  );
+  expect(bounds.y + bounds.height / 2).toBeCloseTo(
+    original.y + original.height / 2,
+    0,
+  );
+  await page.getByRole("button", { name: "Markdown" }).click();
+  await settle(page);
+  await expect(preview.filter({ visible: true })).toHaveText("Markdown");
+  await expect(cube).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Escape");
+  const returning = await signature.boundingBox();
+  expect(returning?.x).toBeGreaterThan(original.x);
+  await settle(page);
+  await expect(signature).toBeInViewport();
+  await expect(preview.filter({ visible: true })).toHaveCount(0);
+  await page.getByRole("button", { name: /About/ }).click();
+  await expect(page.getByRole("button", { name: "Markdown" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+});
 
 test("keyboard focus opens Health and arrow keys rotate the ring", async ({
   page,
@@ -53,6 +97,46 @@ async function swipe(
 
 test.describe("touch", () => {
   test.use({ viewport: phone, hasTouch: true });
+  test("About badges expand above their paragraphs and scroll with the text", async ({
+    page,
+  }) => {
+    await openPage(page, "/#about");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const cube = page.getByRole("button", { name: "ルービックキューブ" });
+    const preview = page.locator("#about-panel [data-badge-preview]");
+    const paragraph = page.locator("p").filter({ has: cube });
+    const initial = await paragraph.boundingBox();
+    const highlight = await cube.evaluate(
+      (button) => getComputedStyle(button).background,
+    );
+    await cube.tap();
+    await settle(page);
+    const active = preview.filter({ visible: true });
+    await expect(active).toHaveText("ルービックキューブ");
+    await expect(cube).toHaveCSS("background", highlight);
+    const bounds = await active.boundingBox();
+    if (!initial || !bounds) throw new Error("Missing badge layout");
+    expect(bounds.y).toBeCloseTo(initial.y, 0);
+    expect((await paragraph.boundingBox())?.y).toBeCloseTo(
+      bounds.y + bounds.height,
+      0,
+    );
+    await page.evaluate(() => {
+      window.scrollBy(0, 100);
+    });
+    expect((await active.boundingBox())?.y).toBeCloseTo(bounds.y - 100, 0);
+    const markdown = page.getByRole("button", { name: "Markdown" });
+    await markdown.tap();
+    await settle(page);
+    await expect(active).toHaveText("Markdown");
+    const markdownBounds = await active.boundingBox();
+    if (!markdownBounds) throw new Error("Missing Markdown preview");
+    expect(
+      (await page.locator("p").filter({ has: markdown }).boundingBox())?.y,
+    ).toBeCloseTo(markdownBounds.y + markdownBounds.height, 0);
+    await markdown.tap();
+    await expect(active).toHaveCount(0);
+  });
   test("Health supports tapping and dragging the ring", async ({ page }) => {
     await openPage(page);
     await page.getByRole("button", { name: /Readiness/ }).tap();
