@@ -12,7 +12,15 @@ test("About replaces the signature and resets the selection on close", async ({
   await settle(page);
   const original = await signature.boundingBox();
   if (!original) throw new Error("Missing signature");
+  const content = page.locator(".home-content");
   await cube.click();
+  expect((await signature.boundingBox())?.y).toBeCloseTo(original.y, 0);
+  expect(
+    await content.evaluate((el) => {
+      if (!(el instanceof HTMLElement)) throw new Error("Missing home content");
+      return el.offsetHeight - el.clientHeight;
+    }),
+  ).toBe(0);
   await settle(page);
   await expect(signature).not.toBeInViewport();
   await expect(
@@ -30,21 +38,16 @@ test("About replaces the signature and resets the selection on close", async ({
     original.y + original.height / 2,
     0,
   );
-  await page.getByRole("button", { name: "Markdown" }).click();
-  await settle(page);
-  await expect(preview.filter({ visible: true })).toHaveText("Markdown");
-  await expect(cube).toHaveAttribute("aria-pressed", "false");
-  await page.keyboard.press("Escape");
+  await cube.click();
   const returning = await signature.boundingBox();
   expect(returning?.x).toBeGreaterThan(original.x);
+  expect(returning?.y).toBeCloseTo(original.y, 0);
   await settle(page);
   await expect(signature).toBeInViewport();
   await expect(preview.filter({ visible: true })).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /About/ }).click();
-  await expect(page.getByRole("button", { name: "Markdown" })).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
+  await expect(cube).toHaveAttribute("aria-pressed", "false");
 });
 
 test("keyboard focus opens Health and arrow keys rotate the ring", async ({
@@ -155,16 +158,7 @@ test.describe("touch", () => {
       window.scrollBy(0, 100);
     });
     expect((await active.boundingBox())?.y).toBeCloseTo(bounds.y - 100, 0);
-    const markdown = page.getByRole("button", { name: "Markdown" });
-    await markdown.tap();
-    await settle(page);
-    await expect(active).toHaveText("Markdown");
-    const markdownBounds = await active.boundingBox();
-    if (!markdownBounds) throw new Error("Missing Markdown preview");
-    expect(
-      (await page.locator("p").filter({ has: markdown }).boundingBox())?.y,
-    ).toBeCloseTo(markdownBounds.y + markdownBounds.height, 0);
-    await markdown.tap();
+    await cube.tap();
     await expect(active).toHaveCount(0);
   });
   test("Health supports tapping and dragging the ring", async ({ page }) => {
