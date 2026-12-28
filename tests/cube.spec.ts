@@ -104,7 +104,7 @@ async function openCube(page: Page, path = "/#about") {
   if (!bounds) throw new Error("Missing cube");
   const image = () => canvas.screenshot();
   const solve = cube.getByRole("button", { name: "解決" });
-  const mix = cube.getByRole("button", { name: "スクランブル" });
+  const mix = cube.getByRole("button", { name: "混ぜる" });
   return { cube, solve, mix, image, bounds };
 }
 
