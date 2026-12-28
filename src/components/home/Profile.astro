@@ -1,5 +1,6 @@
 ---
 import { aboutBadges } from "../../data/about-badges";
+import RubiksCube from "./RubiksCube.astro";
 ---
 
 <section>
@@ -29,14 +30,19 @@ import { aboutBadges } from "../../data/about-badges";
   <p>
     趣味は映画やドラマを観ることで、国内・海外のミステリーや日常系などジャンルは問わないです。
   </p>
-  <div class="preview" data-badge-preview="cube" role="status">
-    <div>
-      <span>{aboutBadges.cube}</span>
+  <div class="preview" data-badge-preview="cube">
+    <div data-cube-slot>
+      <RubiksCube />
     </div>
   </div>
   <p>
     特技は
-    <button type="button" data-badge="cube" aria-pressed="false">
+    <button
+      type="button"
+      data-badge="cube"
+      aria-controls="rubiks-cube"
+      aria-pressed="false"
+    >
       {aboutBadges.cube}
     </button>
     で、だいたい30秒で6面を揃えられます。手順さえ覚えれば誰でもできるんですが、目の前で揃えると頭が良いと思ってくれる人が多くて、コスパのいい特技だと思ってます。

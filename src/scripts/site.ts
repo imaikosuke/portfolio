@@ -10,6 +10,15 @@ function bindAboutBadges(panel: HTMLElement, signal: AbortSignal) {
   const previews = document.querySelectorAll<HTMLElement>(
     "[data-badge-preview]",
   );
+  const cube = document.getElementById("rubiks-cube");
+  let session: AbortController | undefined;
+  if (cube) {
+    observeDesktop((desktop) => {
+      const host = desktop ? document.querySelector("main") : panel;
+      host?.querySelector("[data-cube-slot]")?.append(cube);
+    }, signal);
+    signal.addEventListener("abort", () => session?.abort());
+  }
   const select = (key?: string) => {
     for (const button of buttons) {
       button.ariaPressed = String(button.dataset.badge === key);
@@ -20,6 +29,28 @@ function bindAboutBadges(panel: HTMLElement, signal: AbortSignal) {
         preview.dataset.badgePreview === (key ?? ""),
       );
     }
+    session?.abort();
+    session = undefined;
+    if (!cube) return;
+    cube.inert = true;
+    if (key !== "cube") return;
+    session = new AbortController();
+    const active = session.signal;
+    const errorMessage = cube.querySelector<HTMLElement>('[role="alert"]');
+    if (errorMessage) errorMessage.hidden = true;
+    cube.ariaBusy = "true";
+    import("./cube")
+      .then(async ({ mountCube }) => {
+        if (!active.aborted) await mountCube(cube, active);
+      })
+      .catch((error: unknown) => {
+        if (active.aborted) return;
+        session?.abort();
+        cube.ariaBusy = "false";
+        cube.inert = false;
+        if (errorMessage) errorMessage.hidden = false;
+        console.warn("Could not render cube", error);
+      });
   };
 
   for (const button of buttons) {
@@ -240,6 +271,7 @@ function mountNav() {
       if (
         visible.length &&
         !visible.some(({ panel }) => panel.contains(target)) &&
+        !target.closest("#rubiks-cube") &&
         !target.closest(".nav__item[aria-controls]")
       ) {
         const link = target.closest("a[href]");

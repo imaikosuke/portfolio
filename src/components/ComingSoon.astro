@@ -1,7 +1,12 @@
+---
+import BadgePreviews from "./home/BadgePreviews.astro";
+---
+
 <main class="home-content">
-  <h1 class="coming-soon" lang="en">
+  <h1 class="coming-soon" lang="en" data-badge-preview="" data-active>
     comming soon...
   </h1>
+  <BadgePreviews />
 </main>
 
 <style>
@@ -32,6 +37,10 @@
     transition:
       opacity 0.45s ease,
       transform 0.55s var(--ease-out);
+  }
+
+  .coming-soon:not([data-active]) {
+    opacity: 0;
   }
 
   @media (max-width: 940px), (max-width: 1160px) and (orientation: portrait) {

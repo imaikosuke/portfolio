@@ -1,0 +1,172 @@
+---
+import { aboutBadges } from "../../data/about-badges";
+---
+
+<div
+  id="rubiks-cube"
+  role="group"
+  aria-label={aboutBadges.cube}
+  aria-busy="true"
+  inert
+>
+  <div role="timer" hidden></div>
+  <canvas aria-label="3×3 ルービックキューブ"></canvas>
+  <div class="cube-actions">
+    <button
+      type="button"
+      data-action="scramble"
+      title="ランダムに20手回転"
+      disabled
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2q3 0 5-3m4-6q2-3 5-3h2m-3-3 3 3-3 3" />
+      </svg>
+      スクランブル
+    </button>
+    <button type="button" data-action="solve" title="履歴を逆再生" disabled>
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5 3 12l9 7zm9 0-9 7 9 7z" />
+      </svg>
+      解決
+    </button>
+  </div>
+  <p role="alert" hidden>
+    3D表示を利用できません
+  </p>
+</div>
+
+<style>
+  #rubiks-cube {
+    position: relative;
+    width: min(100%, 520px);
+    margin-inline: auto;
+    padding-top: 36px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+    user-select: none;
+  }
+
+  :global([data-badge-preview][data-active]) #rubiks-cube {
+    pointer-events: auto;
+  }
+
+  [role="timer"] {
+    position: absolute;
+    inset: 0 0 auto;
+    text-align: center;
+    font-size: 28px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: 0;
+    transition:
+      opacity 280ms,
+      display 280ms allow-discrete;
+  }
+
+  [role="timer"][hidden] {
+    opacity: 0;
+  }
+
+  canvas {
+    width: 100%;
+    height: clamp(180px, 100cqh - 112px, 460px);
+    background: radial-gradient(
+      ellipse 29% 4% at 50% 94%,
+      #304e7236,
+      transparent
+    );
+    touch-action: none;
+    cursor: grab;
+  }
+
+  canvas:active {
+    cursor: grabbing;
+  }
+
+  [aria-busy="true"] canvas {
+    cursor: default;
+  }
+
+  #rubiks-cube:has([role="alert"]:not([hidden])) :is(canvas, .cube-actions) {
+    display: none;
+  }
+
+  [role="alert"] {
+    text-align: center;
+  }
+
+  .cube-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 44px;
+    padding-inline: 22px;
+    font-weight: 700;
+    border-radius: 10px;
+    background: white;
+    box-shadow: 0 2px 0 #c8d7e9;
+    transition:
+      translate 100ms,
+      box-shadow 100ms,
+      opacity 180ms;
+    touch-action: manipulation;
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+
+  [data-action="scramble"] {
+    color: white;
+    background: #2067df;
+    box-shadow: 0 2px 0 #174caa;
+  }
+
+  button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    button:enabled:hover {
+      filter: brightness(0.96);
+    }
+  }
+
+  button:enabled:active {
+    translate: 0 2px;
+    box-shadow: none;
+  }
+
+  @media (width < 1024px) {
+    #rubiks-cube {
+      margin-block: 8px 24px;
+      padding-top: 28px;
+    }
+
+    [role="timer"] {
+      font-size: 22px;
+    }
+
+    canvas {
+      height: min(88cqi, 360px);
+    }
+
+    button {
+      padding-inline: 16px;
+    }
+  }
+</style>

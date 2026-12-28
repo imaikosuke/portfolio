@@ -8,16 +8,18 @@ test("About replaces the signature and resets the selection on close", async ({
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const signature = page.locator(".signature");
   const cube = page.getByRole("button", { name: "ルービックキューブ" });
-  const preview = page.locator("main [role=status] [data-badge-preview]");
+  const preview = page.locator("main div[data-badge-preview]");
   await settle(page);
   const original = await signature.boundingBox();
   if (!original) throw new Error("Missing signature");
   await cube.click();
   await settle(page);
   await expect(signature).not.toBeInViewport();
-  await expect(preview.filter({ visible: true })).toHaveText(
-    "ルービックキューブ",
-  );
+  await expect(
+    preview.filter({ visible: true }).getByRole("group", {
+      name: "ルービックキューブ",
+    }),
+  ).toBeVisible();
   const bounds = await preview.filter({ visible: true }).boundingBox();
   if (!bounds) throw new Error("Missing badge");
   expect(bounds.x + bounds.width / 2).toBeCloseTo(
@@ -97,6 +99,32 @@ async function swipe(
 
 test.describe("touch", () => {
   test.use({ viewport: phone, hasTouch: true });
+  test("cube swipes turn one layer and cancelled swipes leave no history", async ({
+    page,
+  }) => {
+    await openPage(page, "/#about");
+    await page.locator('[data-badge="cube"]').tap();
+    const cube = page.getByRole("group", { name: "ルービックキューブ" });
+    await expect(cube).toHaveAttribute("aria-busy", "false");
+    await cube.scrollIntoViewIfNeeded();
+    const bounds = await cube.locator("canvas").boundingBox();
+    if (!bounds) throw new Error("Missing cube");
+    const x = bounds.x + bounds.width * 0.4;
+    const y = bounds.y + bounds.height * 0.55;
+    const solve = cube.getByRole("button", { name: "解決" });
+    const before = await cube.locator("canvas").screenshot();
+    const scroll = await page.evaluate(() => window.scrollY);
+    await swipe(page, x, y, -70, true);
+    await expect(solve).toBeDisabled();
+    expect(await cube.locator("canvas").screenshot()).toEqual(before);
+    await swipe(page, x, y, 70);
+    await expect(solve).toBeEnabled();
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+    await solve.tap();
+    await expect(solve).toBeDisabled();
+    expect(await cube.locator("canvas").screenshot()).toEqual(before);
+  });
+
   test("About badges expand above their paragraphs and scroll with the text", async ({
     page,
   }) => {
@@ -112,7 +140,9 @@ test.describe("touch", () => {
     await cube.tap();
     await settle(page);
     const active = preview.filter({ visible: true });
-    await expect(active).toHaveText("ルービックキューブ");
+    await expect(
+      active.getByRole("group", { name: "ルービックキューブ" }),
+    ).toBeVisible();
     await expect(cube).toHaveCSS("background", highlight);
     const bounds = await active.boundingBox();
     if (!initial || !bounds) throw new Error("Missing badge layout");
