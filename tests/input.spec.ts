@@ -9,6 +9,11 @@ test("About replaces the signature and resets the selection on close", async ({
   const signature = page.locator(".signature");
   const cube = page.getByRole("button", { name: "ルービックキューブ" });
   const preview = page.locator("main div[data-badge-preview]");
+  // Wait for the normal transitions to replace the reduced-motion styles.
+  await expect(page.locator(".home-mark")).toHaveCSS(
+    "transition-duration",
+    "1.1s, 1.1s",
+  );
   await settle(page);
   const original = await signature.boundingBox();
   if (!original) throw new Error("Missing signature");

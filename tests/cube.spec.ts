@@ -120,6 +120,8 @@ test("the opening solve starts after arrival and finishes at 30.0s even across s
   await settle(page);
   await expectMessage(page, "about");
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  // Keep rendering and assertions from advancing the solve clock.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await badge.click();
   await expect(cube).toHaveAttribute("aria-busy", "true");
   await settle(page);
@@ -128,16 +130,18 @@ test("the opening solve starts after arrival and finishes at 30.0s even across s
   await expect(mix).toBeDisabled();
   await expect(solve).toBeDisabled();
   expect(await image()).not.toEqual(solved);
-  await expect(timer).toHaveText(/^0\.\ds$/);
+  await page.clock.fastForward(600);
+  await expect(timer).toHaveText("0.0s");
   await expectMessage(page, "cube");
   await page.clock.fastForward(21_000);
-  await expect(timer).toHaveText(/^21\.\ds$/);
+  await expect(timer).toHaveText("21.0s");
   await expect(mix).toBeDisabled();
   await page.clock.fastForward(9000);
   await expect(timer).toHaveText("30.0s");
   await expect(mix).toBeEnabled();
   await expect(solve).toBeDisabled();
   expect(await image()).toEqual(solved);
+  await page.clock.fastForward(1500);
   await expect(timer).toBeHidden();
   await expect(page.locator(".greeting")).toHaveCSS("opacity", "1");
   await expectMessage(page, "cube");
