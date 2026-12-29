@@ -96,7 +96,8 @@
 }
 
 /* SiteLayout renders .card, the panels and .greeting as siblings in this order.
-   Health takes priority while expanded. Otherwise the panel’s inert state selects the message. */
+   Health takes priority while expanded. Otherwise the panel’s inert state selects the message,
+   and the pressed cube badge takes over within About. */
 .card:has(.pill--health[aria-expanded="true"])
   ~ .greeting
   [data-message="oura"],
@@ -104,10 +105,18 @@
   ~ #work-panel[inert]
   ~ .greeting
   [data-message="greeting"],
-.card:has(.pill--health[aria-expanded="false"]):has(#about-panel:not([inert]))
+.card:has(.pill--health[aria-expanded="false"]):has(
+    #about-panel:not([inert]) [data-badge="cube"][aria-pressed="false"]
+  )
   ~ #work-panel[inert]
   ~ .greeting
   [data-message="about"],
+.card:has(.pill--health[aria-expanded="false"]):has(
+    #about-panel:not([inert]) [data-badge="cube"][aria-pressed="true"]
+  )
+  ~ #work-panel[inert]
+  ~ .greeting
+  [data-message="cube"],
 .card:has(.pill--health[aria-expanded="false"]):has(#about-panel[inert])
   ~ #work-panel:not([inert])
   ~ .greeting

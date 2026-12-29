@@ -115,8 +115,10 @@ test("the opening solve starts after arrival and finishes at 30.0s even across s
   const { cube, mix, solve, image } = await openCube(page);
   const solved = await image();
   const badge = page.locator('[data-badge="cube"]');
+  await expectMessage(page, "cube");
   await badge.click();
   await settle(page);
+  await expectMessage(page, "about");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await badge.click();
   await expect(cube).toHaveAttribute("aria-busy", "true");
@@ -127,6 +129,7 @@ test("the opening solve starts after arrival and finishes at 30.0s even across s
   await expect(solve).toBeDisabled();
   expect(await image()).not.toEqual(solved);
   await expect(timer).toHaveText(/^0\.\ds$/);
+  await expectMessage(page, "cube");
   await page.clock.fastForward(21_000);
   await expect(timer).toHaveText(/^21\.\ds$/);
   await expect(mix).toBeDisabled();
@@ -137,7 +140,7 @@ test("the opening solve starts after arrival and finishes at 30.0s even across s
   expect(await image()).toEqual(solved);
   await expect(timer).toBeHidden();
   await expect(page.locator(".greeting")).toHaveCSS("opacity", "1");
-  await expectMessage(page, "about");
+  await expectMessage(page, "cube");
 });
 
 test("only two buttons are shown and Shift reverses every keyboard turn", async ({
@@ -189,8 +192,10 @@ test("closing About during playback tears down the current turn and shortcuts", 
   await expect(cube).toHaveAttribute("aria-busy", "true");
   await page.keyboard.press("Escape");
   await expect(cube).toBeHidden();
+  await expectMessage(page, "greeting");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByRole("button", { name: /About/ }).click();
+  await expectMessage(page, "about");
   await page.locator('[data-badge="cube"]').click();
   await expect(cube).toHaveAttribute("aria-busy", "false");
   await expect(solve).toBeDisabled();
