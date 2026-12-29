@@ -1,0 +1,443 @@
+---
+import { colors, shapes } from "../../data/lego";
+import { samples } from "../../scripts/lego/samples";
+
+const names = new Map(
+  Object.entries({
+    red: "レッド",
+    yellow: "イエロー",
+    green: "グリーン",
+    blue: "ブルー",
+    white: "ホワイト",
+    black: "ブラック",
+    clear: "クリアブルー",
+  }),
+);
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Brick Lab — ブロックの造形プレビュー</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1 lang="en">
+          <svg viewBox="0 0 36 32" width="38" aria-hidden="true">
+            <path d="M1 11 22 2l13 6-21 9Z" fill="#ff645a" />
+            <path d="M1 11v11l13 7V17Z" fill="#c0202c" />
+            <path d="M14 17v12l21-10V8Z" fill="#ed3535" />
+            {[
+              [8, 10],
+              [15, 7],
+              [22, 4],
+              [14, 13],
+              [21, 10],
+              [28, 7],
+            ].map(([x, y]) => (
+              <g transform={`translate(${x} ${y})`}>
+                <path d="M-2.7 0v-2h5.4v2a2.7 1.3 0 0 1-5.4 0" fill="#d72e35" />
+                <ellipse cy="-2" rx="2.7" ry="1.3" fill="#ff8981" />
+              </g>
+            ))}
+          </svg>
+          Brick Lab
+        </h1>
+        <div class="switch" role="group" aria-label="表示モード">
+          <button type="button" data-mode="one" aria-pressed="true">
+            単体
+          </button>
+          <button type="button" data-mode="set" aria-pressed="false">
+            400個
+          </button>
+        </div>
+      </header>
+      <div class="workspace">
+        <section class="stage" aria-label="3Dプレビュー">
+          <div class="caption">
+            <small data-number></small>
+            <h2 aria-live="polite" data-title>
+              ブロック
+            </h2>
+          </div>
+          <button
+            type="button"
+            data-reset
+            aria-label="向きをリセット"
+            title="向きをリセット"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="21"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.9"
+              aria-hidden="true"
+            >
+              <path d="M3 5v6h6M3 11a9 9 0 1 1 2.25 7" />
+            </svg>
+          </button>
+          <canvas
+            data-view
+            tabindex="0"
+            aria-label="ドラッグまたは矢印キーで回転"
+          ></canvas>
+          <div class="controls">
+            <div class="switch" role="group" aria-label="向き">
+              <button type="button" data-side="top" aria-pressed="true">
+                表面
+              </button>
+              <button type="button" data-side="bottom" aria-pressed="false">
+                裏面
+              </button>
+            </div>
+            <button type="button" data-motion hidden>
+              動かす
+            </button>
+            <p class="hint">ドラッグで回転</p>
+          </div>
+          <div class="palette" role="group" aria-label="色">
+            {Object.entries(colors).map(([color, hex]) => (
+              <button
+                type="button"
+                data-color={color}
+                aria-pressed="false"
+                aria-label={names.get(color)}
+                title={names.get(color)}
+              >
+                <span style={`background-color:${hex}`}></span>
+              </button>
+            ))}
+          </div>
+          <p role="alert" hidden>
+            3D表示を利用できません。WebGLの設定を確認してください。
+          </p>
+        </section>
+        <section class="catalog" aria-label="パーツ一覧">
+          {samples.map((sample) => (
+            <button
+              type="button"
+              data-sample
+              aria-pressed="false"
+              aria-label={`${shapes[sample.kind]} ${sample.width}×${sample.length} ${names.get(sample.color)}`}
+            >
+              <canvas width="288" height="186" aria-hidden="true"></canvas>
+              <span>
+                {shapes[sample.kind]}{" "}
+                <b>
+                  {sample.width}×{sample.length}
+                </b>
+              </span>
+            </button>
+          ))}
+        </section>
+      </div>
+    </main>
+    <script src="../../scripts/lego/preview.ts"></script>
+  </body>
+</html>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    color: #17243a;
+    background: #fff;
+    font-family:
+      "Helvetica Neue", Arial, "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
+  }
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+  main [hidden] {
+    display: none;
+  }
+  main {
+    width: min(92%, 1280px);
+    margin: auto;
+    padding: clamp(24px, 5vh, 64px) 0;
+  }
+  header,
+  h1,
+  .controls,
+  .palette,
+  .switch {
+    display: flex;
+    align-items: center;
+  }
+  header {
+    justify-content: space-between;
+    margin-bottom: 26px;
+  }
+  h1 {
+    gap: 11px;
+    font-size: 26px;
+    letter-spacing: -0.05em;
+  }
+  button {
+    padding: 0;
+    cursor: pointer;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    border: 0;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    touch-action: manipulation;
+  }
+  button:focus-visible,
+  canvas:focus-visible {
+    outline: 3px solid #1766db;
+    outline-offset: 2px;
+  }
+  .switch {
+    padding: 4px;
+    background: #edf1f6;
+    border-radius: 24px;
+  }
+  .switch button,
+  [data-motion] {
+    padding: 0 18px;
+    height: 36px;
+    border-radius: 20px;
+    color: #526075;
+  }
+  .switch [aria-pressed="true"],
+  [data-motion],
+  [data-reset] {
+    background: #fff;
+    box-shadow: 0 1px 4px #213c6226;
+    color: #162b49;
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    min-height: min(72vh, 670px);
+    gap: clamp(18px, 3vw, 42px);
+  }
+  .stage {
+    display: grid;
+    position: relative;
+    isolation: isolate;
+    grid-template: auto 1fr auto auto / 1fr auto;
+    min-width: 0;
+    overflow: hidden;
+    padding: clamp(20px, 2.4vw, 34px);
+    background:
+      radial-gradient(#819fc73b 0.8px, transparent 1px) center / 20px 20px,
+      linear-gradient(160deg, #e5f0ff, #f2f7fe);
+    border-radius: 24px;
+  }
+  .caption {
+    pointer-events: none;
+  }
+  small {
+    color: #506b8f;
+    letter-spacing: 0.08em;
+    font: bold 13px monospace;
+  }
+  h2 {
+    font-size: clamp(22px, 2vw, 30px);
+    margin-top: 6px;
+    letter-spacing: -0.025em;
+  }
+  [data-reset] {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+  }
+  [data-view] {
+    position: absolute;
+    z-index: -1;
+    inset: 9% 0 auto;
+    width: 100%;
+    height: 68%;
+    cursor: grab;
+    touch-action: none;
+    filter: drop-shadow(0 14px 12px #27457927);
+    outline-offset: -4px;
+  }
+  [data-view]:active {
+    cursor: grabbing;
+  }
+  .controls,
+  .palette {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+  .controls {
+    grid-row: 3;
+    gap: 14px;
+  }
+  .controls .switch {
+    background: #ceddef99;
+  }
+  .hint {
+    font-size: 13px;
+    color: #4a6487;
+  }
+  .palette {
+    grid-row: 4;
+    margin-top: 18px;
+    gap: 4px;
+  }
+  .palette button {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+  }
+  .palette span {
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    box-shadow:
+      inset 0 0 0 1px #102d4d24,
+      0 1px 2px #102d4d1c;
+  }
+  .palette [data-color="clear"] span {
+    background-image: linear-gradient(
+      130deg,
+      transparent 32%,
+      #ffffffa3 33% 55%,
+      transparent 56%
+    );
+  }
+  .palette [aria-pressed="true"] span {
+    outline: 2px solid #18335b;
+    outline-offset: 3px;
+  }
+  .catalog {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .catalog button {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0 12px;
+    background: #f5f7fa;
+    color: #3d5067;
+    font-size: clamp(11px, 0.9vw, 14px);
+    font-weight: 500;
+    border-radius: 16px;
+    min-height: 125px;
+  }
+  .catalog canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 4px 4px #18386220);
+  }
+  .catalog b {
+    margin-left: 2px;
+  }
+  .catalog button:hover {
+    background: #ecf1f8;
+  }
+  .catalog [aria-pressed="true"] {
+    background: #eef5ff;
+    box-shadow: inset 0 0 0 2px #3278eb;
+    color: #145bbe;
+  }
+  [role="alert"] {
+    position: absolute;
+    top: 45%;
+    width: 100%;
+    text-align: center;
+  }
+  .workspace:has([data-motion]:not([hidden])) {
+    grid-template-columns: 1fr;
+  }
+  [data-motion]:not([hidden]) {
+    min-width: 120px;
+  }
+  .stage:has([data-motion]:not([hidden])) {
+    height: max(520px, 80dvh);
+  }
+  .stage:has([data-motion]:not([hidden])) canvas {
+    inset: 11% 0 auto;
+    height: 78%;
+    filter: none;
+  }
+  @media (width < 1040px) {
+    .workspace {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    main {
+      max-width: 720px;
+    }
+    .stage {
+      height: clamp(410px, 80vw, 560px);
+    }
+    .catalog button {
+      font-size: 13px;
+    }
+  }
+  @media (width < 540px) {
+    main {
+      padding: 18px 0;
+    }
+    header {
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 22px;
+      gap: 6px;
+    }
+    .catalog {
+      gap: 8px;
+    }
+    .catalog button {
+      font-size: clamp(10px, 2.66vw, 12px);
+      min-height: 82px;
+      border-radius: 12px;
+      gap: 2px;
+    }
+    .palette {
+      gap: 0;
+      margin-top: 8px;
+    }
+    .palette button {
+      width: 38px;
+    }
+    .switch button {
+      padding: 0 14px;
+    }
+    [data-view] {
+      inset: 13% 0 auto;
+      height: 60%;
+    }
+    .stage {
+      padding: 16px;
+      height: clamp(360px, 46dvh, 410px);
+    }
+    .controls {
+      gap: 10px;
+    }
+  }
+  @media (width < 380px) {
+    .catalog b {
+      display: block;
+    }
+    .hint {
+      display: none;
+    }
+  }
+</style>
