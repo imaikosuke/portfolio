@@ -109,23 +109,23 @@ pnpm deploy:preview
 
 ブラウザ検査では、Docker内で使うnpmのダウンロードキャッシュとpnpmのストアを再利用します。Playwrightとpnpmのバージョンを含む `package.json`、ロックファイル、ワークスペース設定、実行スクリプトからキャッシュキーを作ります。毎回 `pnpm install --frozen-lockfile` で依存関係を検証します。
 
-本番リリースは、変更をコミットして `origin/main` と同期した `main` で実行します。
+本番リリースは、変更をコミットして `origin/main` と同期した `main` で実行します。GitHub CLI（`gh`）でログインし、Actions を実行できる権限を用意してください。
 
 ```sh
 pnpm release
 ```
 
-上下キーでバージョンを選び、Enter を押すと選択したタグを作成して `origin` にpushします。Ctrl+C で選択を中止できます。初回は **Minor** が選択済みで、Enter を押すと `v0.1.0` になります。
+上下キーでバージョンを選び、Enter を押すと選択したバージョンで Production を起動します。Ctrl+C で選択を中止できます。初回は **Minor** が選択済みで、Enter を押すと `v0.1.0` になります。
 
-候補は [Semantic Versioning](https://semver.org/lang/ja/) に従い、`origin` にある最新の `vMAJOR.MINOR.PATCH` タグから計算します。初回は `0.0.0` を起点にします。たとえば最新が `v0.1.0` なら、Major は `v1.0.0`、Minor は `v0.2.0`、Patch は `v0.1.1` です。`package.json` のバージョン更新は不要です。
+候補は [Semantic Versioning](https://semver.org/lang/ja/) に従い、GitHub Releases の最新の正式リリースから計算します。初回は `0.0.0` を起点にします。たとえば最新が `v0.1.0` なら、Major は `v1.0.0`、Minor は `v0.2.0`、Patch は `v0.1.1` です。`package.json` のバージョン更新は不要です。
 
-コマンドはタグのpushが完了すると終了します。その後の進捗は [GitHub Actions](https://github.com/imaikosuke/portfolio/actions) で確認できます。
+コマンドはワークフローの起動を確認すると終了します。その後の進捗は [GitHub Actions](https://github.com/imaikosuke/portfolio/actions) で確認できます。
 
-[Production](.github/workflows/production.yml) は新しいリリースタグのCIが成功すると、タグの指すコミットが検査時と同じで、`main` の履歴に含まれることを確認します。そのCIの成果物を `pnpm deploy:production` で配信し、成功後に同じタグの GitHub Release を自動生成したリリースノート付きで公開します。ブランチへのpush、手動のCI実行、既存タグの付け替えでは公開されません。
+[Production](.github/workflows/production.yml) は選択時のコミットが `main` の実行対象と一致することを確認し、CI を実行します。検査とビルドがすべて成功したら、そのコミットにタグを作成します。CI の成果物を `pnpm deploy:production` で配信し、成功後に GitHub Release を公開します。
+
+CI が失敗した場合は、修正を `main` に反映して `pnpm release` で同じバージョンを選び直せます。タグ作成後に失敗した場合は、該当する Production 実行で **Re-run failed jobs** を選びます。
 
 初回のリリースノートは [Astro への移行コミット](https://github.com/imaikosuke/portfolio/commit/15258426c7f07eecb85c76aaa240eab513e5245f) を含め、そこから今回のタグまでのマージ済み PR と `main` への直接コミットを掲載します。2回目以降は前回の正式リリースからの変更を対象に、GitHub が生成する PR 一覧に直接コミットの件名とリンクを追加します。スカッシュやリベースで取り込んだコミットは、GitHub API で関連する PR を確認して重複を防ぎます。
-
-GitHub Release の公開だけが失敗した場合は、Actions の該当する Production 実行で **Re-run failed jobs** を選びます。
 
 GitHub の `Production` 環境はデプロイ元を `main` に限定しています。以下の値は本番デプロイのステップだけに渡します。
 

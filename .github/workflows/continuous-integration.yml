@@ -1,11 +1,16 @@
 name: Continuous Integration
-run-name: ${{ github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && github.ref || github.ref_name }}
+run-name: ${{ github.ref_name }}
 
 on:
   push:
     branches: ["**"]
     tags: ["**"]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      production:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,7 +39,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && startsWith(github.ref_name, 'v')
+        if: inputs.production
         with:
           name: worker
           path: .astro/.cloudflare/output/

@@ -1,8 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { cancel, isCancel, outro, select } from "@clack/prompts";
 
+function command(program: string, ...args: string[]) {
+  return execFileSync(program, args, { encoding: "utf8" }).trim();
+}
+
 function git(...args: string[]) {
-  return execFileSync("git", args, { encoding: "utf8" }).trim();
+  return command("git", ...args);
 }
 
 function releaseTarget() {
@@ -14,22 +18,32 @@ function releaseTarget() {
   }
 
   const commit = git("rev-parse", "HEAD");
-  const refs = git(
-    "ls-remote",
-    "--refs",
-    "--sort=-version:refname",
-    "origin",
-    "refs/heads/main",
-    "refs/tags/v*",
-  ).split("\n");
-  if (!refs.includes(`${commit}\trefs/heads/main`)) {
+  if (
+    git("ls-remote", "origin", "refs/heads/main") !==
+    `${commit}\trefs/heads/main`
+  ) {
     throw new Error("main を origin/main と同期してください。");
   }
 
-  const releaseRef = /^refs\/tags\/v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
-  const tags = refs.map((ref) => ref.split("\t")[1]);
-  const latest = tags.find((tag) => tag && releaseRef.test(tag));
-  return { commit, version: latest?.slice("refs/tags/v".length) ?? "0.0.0" };
+  const latest = command(
+    "gh",
+    "release",
+    "list",
+    "--exclude-drafts",
+    "--exclude-pre-releases",
+    "--limit",
+    "1",
+    "--json",
+    "tagName",
+    "--jq",
+    ".[0].tagName // empty",
+  );
+  if (latest && !/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(latest)) {
+    throw new Error(
+      `最新の正式リリース ${latest} のバージョンを解釈できません。`,
+    );
+  }
+  return { commit, version: latest.slice(1) || "0.0.0" };
 }
 
 async function release() {
@@ -44,7 +58,7 @@ async function release() {
   const nextMinor = `v${major}.${increment(minor)}.0`;
   const nextPatch = `v${major}.${minor}.${increment(patch)}`;
   const tag = await select({
-    message: `現在のバージョンは ${version} です。選択したタグを push して本番リリースを開始します。`,
+    message: `現在のバージョンは ${version} です。選択したバージョンの本番リリースを開始します。`,
     options: [
       { label: `Major  ${nextMajor}  破壊的変更`, value: nextMajor },
       { label: `Minor  ${nextMinor}  機能追加`, value: nextMinor },
@@ -60,19 +74,24 @@ async function release() {
   const current = releaseTarget();
   if (current.commit !== commit || current.version !== version) {
     throw new Error(
-      "main または最新タグが変わりました。pnpm release を再実行してください。",
+      "main または最新の正式リリースが変わりました。pnpm release を再実行してください。",
     );
   }
 
-  const ref = `refs/tags/${tag}`;
-  if (!git("tag", "--list", tag)) {
-    git("tag", tag, commit);
-  } else if (git("rev-parse", `${ref}^{commit}`) !== commit) {
-    throw new Error(`ローカルの ${tag} は別のコミットを指しています。`);
-  }
-  git("push", "--no-follow-tags", "origin", ref);
+  const run = command(
+    "gh",
+    "workflow",
+    "run",
+    "production.yml",
+    "--ref",
+    "main",
+    "--raw-field",
+    `tag=${tag}`,
+    "--raw-field",
+    `commit=${commit}`,
+  );
   outro(
-    `${tag} を push しました。GitHub Actions が本番デプロイと Release の公開を行います。`,
+    `${tag} のリリースを開始しました。CI 成功後にタグを作成します。\n${run}`,
   );
 }
 
