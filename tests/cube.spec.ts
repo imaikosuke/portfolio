@@ -108,6 +108,12 @@ async function openCube(page: Page, path = "/#about") {
   return { cube, solve, mix, image, bounds };
 }
 
+async function pausePlayback(page: Page) {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  // Keep rendering and assertions from advancing the playback clock.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+}
+
 test("the opening solve starts after arrival and finishes at 30.0s even across skipped frames", async ({
   page,
 }) => {
@@ -119,9 +125,7 @@ test("the opening solve starts after arrival and finishes at 30.0s even across s
   await badge.click();
   await settle(page);
   await expectMessage(page, "about");
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  // Keep rendering and assertions from advancing the solve clock.
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await pausePlayback(page);
   await badge.click();
   await expect(cube).toHaveAttribute("aria-busy", "true");
   await settle(page);
@@ -167,20 +171,24 @@ test("only two buttons are shown and Shift reverses every keyboard turn", async 
 test("scrambling locks inputs and solve undoes both the scramble and manual moves", async ({
   page,
 }) => {
+  await page.clock.install();
   const { cube, mix, solve, image } = await openCube(page);
   const solved = await image();
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await pausePlayback(page);
   await mix.click();
   await expect(cube).toHaveAttribute("aria-busy", "true");
   await expect(mix).toBeDisabled();
   await expect(solve).toBeDisabled();
   await page.keyboard.press("d");
+  await page.clock.fastForward(20 * 94);
   await expect(solve).toBeEnabled();
   expect(await image()).not.toEqual(solved);
   await page.keyboard.press("f");
   await expect(cube).toHaveAttribute("aria-busy", "true");
+  await page.clock.fastForward(245);
   await expect(solve).toBeEnabled();
   await solve.click();
+  await page.clock.fastForward(21 * 126);
   await expect(cube).toHaveAttribute("aria-busy", "false");
   await expect(solve).toBeDisabled();
   await expect(cube.getByRole("timer")).toBeHidden();
@@ -190,11 +198,13 @@ test("scrambling locks inputs and solve undoes both the scramble and manual move
 test("closing About during playback tears down the current turn and shortcuts", async ({
   page,
 }) => {
+  await page.clock.install();
   const { cube, mix, solve } = await openCube(page);
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await pausePlayback(page);
   await mix.click();
   await expect(cube).toHaveAttribute("aria-busy", "true");
   await page.keyboard.press("Escape");
+  await page.clock.resume();
   await expect(cube).toBeHidden();
   await expectMessage(page, "greeting");
   await page.emulateMedia({ reducedMotion: "reduce" });

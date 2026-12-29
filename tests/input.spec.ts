@@ -9,17 +9,23 @@ test("About replaces the signature and resets the selection on close", async ({
   const signature = page.locator(".signature");
   const cube = page.getByRole("button", { name: "ルービックキューブ" });
   const preview = page.locator("main div[data-badge-preview]");
-  // Wait for the normal transitions to replace the reduced-motion styles.
-  await expect(page.locator(".home-mark")).toHaveCSS(
-    "transition-duration",
-    "1.1s, 1.1s",
-  );
   await settle(page);
   const original = await signature.boundingBox();
   if (!original) throw new Error("Missing signature");
   const content = page.locator(".home-content");
-  await cube.click();
-  expect((await signature.boundingBox())?.y).toBeCloseTo(original.y, 0);
+  // Measure in the click task, before a slow frame can finish the transition.
+  const clickAndMeasure = () =>
+    cube.evaluate((button) => {
+      const mark = document.querySelector(".signature");
+      if (!(button instanceof HTMLButtonElement) || !mark)
+        throw new Error("Missing badge or signature");
+      button.click();
+      const { x, y, width } = mark.getBoundingClientRect();
+      return { x, y, width };
+    });
+  const leaving = await clickAndMeasure();
+  expect(leaving.width).toBeCloseTo(original.width, 0);
+  expect(leaving.y).toBeCloseTo(original.y, 0);
   expect(
     await content.evaluate((el) => {
       if (!(el instanceof HTMLElement)) throw new Error("Missing home content");
@@ -43,10 +49,9 @@ test("About replaces the signature and resets the selection on close", async ({
     original.y + original.height / 2,
     0,
   );
-  await cube.click();
-  const returning = await signature.boundingBox();
-  expect(returning?.x).toBeGreaterThan(original.x);
-  expect(returning?.y).toBeCloseTo(original.y, 0);
+  const returning = await clickAndMeasure();
+  expect(returning.x).toBeGreaterThan(original.x);
+  expect(returning.y).toBeCloseTo(original.y, 0);
   await settle(page);
   await expect(signature).toBeInViewport();
   await expect(preview.filter({ visible: true })).toHaveCount(0);
