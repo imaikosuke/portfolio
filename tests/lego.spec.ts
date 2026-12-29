@@ -135,7 +135,7 @@ test("400 parts move independently and share geometry across colours and finishe
 
 // This route only exists during development. Keep the production preview
 // running for the other specs and check that the catalogue is absent there.
-test("inspect a part, change finish, and play the 400-piece preview", async ({
+test("inspect a part, play the 400-piece preview and switch builds", async ({
   page,
   request,
 }) => {
@@ -171,6 +171,24 @@ test("inspect a part, change finish, and play the 400-piece preview", async ({
       .poll(async () => (await view.screenshot()).equals(grid))
       .toBe(false);
     await page.getByRole("button", { name: "停止" }).click();
+    await page.getByRole("button", { name: "飛行機" }).click();
+    await expect(title).toHaveText("飛行機");
+    await expect(page.locator("[data-number]")).toHaveText("400 PIECES");
+    const plane = await view.screenshot();
+    await page.getByRole("button", { name: "ロボット" }).click();
+    await expect(title).toHaveText("ロボット");
+    await expect(page).toHaveURL(/#robot$/);
+    const robot = await view.screenshot();
+    expect(robot.equals(plane)).toBe(false);
+    const front = page.getByRole("button", { name: "正面" });
+    await front.click();
+    await expect(front).toHaveAttribute("aria-pressed", "true");
+    expect((await view.screenshot()).equals(robot)).toBe(false);
+    await page.getByRole("button", { name: "向きをリセット" }).click();
+    await expect(page.getByRole("button", { name: "斜め" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await page.getByRole("button", { name: "単体" }).click();
     await expect(title).toHaveText("スロープ 2 × 3");
   } finally {

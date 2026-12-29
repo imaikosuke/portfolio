@@ -5,6 +5,8 @@ import {
   studHeight,
   type Brick,
 } from "../../data/lego.ts";
+import type { Build } from "../../data/lego/kit.ts";
+import { inventory, placeBuild } from "./build.ts";
 import { createBricks } from "./model.ts";
 import { samples } from "./samples.ts";
 
@@ -13,6 +15,7 @@ const {
   DirectionalLight,
   HemisphereLight,
   OrthographicCamera,
+  NeutralToneMapping,
   PCFShadowMap,
   PMREMGenerator,
   PointLight,
@@ -31,6 +34,7 @@ function required(selector: string) {
 
 function studio(canvas: HTMLCanvasElement) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.toneMapping = NeutralToneMapping;
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 300);
   camera.position.z = 150;
   const scene = new Scene();
@@ -40,27 +44,29 @@ function studio(canvas: HTMLCanvasElement) {
   generator.dispose();
   room.dispose();
   scene.environment = reflection.texture;
-  scene.environmentIntensity = 0.21;
-  const key = new DirectionalLight(0xfff9f4, 1.97);
-  key.position.set(-6, 5, 4);
+  scene.environmentIntensity = 0.18;
+  const key = new DirectionalLight(0xfff9f4, 2.32);
+  key.position.set(-5, 7, 4);
+  key.shadow.camera.left = key.shadow.camera.bottom = -3;
+  key.shadow.camera.right = key.shadow.camera.top = 3;
   key.shadow.camera.far = 28;
   key.shadow.camera.updateProjectionMatrix();
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
-  key.shadow.normalBias = 0.007;
+  key.shadow.normalBias = 0.003;
   key.shadow.bias = -0.00012;
-  key.shadow.radius = 5;
+  key.shadow.radius = 2.5;
   renderer.shadowMap.type = PCFShadowMap;
   const rim = new PointLight(0xdceaff, 12);
   rim.position.set(1.2, 5.4, -3.9);
   const strip = new DirectionalLight(0xffffff, 0.34);
   strip.position.set(-3, -5, 2.6);
-  const fill = new PointLight(0xeaf3ff, 7);
+  const fill = new PointLight(0xeaf3ff, 5.5);
   fill.position.set(4.2, -0.9, 2);
-  const bounce = new PointLight(0xfff8ec, 6);
+  const bounce = new PointLight(0xfff8ec, 2.4);
   bounce.position.set(-3.6, -1.7, 1.7);
   scene.add(
-    new HemisphereLight(0xfffeff, 0xd9e6ff, 0.86),
+    new HemisphereLight(0xfffeff, 0xd9e6ff, 0.74),
     key,
     bounce,
     rim,
@@ -147,10 +153,19 @@ function isColor(value: string | undefined): value is keyof typeof colors {
   return value !== undefined && Object.hasOwn(colors, value);
 }
 
+type Mode = Build | "one" | "set";
+
+function readMode(value: string | undefined): Mode {
+  return value === "plane" || value === "robot" || value === "set"
+    ? value
+    : "one";
+}
+
 function mount(canvas: HTMLCanvasElement) {
   const view = studio(canvas);
   thumbnails(view, canvas);
   const modes = document.querySelectorAll<HTMLButtonElement>("[data-mode]");
+  const angles = document.querySelectorAll<HTMLButtonElement>("[data-angle]");
   const sides = document.querySelectorAll<HTMLButtonElement>("[data-side]");
   const swatches = document.querySelectorAll<HTMLButtonElement>("[data-color]");
   const buttons = document.querySelectorAll<HTMLButtonElement>("[data-sample]");
@@ -163,32 +178,40 @@ function mount(canvas: HTMLCanvasElement) {
   if (!first) throw new Error("Missing sample");
   let brick: Brick = first;
   let index = 0;
-  let set = false;
+  let mode: Mode = "one";
+  let frameBuild: ReturnType<typeof placeBuild> | undefined;
   let parts = createBricks([brick], "close");
   let frame = 0;
   let elapsed = 0;
-  const inventory = Array.from(
-    { length: 400 },
-    (_, i) => samples[i % samples.length] ?? first,
-  );
   const bounds = new Box3();
   const extent = new Vector3();
 
   function draw() {
+    const set = mode === "set";
     const ratio = set ? Math.min(1.5, window.devicePixelRatio) : 2;
     const width = Math.round(canvas.clientWidth * ratio);
     const height = Math.round(canvas.clientHeight * ratio);
     if (!width || !height) return;
+    if (frameBuild) {
+      const size = frameBuild();
+      view.draw(
+        width,
+        height,
+        Math.max(size.y, (size.x * height) / width) * 1.075,
+        true,
+      );
+      return;
+    }
     // Keep the entire part (or the grid's furthest corner) visible while turning.
-    if (set) extent.set(92, 6, 69);
+    if (set) extent.set(202, 7, 185);
     else extent.set(brick.length, heightOf(brick) + studHeight, brick.width);
     bounds.setFromCenterAndSize(parts.group.position, extent);
     parts.group.updateMatrix();
     bounds.applyMatrix4(parts.group.matrix).getSize(extent);
     const size = sizeOf(brick);
     const span = Math.max(
-      set ? 73 : 0.94 * size,
-      ((set ? 98 : 1.24 * size) * height) / width,
+      set ? 173 : 0.94 * size,
+      ((set ? 215 : 1.24 * size) * height) / width,
       1.07 * extent.y,
       (1.07 * extent.x * height) / width,
     );
@@ -200,13 +223,14 @@ function mount(canvas: HTMLCanvasElement) {
       const x = (i % 20) - 9.5;
       const z = Math.floor(i / 20) - 9.5;
       const wave = Math.sin(time * 0.0026 + Math.hypot(x, z) * 0.72);
-      piece.position.set(x * 4.55, wave * 1.2, z * 3.4);
+      piece.position.set(x * 10.1, wave * 1.2, z * 9.2);
       piece.rotation.set(0.06 * wave, -0.22 + 0.24 * wave, 0.16 * wave);
     }
     parts.sync();
   }
 
   function orient(bottom = false) {
+    const set = mode === "set";
     const pitch = set ? 1.07 : bottom ? 0.95 : 0.53;
     parts.group.rotation.set(bottom ? -pitch : pitch, set ? 0 : -0.6, 0);
     for (const side of sides)
@@ -220,27 +244,60 @@ function mount(canvas: HTMLCanvasElement) {
     play.textContent = "動かす";
   }
 
-  function select(all: boolean, keepRotation = false) {
+  function angle(index: number) {
+    const home = mode === "plane" ? [0.53, -0.82] : [0.21, -0.37];
+    const [pitch = 0, yaw = 0] =
+      [
+        home,
+        [0, 0],
+        [0, -Math.PI / 2],
+        [Math.PI / 2, 0],
+        [0, Math.PI],
+        [-Math.PI / 2, 0],
+      ][index] ?? home;
+    parts.group.rotation.set(pitch, yaw, 0);
+    angles.forEach((button, i) => {
+      button.ariaPressed = String(i === index);
+    });
+    draw();
+  }
+
+  function select(next: Mode, keepRotation = false) {
     pause();
     const rotation = keepRotation ? parts.group.rotation : undefined;
-    parts.dispose();
-    set = all;
-    parts = set
-      ? createBricks(inventory, "set")
-      : createBricks([brick], "close");
+    const single = next === "one";
+    if (single || mode === "one") {
+      parts.dispose();
+      parts = single
+        ? createBricks([brick], "close")
+        : createBricks(inventory, "set");
+      view.scene.add(parts.group);
+    }
+    mode = next;
+    parts.group.position.set(0, 0, 0);
+    parts.group.scale.setScalar(1);
+    frameBuild =
+      mode === "plane" || mode === "robot"
+        ? placeBuild(parts, mode)
+        : undefined;
     display();
     if (rotation) {
       parts.group.rotation.copy(rotation);
       draw();
-    } else orient();
+    } else if (frameBuild) angle(0);
+    else orient();
   }
 
   function display() {
-    catalog.hidden = set;
-    palette.hidden = set;
-    play.hidden = !set;
-    view.scene.add(parts.group);
-    if (set) {
+    catalog.hidden = mode !== "one";
+    palette.hidden = mode !== "one";
+    play.hidden = mode !== "set";
+    required("[data-angles]").hidden = !frameBuild;
+    required("[data-sides]").hidden = Boolean(frameBuild);
+    if (frameBuild) {
+      number.textContent = String(inventory.length) + " PIECES";
+      title.textContent = mode === "plane" ? "飛行機" : "ロボット";
+    } else if (mode === "set") {
       elapsed = 0;
       pose(0);
       number.textContent = "20 × 20";
@@ -259,8 +316,8 @@ function mount(canvas: HTMLCanvasElement) {
         " × " +
         String(brick.length);
     }
-    for (const mode of modes)
-      mode.ariaPressed = String((mode.dataset.mode === "set") === set);
+    for (const button of modes)
+      button.ariaPressed = String(button.dataset.mode === mode);
     for (const swatch of swatches)
       swatch.ariaPressed = String(swatch.dataset.color === brick.color);
     buttons.forEach((button, i) => {
@@ -268,16 +325,23 @@ function mount(canvas: HTMLCanvasElement) {
     });
   }
 
-  for (const mode of modes)
-    mode.addEventListener("click", () => {
-      select(mode.dataset.mode === "set");
+  for (const button of modes)
+    button.addEventListener("click", () => {
+      select(readMode(button.dataset.mode));
+      history.replaceState(null, "", "#" + mode);
     });
+  angles.forEach((button, i) => {
+    button.addEventListener("click", () => {
+      angle(i);
+    });
+  });
   for (const side of sides)
     side.addEventListener("click", () => {
       orient(side.dataset.side === "bottom");
     });
   required("[data-reset]").addEventListener("click", () => {
-    orient();
+    if (frameBuild) angle(0);
+    else orient();
   });
   buttons.forEach((button, i) => {
     button.addEventListener("click", () => {
@@ -285,7 +349,7 @@ function mount(canvas: HTMLCanvasElement) {
       if (!sample) return;
       index = i;
       brick = sample;
-      select(false);
+      select("one");
       if (canvas.getBoundingClientRect().top < 0)
         canvas.scrollIntoView({ block: "center" });
     });
@@ -295,7 +359,7 @@ function mount(canvas: HTMLCanvasElement) {
       const color = swatch.dataset.color;
       if (!isColor(color)) return;
       brick = { ...brick, color };
-      select(false, true);
+      select("one", true);
     });
 
   play.addEventListener("click", () => {
@@ -318,11 +382,29 @@ function mount(canvas: HTMLCanvasElement) {
   bindRotation(canvas, (x, y) => {
     parts.group.rotation.y += x;
     parts.group.rotation.x += y;
-    for (const side of sides) side.ariaPressed = "false";
+    for (const side of frameBuild ? angles : sides) side.ariaPressed = "false";
     draw();
   });
-  display();
-  orient();
+  view.scene.add(parts.group);
+  const currentMode = () =>
+    readMode(
+      location.hash.slice(1) ||
+        (location.protocol === "file:" ? "plane" : "one"),
+    );
+  const initial = currentMode();
+  if (initial !== "one") select(initial);
+  else {
+    display();
+    orient();
+  }
+  const events = new AbortController();
+  window.addEventListener(
+    "hashchange",
+    () => {
+      select(currentMode());
+    },
+    { signal: events.signal },
+  );
   const observer = new ResizeObserver(draw);
   observer.observe(canvas);
   canvas.addEventListener("webglcontextrestored", draw);
@@ -331,11 +413,12 @@ function mount(canvas: HTMLCanvasElement) {
     (event) => {
       pause();
       if (event.persisted) return;
+      events.abort();
       observer.disconnect();
       parts.dispose();
       view.dispose();
     },
-    { once: true },
+    { signal: events.signal },
   );
 }
 

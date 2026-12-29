@@ -118,9 +118,10 @@ function rectangularBody(shell: Shell, shape: BrickShape, corners: number) {
     [inside, height - roof - 0.014, -1, 0, 0.5],
     [inside, 0.012, -1, 0, 0.84],
     [inside + 0.012, 0, 0, -1, 0.96],
-    [outside - 0.015, 0, 0, -1],
-    [outside - 0.004, 0.004, 1, -1],
-    [outside, 0.015, 1, 0],
+    [outside - 0.015, 0, 0, -1, 0.58],
+    [outside - 0.004, 0.004, 1, -1, 0.7],
+    [outside, 0.015, 1, 0, 0.88],
+    [outside, 0.065, 1, 0],
     [outside, height - 0.023, 1, 0],
     [outside - 0.006, height - 0.006, 1, 1],
     [outside - 0.023, height, 0, 1],
@@ -130,7 +131,7 @@ function rectangularBody(shell: Shell, shape: BrickShape, corners: number) {
     // Recess the lower edge of a tile to leave a fine removal groove.
     section.splice(
       4,
-      3,
+      4,
       [outside - 0.043, 0, 0, -1],
       [outside - 0.03, 0.013, 1, 0, 0.76],
       [outside - 0.03, 0.045, 1, 0, 0.62],
@@ -188,23 +189,65 @@ function boreRadius(sides: number) {
   return inside / Math.cos(Math.PI / sides);
 }
 
-function roundBody(shell: Shell, height: number, sides: number) {
+function roundBody(shell: Shell, shape: BrickShape, sides: number) {
+  const height = heightOf(shape);
   const bore = boreRadius(sides);
   const profile: Section[] = [
     [bore - 0.012, height - roof, 0, -1, 0.5],
     [bore, height - roof - 0.012, -1, 0, 0.55],
     [bore, 0.012, -1, 0, 0.85],
     [bore + 0.012, 0, 0, -1],
-    [0.384, 0, 0, -1],
-    [0.4, 0.016, 1, 0],
-    [0.4, 0.222, 1, 0, 0.78],
-    [0.41, 0.232, 0, -1, 0.85],
-    [0.477, 0.232, 0, -1],
-    [outside, 0.245, 1, 0],
-    [outside, height - 0.02, 1, 0],
-    [0.484, height - 0.006, 1, 1],
-    [0.47, height, 0, 1],
   ];
+  if (shape.kind === "bezel" || shape.kind === "light") {
+    const radius = shape.kind === "bezel" ? 0.88 : 0.7;
+    profile.push(
+      [radius - 0.035, 0, 0, -1],
+      [radius, 0.035, 1, 0],
+      [radius, height - 0.12, 1, 0],
+      [radius - 0.035, height - 0.035, 1, 1],
+      [radius - 0.12, height, 0, 1],
+    );
+  } else
+    profile.push(
+      [0.384, 0, 0, -1],
+      [0.4, 0.016, 1, 0],
+      [0.4, 0.222, 1, 0, 0.78],
+      [0.41, 0.232, 0, -1, 0.85],
+      [0.477, 0.232, 0, -1],
+      [outside, 0.245, 1, 0],
+      [outside, height - 0.02, 1, 0],
+      [0.484, height - 0.006, 1, 1],
+      [0.47, height, 0, 1],
+    );
+  const { start, end } = shell.sweep(profile, circle(shell, sides, 0, 0));
+  shell.disk(start, sides, true);
+  shell.disk(end, sides, false);
+}
+
+// The centre tube of the spinner grips four studs. Its larger skirt clears
+// their tops before the curved cap starts.
+function dome(shell: Shell, sides: number) {
+  const profile: Section[] = [
+    [0.3, 0.55, 0, -1, 0.4],
+    [0.31, 0.53, -1, 0, 0.52],
+    [0.31, 0.012, -1, 0, 0.78],
+    [0.32, 0, 0, -1],
+    [0.39, 0, 0, -1],
+    [0.403, 0.014, 1, 0],
+    [0.403, 0.23, 1, 0, 0.7],
+    [0.42, 0.24, 0, -1],
+    [0.96, 0.24, 0, -1],
+    [0.98, 0.26, 1, 0],
+  ];
+  for (let i = 0; i <= 10; i++) {
+    const a = (Math.PI * i) / 20;
+    profile.push([
+      0.12 + 0.86 * Math.cos(a),
+      0.34 + 0.86 * Math.sin(a),
+      Math.cos(a),
+      Math.sin(a),
+    ]);
+  }
   const { start, end } = shell.sweep(profile, circle(shell, sides, 0, 0));
   shell.disk(start, sides, true);
   shell.disk(end, sides, false);
@@ -280,13 +323,32 @@ export function brickGeometry(shape: BrickShape, detail: "close" | "set") {
   const close = detail === "close";
   const sides = close ? 48 : 12;
   const height = heightOf(shape);
-  if (shape.kind === "round" || shape.kind === "button") {
-    roundBody(shell, height, sides);
+  if (shape.kind === "hub") {
+    dome(shell, sides * 2);
+  } else if (
+    shape.kind === "bezel" ||
+    shape.kind === "light" ||
+    shape.kind === "round" ||
+    shape.kind === "button" ||
+    shape.kind === "lens"
+  ) {
+    roundBody(shell, shape, shape.width === 2 ? sides * 2 : sides);
   } else {
     const drop = rectangularBody(shell, shape, close ? 5 : 1);
     supports(shell, shape, sides, drop);
   }
 
+  addStuds(shell, shape, height, sides, close);
+  return shell.geometry();
+}
+
+function addStuds(
+  shell: Shell,
+  shape: BrickShape,
+  height: number,
+  sides: number,
+  close: boolean,
+) {
   const r = studRadius;
   const top = height + studHeight;
   const profile: Section[] = [
@@ -307,5 +369,22 @@ export function brickGeometry(shape: BrickShape, detail: "close" | "set") {
     const { end } = shell.sweep(profile, circle(shell, sides, x, z));
     shell.disk(end, sides, false);
   }
-  return shell.geometry();
+  if (shape.kind === "mount") {
+    const { end } = shell.sweep(profile, ([radius, y, out, up, light]) => {
+      for (let i = 0; i < sides; i++) {
+        const x = Math.sin((i * 2 * Math.PI) / sides);
+        const dy = -Math.cos((i * 2 * Math.PI) / sides);
+        shell.point(
+          radius * x,
+          height / 2 + radius * dy,
+          outside + y - height,
+          out * x,
+          out * dy,
+          up,
+          light,
+        );
+      }
+    });
+    shell.disk(end, sides, false);
+  }
 }

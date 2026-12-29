@@ -47,6 +47,12 @@ const names = new Map(
           Brick Lab
         </h1>
         <div class="switch" role="group" aria-label="表示モード">
+          <button type="button" data-mode="plane" aria-pressed="false">
+            飛行機
+          </button>
+          <button type="button" data-mode="robot" aria-pressed="false">
+            ロボット
+          </button>
           <button type="button" data-mode="one" aria-pressed="true">
             単体
           </button>
@@ -88,7 +94,20 @@ const names = new Map(
             aria-label="ドラッグまたは矢印キーで回転"
           ></canvas>
           <div class="controls">
-            <div class="switch" role="group" aria-label="向き">
+            <div
+              class="switch"
+              role="group"
+              aria-label="視点"
+              data-angles
+              hidden
+            >
+              {["斜め", "正面", "側面", "上面", "背面", "底面"].map((name) => (
+                <button type="button" data-angle aria-pressed="false">
+                  {name}
+                </button>
+              ))}
+            </div>
+            <div class="switch" role="group" aria-label="向き" data-sides>
               <button type="button" data-side="top" aria-pressed="true">
                 表面
               </button>
@@ -364,6 +383,18 @@ const names = new Map(
   .workspace:has([data-motion]:not([hidden])) {
     grid-template-columns: 1fr;
   }
+  .workspace:has([data-angles]:not([hidden])) {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .stage:has([data-angles]:not([hidden])) {
+    height: max(520px, 100dvh - 10vh - 72px);
+  }
+  .stage:has([data-angles]:not([hidden])) canvas {
+    inset: 5% 0 auto;
+    height: 82%;
+    filter: drop-shadow(0 12px 9px #27457921);
+  }
   [data-motion]:not([hidden]) {
     min-width: 120px;
   }
@@ -388,6 +419,44 @@ const names = new Map(
     }
     .catalog button {
       font-size: 13px;
+    }
+  }
+  @media (width < 680px) {
+    header {
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header .switch {
+      width: 100%;
+    }
+    header .switch button {
+      flex: 1;
+      white-space: nowrap;
+      padding-inline: 4px;
+    }
+    .controls [data-angles] {
+      width: 100%;
+    }
+    .controls [data-angles] button {
+      flex: 1;
+      padding: 0;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    .stage:has([data-angles]:not([hidden])) {
+      height: max(420px, 100dvh - 162px);
+      padding: 16px;
+    }
+    .stage:has([data-angles]:not([hidden])) canvas {
+      inset: 12% 0 auto;
+      height: 73%;
+    }
+    .stage:has([data-angles]:not([hidden])) .controls {
+      flex-direction: column;
+      gap: 6px;
+    }
+    .stage:has([data-angles]:not([hidden])) .hint {
+      display: none;
     }
   }
   @media (width < 540px) {

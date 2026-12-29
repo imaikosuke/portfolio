@@ -21,6 +21,11 @@ export const shapes = {
   slope: "スロープ",
   round: "丸ブロック",
   button: "丸プレート",
+  mount: "側面突起付きブロック",
+  lens: "丸タイル",
+  hub: "ドーム",
+  bezel: "ライトベース",
+  light: "レンズ",
 };
 
 export type BrickShape =
@@ -29,23 +34,30 @@ export type BrickShape =
       width: number;
       length: number;
     }
-  | { kind: "round" | "button"; width: 1; length: 1 };
+  | { kind: "round" | "button" | "lens"; width: 1; length: 1 }
+  | { kind: "mount"; width: 1; length: 2 }
+  | { kind: "hub" | "bezel" | "light"; width: 2; length: 2 };
 
 export type Brick = BrickShape & { color: keyof typeof colors };
 
 export function heightOf({ kind }: BrickShape) {
-  return kind === "plate" || kind === "tile" || kind === "button"
+  return kind === "plate" ||
+    kind === "tile" ||
+    kind === "button" ||
+    kind === "bezel" ||
+    kind === "light" ||
+    kind === "lens"
     ? plateHeight
     : 3 * plateHeight;
 }
 
 export function studPositions({ kind, length, width }: BrickShape) {
+  if (kind === "bezel") return [{ x: 0, z: 0 }];
+  if (kind === "tile" || kind === "light" || kind === "lens" || kind === "hub")
+    return [];
   const columns = kind === "slope" ? 1 : length;
-  return Array.from(
-    { length: kind === "tile" ? 0 : width * columns },
-    (_, i) => ({
-      x: Math.floor(i / width) - (length - 1) / 2,
-      z: (i % width) - (width - 1) / 2,
-    }),
-  );
+  return Array.from({ length: width * columns }, (_, i) => ({
+    x: Math.floor(i / width) - (length - 1) / 2,
+    z: (i % width) - (width - 1) / 2,
+  }));
 }
