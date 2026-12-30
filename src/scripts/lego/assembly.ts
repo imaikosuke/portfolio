@@ -5,6 +5,7 @@ import { pack, tray, type createCarton } from "./carton.ts";
 import type { createBricks } from "./model.ts";
 
 const {
+  Box3,
   Group,
   Euler,
   Quaternion: Rotation,
@@ -225,6 +226,7 @@ export function createAssembly(
   const propeller = new Rotation();
   const point = new Point();
   const extent = new Point();
+  const bounds = new Box3();
   const scale = 0.0625;
   stage.scale.setScalar(scale);
 
@@ -234,7 +236,6 @@ export function createAssembly(
     const exit = glide(now, 3.43, 5.04);
     const boxY = -88 * exit - 110 * glide(now, 4.82, 5.54);
     carton.group.visible = now < 5.54;
-    carton.group.position.set(0, boxY, 0);
     carton.fold((now - cues.open) / 1.67);
     parts.group.visible = now > cues.open;
     propeller.setFromAxisAngle(
@@ -296,7 +297,26 @@ export function createAssembly(
         flight * 1.6,
       0,
     );
-    return extent.multiplyScalar(scale);
+    extent.multiplyScalar(scale);
+    if (Math.abs(group.quaternion.w) < 1) {
+      // Fit the rotated model around the original pivot, keeping the
+      // directed camera motion. Don't follow the empty box off screen.
+      carton.group.position.set(0, 0, 0);
+      group.updateMatrixWorld();
+      bounds.makeEmpty();
+      if (now < 4.48) {
+        bounds.expandByObject(carton.group);
+        const weight = 1 - glide(now, 3.43, 4.48);
+        bounds.min.multiplyScalar(weight);
+        bounds.max.multiplyScalar(weight);
+      }
+      if (parts.group.visible) parts.expandBounds(bounds);
+      const { min, max } = bounds;
+      extent.x = Math.max(extent.x, -2 * min.x, 2 * max.x);
+      extent.y = Math.max(extent.y, -2 * min.y, 2 * max.y);
+    }
+    carton.group.position.set(0, boxY, 0);
+    return extent;
   }
 
   function dispose() {

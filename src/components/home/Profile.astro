@@ -1,5 +1,6 @@
 ---
 import { aboutBadges } from "../../data/about-badges";
+import LegoStory from "./LegoStory.astro";
 import RubiksCube from "./RubiksCube.astro";
 ---
 
@@ -22,7 +23,7 @@ import RubiksCube from "./RubiksCube.astro";
     趣味は映画やドラマを観ることで、国内・海外のミステリーや日常系などジャンルは問わないです。
   </p>
   <div class="preview" data-badge-preview="cube">
-    <div data-cube-slot>
+    <div data-badge-slot="cube">
       <RubiksCube />
     </div>
   </div>
@@ -40,8 +41,22 @@ import RubiksCube from "./RubiksCube.astro";
   </p>
 
   <h3>レゴからWebサイトへ</h3>
+  <div class="preview" data-badge-preview="lego">
+    <div data-badge-slot="lego">
+      <LegoStory />
+    </div>
+  </div>
   <p>
-    小さい頃はレゴが大好きでした。テーマの決まったセットを買っても、説明書はそっちのけ。箱に入っているブロックをどう組み合わせたら、どんなものがつくれるか。自分で考えて、箱の絵とは全然違うものをつくって遊んでいました。今思えば、あの頃からエンジニアの素質があったのかもしれません。
+    小さい頃は
+    <button
+      type="button"
+      data-badge="lego"
+      aria-controls="lego-story"
+      aria-pressed="false"
+    >
+      {aboutBadges.lego}
+    </button>
+    が大好きでした。テーマの決まったセットを買っても、説明書はそっちのけ。箱に入っているブロックをどう組み合わせたら、どんなものがつくれるか。自分で考えて、箱の絵とは全然違うものをつくって遊んでいました。今思えば、あの頃からエンジニアの素質があったのかもしれません。
   </p>
   <p>
     高校に入学したとき、WindowsのデスクトップPCを買ってもらいました。最初はマインクラフトがやりたかったんです。ところが、世界を旅しながらサイトを運営して生計を立てるノマドワーカーに憧れて、私も自分のサイトを持ちたいと思うようになりました。

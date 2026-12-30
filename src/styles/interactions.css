@@ -97,7 +97,7 @@
 
 /* SiteLayout renders .card, the panels and .greeting as siblings in this order.
    Health takes priority while expanded. Otherwise the panel’s inert state selects the message,
-   and the pressed cube badge takes over within About. */
+   and the selected badge takes over within About. */
 .card:has(.pill--health[aria-expanded="true"])
   ~ .greeting
   [data-message="oura"],
@@ -106,8 +106,8 @@
   ~ .greeting
   [data-message="greeting"],
 .card:has(.pill--health[aria-expanded="false"]):has(
-    #about-panel:not([inert]) [data-badge="cube"][aria-pressed="false"]
-  )
+    #about-panel:not([inert])
+  ):not(:has([data-badge][aria-pressed="true"]))
   ~ #work-panel[inert]
   ~ .greeting
   [data-message="about"],
@@ -117,6 +117,12 @@
   ~ #work-panel[inert]
   ~ .greeting
   [data-message="cube"],
+.card:has(.pill--health[aria-expanded="false"]):has(
+    #about-panel:not([inert]) [data-badge="lego"][aria-pressed="true"]
+  )
+  ~ #work-panel[inert]
+  ~ .greeting
+  [data-message="lego"],
 .card:has(.pill--health[aria-expanded="false"]):has(#about-panel[inert])
   ~ #work-panel:not([inert])
   ~ .greeting

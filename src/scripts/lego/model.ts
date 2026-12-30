@@ -1,13 +1,15 @@
-import type { BufferGeometry } from "three";
+import type { Box3 as Bounds, BufferGeometry } from "three";
 import { colors, type Brick } from "../../data/lego.ts";
 import { brickGeometry } from "./brick.ts";
 
 const {
+  Box3,
   Color,
   DoubleSide,
   DynamicDrawUsage,
   Group,
   InstancedMesh,
+  Matrix4,
   MeshPhysicalMaterial,
   Object3D,
 } = await import("three");
@@ -76,6 +78,23 @@ export function createBricks(
     }
   }
 
+  // Project each brick separately so an empty corner between a wingtip
+  // and the tail doesn't shrink the whole model as the viewer turns it.
+  const matrix = new Matrix4();
+  const box = new Box3();
+  function expandBounds(bounds: Bounds) {
+    for (const { mesh, batch } of meshes) {
+      const geometry = mesh.geometry;
+      if (!geometry.boundingBox) geometry.computeBoundingBox();
+      const local = geometry.boundingBox;
+      if (!local) continue;
+      for (const { piece } of batch) {
+        matrix.multiplyMatrices(mesh.matrixWorld, piece.matrix);
+        bounds.union(box.copy(local).applyMatrix4(matrix));
+      }
+    }
+  }
+
   function dispose() {
     group.removeFromParent();
     for (const { mesh } of meshes) mesh.dispose();
@@ -84,5 +103,11 @@ export function createBricks(
   }
 
   sync();
-  return { group, pieces: entries.map(({ piece }) => piece), sync, dispose };
+  return {
+    group,
+    pieces: entries.map(({ piece }) => piece),
+    sync,
+    expandBounds,
+    dispose,
+  };
 }

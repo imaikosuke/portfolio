@@ -1,5 +1,11 @@
+---
+import { aboutBadges } from "../../data/about-badges";
+---
+
 <div class="previews">
-  <div class="preview" data-badge-preview="cube" data-cube-slot></div>
+  {Object.keys(aboutBadges).map((key) => (
+    <div class="preview" data-badge-preview={key} data-badge-slot={key}></div>
+  ))}
 </div>
 
 <style>
@@ -35,8 +41,8 @@
       display: grid;
     }
 
-    [data-cube-slot] {
-      container: cube-preview / size;
+    [data-badge-slot] {
+      container-type: size;
     }
 
     @starting-style {

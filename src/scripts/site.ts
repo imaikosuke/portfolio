@@ -10,16 +10,38 @@ function bindAboutBadges(panel: HTMLElement, signal: AbortSignal) {
   const previews = document.querySelectorAll<HTMLElement>(
     "[data-badge-preview]",
   );
-  const cube = document.getElementById("rubiks-cube");
-  let session: AbortController | undefined;
-  if (cube) {
-    observeDesktop((desktop) => {
-      const host = desktop ? document.querySelector("main") : panel;
-      host?.querySelector("[data-cube-slot]")?.append(cube);
-    }, signal);
-    signal.addEventListener("abort", () => session?.abort());
+  const badges = new Map<string, HTMLElement>();
+  for (const button of buttons) {
+    const key = button.dataset.badge;
+    const root = document.getElementById(
+      button.getAttribute("aria-controls") ?? "",
+    );
+    if (key && root) badges.set(key, root);
   }
+  // Keep a single canvas per badge, including when crossing the breakpoint
+  // halfway through a turn or assembly.
+  observeDesktop((desktop) => {
+    const host = desktop ? document.querySelector("main") : panel;
+    for (const [key, root] of badges)
+      host?.querySelector(`[data-badge-slot="${key}"]`)?.append(root);
+  }, signal);
+
+  let session: AbortController | undefined;
+  signal.addEventListener("abort", () => session?.abort());
+
+  async function mount(key: string, root: HTMLElement, active: AbortSignal) {
+    if (key === "cube") {
+      const { mountCube } = await import("./cube");
+      if (!active.aborted) await mountCube(root, active);
+    } else if (key === "lego") {
+      const { mountLego } = await import("./lego/story");
+      if (!active.aborted) await mountLego(root, active);
+    }
+  }
+
   const select = (key?: string) => {
+    session?.abort();
+    session = undefined;
     for (const button of buttons) {
       button.ariaPressed = String(button.dataset.badge === key);
     }
@@ -29,28 +51,23 @@ function bindAboutBadges(panel: HTMLElement, signal: AbortSignal) {
         preview.dataset.badgePreview === (key ?? ""),
       );
     }
-    session?.abort();
-    session = undefined;
-    if (!cube) return;
-    cube.inert = true;
-    if (key !== "cube") return;
+    for (const root of badges.values()) root.inert = true;
+    if (!key) return;
+    const root = badges.get(key);
+    if (!root) return;
     session = new AbortController();
     const active = session.signal;
-    const errorMessage = cube.querySelector<HTMLElement>('[role="alert"]');
+    const errorMessage = root.querySelector<HTMLElement>('[role="alert"]');
     if (errorMessage) errorMessage.hidden = true;
-    cube.ariaBusy = "true";
-    import("./cube")
-      .then(async ({ mountCube }) => {
-        if (!active.aborted) await mountCube(cube, active);
-      })
-      .catch((error: unknown) => {
-        if (active.aborted) return;
-        session?.abort();
-        cube.ariaBusy = "false";
-        cube.inert = false;
-        if (errorMessage) errorMessage.hidden = false;
-        console.warn("Could not render cube", error);
-      });
+    root.ariaBusy = "true";
+    mount(key, root, active).catch((error: unknown) => {
+      if (active.aborted) return;
+      session?.abort();
+      root.ariaBusy = "false";
+      root.inert = false;
+      if (errorMessage) errorMessage.hidden = false;
+      console.warn("Could not render " + key, error);
+    });
   };
 
   for (const button of buttons) {
@@ -271,7 +288,7 @@ function mountNav() {
       if (
         visible.length &&
         !visible.some(({ panel }) => panel.contains(target)) &&
-        !target.closest("#rubiks-cube") &&
+        !target.closest("[data-badge-slot]") &&
         !target.closest(".nav__item[aria-controls]")
       ) {
         const link = target.closest("a[href]");

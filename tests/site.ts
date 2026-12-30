@@ -30,7 +30,7 @@ export async function openPage(page: Page, path = "/") {
 
 export async function expectMessage(
   page: Page,
-  name: "greeting" | "about" | "cube" | "work" | "oura",
+  name: "greeting" | "about" | "cube" | "lego" | "work" | "oura",
 ) {
   const visible = page.locator("[data-message]").filter({ visible: true });
   await expect(visible).toHaveCount(1);

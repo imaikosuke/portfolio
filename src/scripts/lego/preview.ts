@@ -6,97 +6,20 @@ import {
   type Brick,
 } from "../../data/lego.ts";
 import type { Build } from "../../data/lego/kit.ts";
-import { createAssembly } from "./assembly.ts";
+import { createAssembly, cues } from "./assembly.ts";
 import { createPlayer } from "./player.ts";
 import { inventory, placeBuild } from "./build.ts";
-import { createCarton, pack } from "./carton.ts";
-import { cartonPrint } from "./print.ts";
+import { type createCarton, pack } from "./carton.ts";
+import { printBox, studio } from "./studio.ts";
 import { createBricks } from "./model.ts";
 import { samples } from "./samples.ts";
 
-const {
-  Box3,
-  DirectionalLight,
-  HemisphereLight,
-  OrthographicCamera,
-  NeutralToneMapping,
-  PCFShadowMap,
-  PMREMGenerator,
-  PointLight,
-  Scene,
-  Vector3,
-  WebGLRenderer,
-} = await import("three");
-const { RoomEnvironment } =
-  await import("three/addons/environments/RoomEnvironment.js");
+const { Box3, Vector3 } = await import("three");
 
 function required(selector: string) {
   const element = document.querySelector<HTMLElement>(selector);
   if (!element) throw new Error("Missing " + selector);
   return element;
-}
-
-function studio(canvas: HTMLCanvasElement) {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.toneMapping = NeutralToneMapping;
-  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 300);
-  camera.position.z = 150;
-  const scene = new Scene();
-  const room = new RoomEnvironment();
-  const generator = new PMREMGenerator(renderer);
-  const reflection = generator.fromScene(room, 0.02, 0.1, 100, { size: 64 });
-  generator.dispose();
-  room.dispose();
-  scene.environment = reflection.texture;
-  scene.environmentIntensity = 0.18;
-  const key = new DirectionalLight(0xfff9f4, 2.32);
-  key.position.set(-5, 7, 4);
-  key.shadow.camera.left = key.shadow.camera.bottom = -3;
-  key.shadow.camera.right = key.shadow.camera.top = 3;
-  key.shadow.camera.far = 28;
-  key.shadow.camera.updateProjectionMatrix();
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.normalBias = 0.003;
-  key.shadow.bias = -0.00012;
-  key.shadow.radius = 2.5;
-  renderer.shadowMap.type = PCFShadowMap;
-  const rim = new PointLight(0xdceaff, 12);
-  rim.position.set(1.2, 5.4, -3.9);
-  const strip = new DirectionalLight(0xffffff, 0.34);
-  strip.position.set(-3, -5, 2.6);
-  const fill = new PointLight(0xeaf3ff, 5.5);
-  fill.position.set(4.2, -0.9, 2);
-  const bounce = new PointLight(0xfff8ec, 2.4);
-  bounce.position.set(-3.6, -1.7, 1.7);
-  scene.add(
-    new HemisphereLight(0xfffeff, 0xd9e6ff, 0.74),
-    key,
-    bounce,
-    rim,
-    strip,
-    fill,
-  );
-
-  function draw(width: number, height: number, span: number, shadows: boolean) {
-    if (width <= 0 || height <= 0) return;
-    if (canvas.width !== width || canvas.height !== height)
-      renderer.setSize(width, height, false);
-    camera.top = span / 2;
-    camera.bottom = -camera.top;
-    camera.right = (camera.top * width) / height;
-    camera.left = -camera.right;
-    camera.updateProjectionMatrix();
-    renderer.shadowMap.enabled = shadows;
-    renderer.render(scene, camera);
-  }
-
-  function dispose() {
-    reflection.dispose();
-    key.shadow.dispose();
-    renderer.dispose();
-  }
-  return { scene, draw, dispose };
 }
 
 function sizeOf(brick: Brick) {
@@ -157,34 +80,6 @@ function isColor(value: string | undefined): value is keyof typeof colors {
   return value !== undefined && Object.hasOwn(colors, value);
 }
 
-function printBox(
-  view: ReturnType<typeof studio>,
-  canvas: HTMLCanvasElement,
-  parts: ReturnType<typeof createBricks>,
-) {
-  const frame = placeBuild(parts, "plane");
-  function capture(pitch: number, yaw: number, width: number) {
-    parts.group.rotation.set(pitch, yaw, 0);
-    const size = frame();
-    const height = Math.ceil((width * size.y) / size.x);
-    view.draw(width, height, size.y * 1.012, true);
-    const photo = document.createElement("canvas");
-    photo.width = width;
-    photo.height = height;
-    const context = photo.getContext("2d");
-    if (!context) throw new Error("Cannot render the cover model");
-    context.drawImage(canvas, 0, 0);
-    return photo;
-  }
-  return createCarton(
-    cartonPrint(
-      capture(0.56, -0.8, 1536),
-      capture(Math.PI / 2, 0, 1024),
-      parts.pieces.length,
-    ),
-  );
-}
-
 type Mode = Build | "one" | "set" | "box" | "story";
 
 function readMode(value: string | undefined): Mode {
@@ -204,6 +99,48 @@ function openingSlider() {
   return input;
 }
 
+function timestamp(t: number) {
+  return "0:" + String(Math.floor(t)).padStart(2, "0");
+}
+
+// The development lab can scrub individual frames for inspection.
+function previewPlayer(
+  controls: HTMLElement,
+  title: HTMLElement,
+  draw: () => void,
+  signal: AbortSignal,
+) {
+  const button = controls.querySelector("button");
+  const slider = controls.querySelector("input");
+  const clock = controls.querySelector("span");
+  if (!button || !slider || !clock)
+    throw new Error("Missing playback controls");
+  slider.max = String(cues.end);
+
+  const player = createPlayer(() => {
+    const { chapter, time, playing, ended } = player;
+    if (title.textContent !== chapter) title.textContent = chapter;
+    slider.value = String(time);
+    const label = timestamp(time) + " / " + timestamp(cues.end);
+    if (clock.textContent !== label) clock.textContent = label;
+    const description = chapter + " " + timestamp(time);
+    if (slider.getAttribute("aria-valuetext") !== description)
+      slider.setAttribute("aria-valuetext", description);
+    const action = playing ? "一時停止" : ended ? "もう一度" : "再生";
+    if (button.textContent !== action) button.textContent = action;
+    draw();
+  }, signal);
+  button.addEventListener("click", player.toggle, { signal });
+  slider.addEventListener(
+    "input",
+    () => {
+      player.seek(slider.valueAsNumber);
+    },
+    { signal },
+  );
+  return player;
+}
+
 function mount(canvas: HTMLCanvasElement) {
   const view = studio(canvas);
   thumbnails(view, canvas);
@@ -221,7 +158,7 @@ function mount(canvas: HTMLCanvasElement) {
   const slider = openingSlider();
   const events = new AbortController();
   const controls = required("[data-player]");
-  const player = createPlayer(controls, title, draw, events.signal);
+  const player = previewPlayer(controls, title, draw, events.signal);
   let assembly: ReturnType<typeof createAssembly> | undefined;
   const first = samples[0];
   if (!first) throw new Error("Missing sample");
@@ -246,13 +183,7 @@ function mount(canvas: HTMLCanvasElement) {
     const height = Math.round(canvas.clientHeight * ratio);
     if (!width || !height) return;
     if (frameBuild) {
-      const size = frameBuild();
-      view.draw(
-        width,
-        height,
-        Math.max(size.y, (size.x * height) / width) * 1.075,
-        true,
-      );
+      view.drawFramed(frameBuild(), width, height);
       return;
     }
     // Keep the entire part (or the grid's furthest corner) visible while turning.
@@ -384,7 +315,6 @@ function mount(canvas: HTMLCanvasElement) {
     display();
     if (mode === "story") {
       player.start();
-      draw();
     } else if (rotation) {
       parts.group.rotation.copy(rotation);
       draw();

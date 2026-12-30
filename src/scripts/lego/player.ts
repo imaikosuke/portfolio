@@ -1,9 +1,5 @@
 import { cues } from "./assembly.ts";
 
-function timestamp(t: number) {
-  return "0:" + String(Math.floor(t)).padStart(2, "0");
-}
-
 function chapter(t: number) {
   if (t < cues.lift) return "開封";
   if (t < cues.plane) return "組み立て";
@@ -12,50 +8,30 @@ function chapter(t: number) {
   return "ロボット";
 }
 
-function elements(controls: HTMLElement) {
-  const button = controls.querySelector("button");
-  const slider = controls.querySelector("input");
-  const clock = controls.querySelector("span");
-  if (!button || !slider || !clock)
-    throw new Error("Missing playback controls");
-  return { button, slider, clock };
-}
-
-export function createPlayer(
-  controls: HTMLElement,
-  title: HTMLElement,
-  draw: () => void,
-  signal: AbortSignal,
-) {
-  const { button, slider, clock } = elements(controls);
+export function createPlayer(draw: () => void, signal: AbortSignal) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  slider.max = String(cues.end);
   let time = 0;
   let frame = 0;
   let last = 0;
+  let playing = false;
+  let inView = true;
 
-  function update() {
-    const name = chapter(time);
-    if (title.textContent !== name) title.textContent = name;
-    slider.value = String(time);
-    const label = timestamp(time) + " / " + timestamp(cues.end);
-    if (clock.textContent !== label) clock.textContent = label;
-    const description = name + " " + timestamp(time);
-    if (slider.getAttribute("aria-valuetext") !== description)
-      slider.setAttribute("aria-valuetext", description);
-    const action = frame ? "一時停止" : time === cues.end ? "もう一度" : "再生";
-    if (button.textContent !== action) button.textContent = action;
+  // Visibility can suspend the clock without changing the viewer's play/pause choice.
+  function schedule() {
+    cancelAnimationFrame(frame);
+    last = 0;
+    frame =
+      playing && inView && !document.hidden ? requestAnimationFrame(tick) : 0;
   }
 
   function pause() {
-    cancelAnimationFrame(frame);
-    frame = 0;
+    playing = false;
+    schedule();
   }
 
   function seek(seconds: number) {
     pause();
     time = seconds;
-    update();
     draw();
   }
 
@@ -63,45 +39,35 @@ export function createPlayer(
     const delta = last ? (now - last) / 1000 : 0;
     last = now;
     time = Math.min(cues.end, time + delta);
-    frame = time < cues.end ? requestAnimationFrame(tick) : 0;
-    update();
+    playing = time < cues.end;
+    frame = playing ? requestAnimationFrame(tick) : 0;
     draw();
   }
 
   function toggle() {
-    if (frame) {
+    if (playing) {
       seek(time);
       return;
     }
     if (time === cues.end) time = 0;
-    last = 0;
-    frame = requestAnimationFrame(tick);
-    update();
+    playing = true;
+    schedule();
+    draw();
   }
 
   function start() {
     pause();
     time = 0;
     if (!reduced.matches) toggle();
-    else update();
+    else draw();
   }
 
-  button.addEventListener("click", toggle);
-  slider.addEventListener("input", () => {
-    seek(slider.valueAsNumber);
-  });
-  // Keep the current frame while the viewer is away.
-  document.addEventListener(
-    "visibilitychange",
-    () => {
-      last = 0;
-    },
-    { signal },
-  );
+  signal.addEventListener("abort", pause);
+  document.addEventListener("visibilitychange", schedule, { signal });
   reduced.addEventListener(
     "change",
     () => {
-      if (frame && reduced.matches) seek(time);
+      if (playing && reduced.matches) seek(time);
     },
     { signal },
   );
@@ -111,11 +77,22 @@ export function createPlayer(
     pause,
     toggle,
     seek,
+    setInView(visible: boolean) {
+      if (visible === inView) return;
+      inView = visible;
+      schedule();
+    },
+    get chapter() {
+      return chapter(time);
+    },
+    get ended() {
+      return time === cues.end;
+    },
     get time() {
       return time;
     },
     get playing() {
-      return Boolean(frame);
+      return playing;
     },
   };
 }
