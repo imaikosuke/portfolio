@@ -1,10 +1,18 @@
 import { expect, test } from "@playwright/test";
-import { Matrix3, Vector3 } from "three";
+import {
+  Box3,
+  BufferGeometry,
+  InstancedMesh,
+  Matrix3,
+  Matrix4,
+  Vector3,
+} from "three";
 import type { Object3D } from "three";
 import { OBB } from "three/addons/math/OBB.js";
 import { heightOf, studPositions, type Brick } from "../src/data/lego";
 import { kit, type Build } from "../src/data/lego/kit";
 import { inventory, placeBuild } from "../src/scripts/lego/build";
+import { board, pack, tray } from "../src/scripts/lego/carton";
 import { createBricks } from "../src/scripts/lego/model";
 
 function inspect(brick: Brick, piece: Object3D) {
@@ -83,6 +91,45 @@ test("both builds connect all 400 identical parts without intersecting their bod
   try {
     checkConnections(model, "plane");
     checkConnections(model, "robot");
+  } finally {
+    model.dispose();
+  }
+});
+
+test("all packed parts including their studs clear the walls, flaps and each other", () => {
+  const model = createBricks(inventory, "set");
+  const inside = new Box3(
+    new Vector3(-tray.width / 2, 0, -tray.depth / 2),
+    new Vector3(tray.width / 2, tray.height - board / 2, tray.depth / 2),
+  );
+  const boxes: OBB[] = [];
+  const matrix = new Matrix4();
+  try {
+    pack(model);
+    for (const mesh of model.group.children) {
+      if (!(mesh instanceof InstancedMesh))
+        throw new Error("Expected brick batch");
+      const geometry: unknown = mesh.geometry;
+      if (!(geometry instanceof BufferGeometry))
+        throw new Error("Expected brick geometry");
+      geometry.computeBoundingBox();
+      const local = geometry.boundingBox;
+      if (!local) throw new Error("Missing geometry bounds");
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, matrix);
+        expect(inside.containsBox(local.clone().applyMatrix4(matrix))).toBe(
+          true,
+        );
+        const box = new OBB(
+          local.getCenter(new Vector3()).applyMatrix4(matrix),
+          local.getSize(new Vector3()).multiplyScalar(0.5),
+          new Matrix3().setFromMatrix4(matrix),
+        );
+        expect(boxes.some((other) => other.intersectsOBB(box))).toBe(false);
+        boxes.push(box);
+      }
+    }
+    expect(boxes).toHaveLength(400);
   } finally {
     model.dispose();
   }

@@ -133,6 +133,86 @@ test("400 parts move independently and share geometry across colours and finishe
   model.dispose();
 });
 
+async function previewServer() {
+  const { dev } = await import("astro");
+  return dev({
+    server: { port: 0, host: "127.0.0.1" },
+    devToolbar: { enabled: false },
+    logLevel: "error",
+  });
+}
+
+test("the animation can be scrubbed, replayed, paused and reset", async ({
+  page,
+}) => {
+  const server = await previewServer();
+  try {
+    await page.goto(`http://127.0.0.1:${String(server.address.port)}/dev/lego`);
+    const slider = page.getByRole("slider", { name: "再生位置" });
+    const title = page.getByRole("heading", { level: 2 });
+    // With reduced motion the viewer waits for an explicit start.
+    await expect(
+      page.getByRole("button", { name: "再生", exact: true }),
+    ).toBeVisible();
+    await expect(slider).toHaveValue("0");
+    await slider.fill("8");
+    await expect(title).toHaveText("飛行機");
+    await slider.fill("13.6");
+    await expect(title).toHaveText("組み替え");
+    await slider.press("End");
+    await expect(title).toHaveText("ロボット");
+    await page.getByRole("button", { name: "もう一度" }).click();
+    await expect(title).toHaveText("開封");
+    await page.getByRole("button", { name: "一時停止" }).click();
+    await page.getByRole("button", { name: "最初に戻す" }).click();
+    await expect(slider).toHaveValue("0");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.getByRole("button", { name: "アニメ" }).click();
+    await expect(slider).not.toHaveValue("0");
+    await page.getByRole("button", { name: "箱", exact: true }).click();
+    await expect(slider).toBeHidden();
+    await expect(title).toHaveText("パッケージ");
+  } finally {
+    await server.stop();
+  }
+});
+
+test("the package opens, scrubs and closes around the same inventory", async ({
+  page,
+}) => {
+  const server = await previewServer();
+  try {
+    await page.goto(
+      `http://127.0.0.1:${String(server.address.port)}/dev/lego#box`,
+    );
+    const slider = page.getByRole("slider", { name: "箱の開き具合" });
+    await expect(slider).toHaveValue("0");
+    await expect(page.locator("[data-title]")).toHaveText("パッケージ");
+    const view = page.locator("[data-view]");
+    const closed = await view.screenshot();
+    await page.getByRole("button", { name: "箱を開く" }).click();
+    await expect(slider).toHaveValue("100");
+    const opened = await view.screenshot();
+    expect(opened.equals(closed)).toBe(false);
+    await slider.press("PageDown");
+    await expect(slider).toHaveValue("90");
+    expect((await view.screenshot()).equals(opened)).toBe(false);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.getByRole("button", { name: "箱を閉じる" }).click();
+    await expect(slider).toHaveValue("0");
+    await expect(page.getByRole("button", { name: "箱を開く" })).toBeVisible();
+    await page.getByRole("button", { name: "飛行機" }).click();
+    await expect(page.locator("[data-title]")).toHaveText("飛行機");
+    await expect(slider).toBeHidden();
+    await page.getByRole("button", { name: "箱", exact: true }).click();
+    await expect(page).toHaveURL(/#box$/);
+    await expect(slider).toHaveValue("0");
+    expect((await view.screenshot()).equals(closed)).toBe(true);
+  } finally {
+    await server.stop();
+  }
+});
+
 // This route only exists during development. Keep the production preview
 // running for the other specs and check that the catalogue is absent there.
 test("inspect a part, play the 400-piece preview and switch builds", async ({
@@ -140,14 +220,11 @@ test("inspect a part, play the 400-piece preview and switch builds", async ({
   request,
 }) => {
   expect((await request.get("/dev/lego")).status()).toBe(404);
-  const { dev } = await import("astro");
-  const server = await dev({
-    server: { port: 0, host: "127.0.0.1" },
-    devToolbar: { enabled: false },
-    logLevel: "error",
-  });
+  const server = await previewServer();
   try {
-    await page.goto(`http://127.0.0.1:${String(server.address.port)}/dev/lego`);
+    await page.goto(
+      `http://127.0.0.1:${String(server.address.port)}/dev/lego#one`,
+    );
     const view = page.locator("[data-view]");
     const title = page.getByRole("heading", { level: 2 });
     await expect(title).toHaveText("ブロック 2 × 4");

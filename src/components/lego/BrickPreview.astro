@@ -47,13 +47,19 @@ const names = new Map(
           Brick Lab
         </h1>
         <div class="switch" role="group" aria-label="表示モード">
+          <button type="button" data-mode="story" aria-pressed="true">
+            アニメ
+          </button>
+          <button type="button" data-mode="box" aria-pressed="false">
+            箱
+          </button>
           <button type="button" data-mode="plane" aria-pressed="false">
             飛行機
           </button>
           <button type="button" data-mode="robot" aria-pressed="false">
             ロボット
           </button>
-          <button type="button" data-mode="one" aria-pressed="true">
+          <button type="button" data-mode="one" aria-pressed="false">
             単体
           </button>
           <button type="button" data-mode="set" aria-pressed="false">
@@ -66,7 +72,7 @@ const names = new Map(
           <div class="caption">
             <small data-number></small>
             <h2 aria-live="polite" data-title>
-              ブロック
+              開封
             </h2>
           </div>
           <button
@@ -107,7 +113,13 @@ const names = new Map(
                 </button>
               ))}
             </div>
-            <div class="switch" role="group" aria-label="向き" data-sides>
+            <div
+              class="switch"
+              role="group"
+              aria-label="向き"
+              data-sides
+              hidden
+            >
               <button type="button" data-side="top" aria-pressed="true">
                 表面
               </button>
@@ -115,12 +127,35 @@ const names = new Map(
                 裏面
               </button>
             </div>
+            <div data-player hidden>
+              <button type="button">再生</button>
+              <input
+                type="range"
+                min="0"
+                step="0.01"
+                value="0"
+                aria-label="再生位置"
+              />
+              <span></span>
+            </div>
+            <div class="fold" hidden>
+              <button type="button" data-fold>
+                箱を開く
+              </button>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="0"
+                aria-label="箱の開き具合"
+              />
+            </div>
             <button type="button" data-motion hidden>
               動かす
             </button>
             <p class="hint">ドラッグで回転</p>
           </div>
-          <div class="palette" role="group" aria-label="色">
+          <div class="palette" hidden role="group" aria-label="色">
             {Object.entries(colors).map(([color, hex]) => (
               <button
                 type="button"
@@ -137,7 +172,7 @@ const names = new Map(
             3D表示を利用できません。WebGLの設定を確認してください。
           </p>
         </section>
-        <section class="catalog" aria-label="パーツ一覧">
+        <section class="catalog" hidden aria-label="パーツ一覧">
           {samples.map((sample) => (
             <button
               type="button"
@@ -383,17 +418,87 @@ const names = new Map(
   .workspace:has([data-motion]:not([hidden])) {
     grid-template-columns: 1fr;
   }
+  .workspace:has([data-player]:not([hidden])),
   .workspace:has([data-angles]:not([hidden])) {
     grid-template-columns: 1fr;
     min-height: 0;
   }
+  .stage:has([data-player]:not([hidden])),
   .stage:has([data-angles]:not([hidden])) {
     height: max(520px, 100dvh - 10vh - 72px);
   }
+  .stage:has([data-player]:not([hidden])) canvas,
   .stage:has([data-angles]:not([hidden])) canvas {
     inset: 5% 0 auto;
     height: 82%;
     filter: drop-shadow(0 12px 9px #27457921);
+  }
+  .stage:has([data-player]:not([hidden])) canvas {
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  [data-player] {
+    width: min(100%, 570px);
+    background: #ffffffd9;
+    border-radius: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 5px 18px 5px 5px;
+    box-shadow: 0 3px 12px #31578614;
+  }
+  [data-player]:not([hidden]) ~ .hint {
+    display: none;
+  }
+  [data-player] input {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+    accent-color: #174fba;
+    touch-action: pan-y;
+  }
+  [data-player] span {
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #36547d;
+    white-space: nowrap;
+  }
+  .fold {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  [data-player] button,
+  .fold button {
+    padding: 0 20px;
+    height: 40px;
+    border-radius: 24px;
+    background: #174fba;
+    color: #fff;
+    min-width: 116px;
+  }
+  .fold input {
+    accent-color: #174fba;
+    width: 128px;
+    margin: 0;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  @media (width < 940px) {
+    .controls:has(.fold:not([hidden])) .hint {
+      display: none;
+    }
+  }
+  @media (width < 800px) {
+    .stage:has(.fold:not([hidden])) .controls {
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stage:has(.fold:not([hidden])) canvas {
+      height: 71%;
+      inset: 8% 0 auto;
+    }
   }
   [data-motion]:not([hidden]) {
     min-width: 120px;
@@ -426,13 +531,26 @@ const names = new Map(
       flex-wrap: wrap;
       gap: 12px;
     }
+    [data-player] {
+      gap: 6px;
+      padding-right: 12px;
+    }
+    [data-player] button {
+      min-width: 76px;
+      font-size: 13px;
+      padding: 0 8px;
+    }
+    [data-player] span {
+      font-size: 12px;
+    }
     header .switch {
       width: 100%;
     }
     header .switch button {
       flex: 1;
       white-space: nowrap;
-      padding-inline: 4px;
+      padding-inline: 1px;
+      font-size: 13px;
     }
     .controls [data-angles] {
       width: 100%;
@@ -443,10 +561,12 @@ const names = new Map(
       white-space: nowrap;
       font-size: 13px;
     }
+    .stage:has([data-player]:not([hidden])),
     .stage:has([data-angles]:not([hidden])) {
       height: max(420px, 100dvh - 162px);
       padding: 16px;
     }
+    .stage:has([data-player]:not([hidden])) canvas,
     .stage:has([data-angles]:not([hidden])) canvas {
       inset: 12% 0 auto;
       height: 73%;
@@ -454,6 +574,10 @@ const names = new Map(
     .stage:has([data-angles]:not([hidden])) .controls {
       flex-direction: column;
       gap: 6px;
+    }
+    .stage:has(.fold:not([hidden])) canvas {
+      height: 62%;
+      inset: 15% 0 auto;
     }
     .stage:has([data-angles]:not([hidden])) .hint {
       display: none;
@@ -502,6 +626,15 @@ const names = new Map(
     }
   }
   @media (width < 380px) {
+    header .switch button {
+      font-size: 12px;
+    }
+    .controls [data-angles] button {
+      font-size: 12px;
+    }
+    .fold input {
+      width: 108px;
+    }
     .catalog b {
       display: block;
     }

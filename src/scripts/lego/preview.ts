@@ -6,7 +6,11 @@ import {
   type Brick,
 } from "../../data/lego.ts";
 import type { Build } from "../../data/lego/kit.ts";
+import { createAssembly } from "./assembly.ts";
+import { createPlayer } from "./player.ts";
 import { inventory, placeBuild } from "./build.ts";
+import { createCarton, pack } from "./carton.ts";
+import { cartonPrint } from "./print.ts";
 import { createBricks } from "./model.ts";
 import { samples } from "./samples.ts";
 
@@ -153,12 +157,51 @@ function isColor(value: string | undefined): value is keyof typeof colors {
   return value !== undefined && Object.hasOwn(colors, value);
 }
 
-type Mode = Build | "one" | "set";
+function printBox(
+  view: ReturnType<typeof studio>,
+  canvas: HTMLCanvasElement,
+  parts: ReturnType<typeof createBricks>,
+) {
+  const frame = placeBuild(parts, "plane");
+  function capture(pitch: number, yaw: number, width: number) {
+    parts.group.rotation.set(pitch, yaw, 0);
+    const size = frame();
+    const height = Math.ceil((width * size.y) / size.x);
+    view.draw(width, height, size.y * 1.012, true);
+    const photo = document.createElement("canvas");
+    photo.width = width;
+    photo.height = height;
+    const context = photo.getContext("2d");
+    if (!context) throw new Error("Cannot render the cover model");
+    context.drawImage(canvas, 0, 0);
+    return photo;
+  }
+  return createCarton(
+    cartonPrint(
+      capture(0.56, -0.8, 1536),
+      capture(Math.PI / 2, 0, 1024),
+      parts.pieces.length,
+    ),
+  );
+}
+
+type Mode = Build | "one" | "set" | "box" | "story";
 
 function readMode(value: string | undefined): Mode {
-  return value === "plane" || value === "robot" || value === "set"
+  return value === "story" ||
+    value === "box" ||
+    value === "plane" ||
+    value === "robot" ||
+    value === "set"
     ? value
     : "one";
+}
+
+function openingSlider() {
+  const input = required(".fold input");
+  if (!(input instanceof HTMLInputElement))
+    throw new Error("Missing opening slider");
+  return input;
 }
 
 function mount(canvas: HTMLCanvasElement) {
@@ -174,6 +217,12 @@ function mount(canvas: HTMLCanvasElement) {
   const title = required("[data-title]");
   const number = required("[data-number]");
   const play = required("[data-motion]");
+  const fold = required("[data-fold]");
+  const slider = openingSlider();
+  const events = new AbortController();
+  const controls = required("[data-player]");
+  const player = createPlayer(controls, title, draw, events.signal);
+  let assembly: ReturnType<typeof createAssembly> | undefined;
   const first = samples[0];
   if (!first) throw new Error("Missing sample");
   let brick: Brick = first;
@@ -181,6 +230,9 @@ function mount(canvas: HTMLCanvasElement) {
   let mode: Mode = "one";
   let frameBuild: ReturnType<typeof placeBuild> | undefined;
   let parts = createBricks([brick], "close");
+  let subject = parts.group;
+  let carton: ReturnType<typeof createCarton> | undefined;
+  let progress = 0;
   let frame = 0;
   let elapsed = 0;
   const bounds = new Box3();
@@ -188,7 +240,8 @@ function mount(canvas: HTMLCanvasElement) {
 
   function draw() {
     const set = mode === "set";
-    const ratio = set ? Math.min(1.5, window.devicePixelRatio) : 2;
+    const ratio =
+      set || player.playing ? Math.min(1.5, window.devicePixelRatio) : 2;
     const width = Math.round(canvas.clientWidth * ratio);
     const height = Math.round(canvas.clientHeight * ratio);
     if (!width || !height) return;
@@ -245,7 +298,12 @@ function mount(canvas: HTMLCanvasElement) {
   }
 
   function angle(index: number) {
-    const home = mode === "plane" ? [0.53, -0.82] : [0.21, -0.37];
+    const home =
+      mode === "box"
+        ? [1.01, -0.275]
+        : mode === "plane"
+          ? [0.53, -0.82]
+          : [0.21, -0.37];
     const [pitch = 0, yaw = 0] =
       [
         home,
@@ -255,15 +313,40 @@ function mount(canvas: HTMLCanvasElement) {
         [0, Math.PI],
         [-Math.PI / 2, 0],
       ][index] ?? home;
-    parts.group.rotation.set(pitch, yaw, 0);
+    subject.rotation.set(pitch, yaw, 0);
     angles.forEach((button, i) => {
       button.ariaPressed = String(i === index);
     });
     draw();
   }
 
-  function select(next: Mode, keepRotation = false) {
+  function openBox(value: number) {
+    progress = value;
+    if (carton && mode === "box") {
+      carton.fold(progress);
+      parts.group.visible = progress > 0;
+      slider.value = String(Math.round(progress * 100));
+      fold.textContent = progress < 0.5 ? "箱を開く" : "箱を閉じる";
+    }
+  }
+
+  function leaveMode() {
     pause();
+    player.pause();
+    if (assembly) {
+      assembly.dispose();
+      assembly = undefined;
+      view.scene.add(parts.group);
+    }
+    if (mode === "box") {
+      carton?.group.removeFromParent();
+      view.scene.add(parts.group);
+      parts.group.visible = true;
+    }
+  }
+
+  function select(next: Mode, keepRotation = false) {
+    leaveMode();
     const rotation = keepRotation ? parts.group.rotation : undefined;
     const single = next === "one";
     if (single || mode === "one") {
@@ -276,12 +359,33 @@ function mount(canvas: HTMLCanvasElement) {
     mode = next;
     parts.group.position.set(0, 0, 0);
     parts.group.scale.setScalar(1);
-    frameBuild =
-      mode === "plane" || mode === "robot"
-        ? placeBuild(parts, mode)
-        : undefined;
+    subject = parts.group;
+    if (mode === "story") {
+      carton ??= printBox(view, canvas, parts);
+      const story = createAssembly(parts, carton);
+      assembly = story;
+      subject = story.group;
+      view.scene.add(subject);
+      frameBuild = () => story.seek(player.time);
+    } else if (mode === "box") {
+      carton ??= printBox(view, canvas, parts);
+      pack(parts);
+      carton.body.add(parts.group);
+      subject = carton.group;
+      view.scene.add(subject);
+      subject.scale.setScalar(0.069);
+      frameBuild = carton.frame;
+      openBox(0);
+    } else
+      frameBuild =
+        mode === "plane" || mode === "robot"
+          ? placeBuild(parts, mode)
+          : undefined;
     display();
-    if (rotation) {
+    if (mode === "story") {
+      player.start();
+      draw();
+    } else if (rotation) {
       parts.group.rotation.copy(rotation);
       draw();
     } else if (frameBuild) angle(0);
@@ -292,11 +396,26 @@ function mount(canvas: HTMLCanvasElement) {
     catalog.hidden = mode !== "one";
     palette.hidden = mode !== "one";
     play.hidden = mode !== "set";
-    required("[data-angles]").hidden = !frameBuild;
+    required(".fold").hidden = mode !== "box";
+    controls.hidden = mode !== "story";
+    canvas.setAttribute(
+      "aria-label",
+      mode === "story" ? "再生・一時停止" : "ドラッグまたは矢印キーで回転",
+    );
+    const reset = required("[data-reset]");
+    reset.title = mode === "story" ? "最初に戻す" : "向きをリセット";
+    reset.setAttribute("aria-label", reset.title);
+    required("[data-angles]").hidden = !frameBuild || mode === "story";
     required("[data-sides]").hidden = Boolean(frameBuild);
     if (frameBuild) {
       number.textContent = String(inventory.length) + " PIECES";
-      title.textContent = mode === "plane" ? "飛行機" : "ロボット";
+      if (mode !== "story")
+        title.textContent =
+          mode === "box"
+            ? "パッケージ"
+            : mode === "plane"
+              ? "飛行機"
+              : "ロボット";
     } else if (mode === "set") {
       elapsed = 0;
       pose(0);
@@ -340,7 +459,8 @@ function mount(canvas: HTMLCanvasElement) {
       orient(side.dataset.side === "bottom");
     });
   required("[data-reset]").addEventListener("click", () => {
-    if (frameBuild) angle(0);
+    if (mode === "story") player.seek(0);
+    else if (frameBuild) angle(0);
     else orient();
   });
   buttons.forEach((button, i) => {
@@ -362,6 +482,27 @@ function mount(canvas: HTMLCanvasElement) {
       select("one", true);
     });
 
+  slider.addEventListener("input", () => {
+    pause();
+    openBox(slider.valueAsNumber / 100);
+    draw();
+  });
+  fold.addEventListener("click", () => {
+    pause();
+    const from = progress,
+      to = from < 0.5 ? 1 : 0;
+    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? 0
+      : 1600 * Math.abs(to - from);
+    const start = performance.now();
+    function tick(now: number) {
+      const t = duration ? Math.min(1, (now - start) / duration) : 1;
+      openBox(from + (to - from) * t);
+      draw();
+      frame = t < 1 ? requestAnimationFrame(tick) : 0;
+    }
+    tick(start);
+  });
   play.addEventListener("click", () => {
     if (frame) {
       pause();
@@ -379,25 +520,31 @@ function mount(canvas: HTMLCanvasElement) {
     frame = requestAnimationFrame(tick);
   });
 
+  canvas.addEventListener("click", () => {
+    if (mode === "story") player.toggle();
+  });
+  canvas.addEventListener("keydown", (event) => {
+    if (mode === "story" && (event.key === " " || event.key === "Enter")) {
+      event.preventDefault();
+      if (!event.repeat) player.toggle();
+    }
+  });
   bindRotation(canvas, (x, y) => {
-    parts.group.rotation.y += x;
-    parts.group.rotation.x += y;
+    if (mode === "story") return;
+    subject.rotation.y += x;
+    subject.rotation.x += y;
     for (const side of frameBuild ? angles : sides) side.ariaPressed = "false";
     draw();
   });
   view.scene.add(parts.group);
-  const currentMode = () =>
-    readMode(
-      location.hash.slice(1) ||
-        (location.protocol === "file:" ? "plane" : "one"),
-    );
+  const currentMode = () => readMode(location.hash.slice(1) || "story");
   const initial = currentMode();
   if (initial !== "one") select(initial);
   else {
     display();
     orient();
   }
-  const events = new AbortController();
+
   window.addEventListener(
     "hashchange",
     () => {
@@ -411,11 +558,12 @@ function mount(canvas: HTMLCanvasElement) {
   window.addEventListener(
     "pagehide",
     (event) => {
-      pause();
       if (event.persisted) return;
+      leaveMode();
       events.abort();
       observer.disconnect();
       parts.dispose();
+      carton?.dispose();
       view.dispose();
     },
     { signal: events.signal },
