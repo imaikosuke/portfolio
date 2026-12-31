@@ -242,7 +242,7 @@ test("dragging empty space orbits, dragging a tile turns a slice, and resizing p
   expect(await image()).toEqual(rotated);
   await page.keyboard.press("r");
   await page.setViewportSize(phone);
-  await expect(page.locator("#about-panel canvas")).toBeVisible();
+  await expect(page.locator("#about-panel #rubiks-cube canvas")).toBeVisible();
   await expect(solve).toBeEnabled();
   await solve.click();
   await expect(solve).toBeDisabled();

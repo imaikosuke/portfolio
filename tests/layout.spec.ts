@@ -80,7 +80,7 @@ test("phone spacing and navigation switch at their own boundaries", async ({
       "left",
       width === 760 ? "16px" : "20px",
     );
-    await expect(page.locator(".bubble")).toHaveCount(5);
+    await expect(page.locator(".bubble")).toHaveCount(6);
     await expect(page.locator('[data-message="greeting"] .bubble')).toHaveCSS(
       "padding-inline-start",
       width === 760 ? "14px" : "18px",

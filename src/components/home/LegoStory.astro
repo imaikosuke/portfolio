@@ -1,0 +1,100 @@
+---
+import { aboutBadges } from "../../data/about-badges";
+---
+
+<div
+  id="lego-story"
+  role="group"
+  aria-label={aboutBadges.lego}
+  aria-busy="true"
+  inert
+>
+  <canvas
+    tabindex="0"
+    role="button"
+    aria-label="レゴのアニメーションを再生"
+    aria-describedby="lego-instructions"
+  ></canvas>
+  <p class="sr-only" id="lego-instructions">
+    箱から出た400個のブロックが飛行機になり、ロボットに組み替わります。クリックまたはEnter・スペースキーで再生と一時停止、ドラッグまたは矢印キーで回転、Homeキーで向きを戻せます。
+  </p>
+  <p class="sr-only" aria-live="polite" data-chapter>
+    開封
+  </p>
+  <p role="alert" hidden>
+    3D表示を利用できません。飛行機とロボットは同じ400個のブロックで組み立てています。
+  </p>
+</div>
+
+<style>
+  #lego-story {
+    position: relative;
+    width: min(100% - 40px, 700px);
+    margin-inline: auto;
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 400;
+    user-select: none;
+  }
+
+  :global([data-badge-preview][data-active]) #lego-story {
+    pointer-events: auto;
+  }
+
+  [aria-busy="true"]::before {
+    content: "読み込み中…";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--foot-link);
+  }
+
+  [aria-busy="true"] canvas {
+    visibility: hidden;
+  }
+
+  #lego-story:has([role="alert"]:not([hidden])) canvas {
+    display: none;
+  }
+
+  [role="alert"] {
+    text-align: center;
+  }
+
+  canvas {
+    width: 100%;
+    height: clamp(128px, 100cqh - 24px, 460px);
+    cursor: grab;
+    filter: drop-shadow(0 10px 8px #233a641f);
+    touch-action: none;
+  }
+
+  canvas:active {
+    cursor: grabbing;
+  }
+
+  @media (width >= 1024px) {
+    /* Keep the model above the character and its speech bubble. */
+    :global(.page-home) #lego-story {
+      --clearance: clamp(0px, min(22dvh, 100cqh - 152px), 186px);
+      margin-bottom: var(--clearance);
+    }
+
+    :global(.page-home) canvas {
+      height: clamp(128px, 100cqh - var(--clearance) - 24px, 460px);
+    }
+  }
+
+  @media (width < 1024px) {
+    #lego-story {
+      width: min(100%, 580px);
+      margin-block: 8px 24px;
+      scroll-margin-top: min(9svh, 64px);
+    }
+
+    canvas {
+      height: min(80cqi, 400px, 54svh);
+    }
+  }
+</style>

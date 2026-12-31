@@ -138,6 +138,27 @@ test.describe("touch", () => {
     expect(await cube.locator("canvas").screenshot()).toEqual(before);
   });
 
+  test("a swipe around the bricks rotates without toggling playback or scrolling", async ({
+    page,
+  }) => {
+    await openPage(page, "/#about");
+    await page.locator('[data-badge="lego"]').tap();
+    const story = page.locator("#lego-story");
+    await expect(story).not.toHaveAttribute("inert");
+    const canvas = story.locator("canvas");
+    await expect(canvas).toHaveAttribute("data-printed", "true");
+    const bounds = await canvas.boundingBox();
+    if (!bounds) throw new Error("Missing story");
+    const before = await canvas.screenshot();
+    const scroll = await page.evaluate(() => window.scrollY);
+    await swipe(page, bounds.x + 10, bounds.y + 16, 65);
+    await expect(canvas).toHaveAccessibleName(/を再生$/);
+    expect((await canvas.screenshot()).equals(before)).toBe(false);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+    await canvas.tap();
+    await expect(canvas).toHaveAccessibleName(/一時停止$/);
+  });
+
   test("About badges expand above their paragraphs and scroll with the text", async ({
     page,
   }) => {
