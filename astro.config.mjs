@@ -3,21 +3,7 @@ import { workPreviews } from "./src/data/work-previews.ts";
 
 export default defineConfig({
   site: "https://imaikosuke.dev",
-  integrations: [
-    workPreviews,
-    {
-      name: "brick-preview",
-      hooks: {
-        "astro:config:setup": ({ command, injectRoute }) => {
-          if (command === "dev")
-            injectRoute({
-              pattern: "/dev/lego",
-              entrypoint: "./src/components/lego/BrickPreview.astro",
-            });
-        },
-      },
-    },
-  ],
+  integrations: [workPreviews],
   vite: {
     build: {
       // Inline small route styles while keeping scripts external for script-src 'self'.

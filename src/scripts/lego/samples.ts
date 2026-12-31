@@ -1,7 +1,6 @@
 import type { Brick } from "../../data/lego.ts";
 
-// Samples for inspecting the moulds. The builds can use any combination of
-// these dimensions and colours, independently of the catalogue.
+// Representative moulds used to check brick geometry at both detail levels.
 export const samples: Brick[] = [
   { kind: "brick", width: 2, length: 4, color: "red" },
   { kind: "brick", width: 2, length: 2, color: "blue" },

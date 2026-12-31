@@ -14,20 +14,6 @@ export const colors = {
   clear: "#52caf5",
 };
 
-export const shapes = {
-  brick: "ブロック",
-  plate: "プレート",
-  tile: "タイル",
-  slope: "スロープ",
-  round: "丸ブロック",
-  button: "丸プレート",
-  mount: "側面突起付きブロック",
-  lens: "丸タイル",
-  hub: "ドーム",
-  bezel: "ライトベース",
-  light: "レンズ",
-};
-
 export type BrickShape =
   | {
       kind: "brick" | "plate" | "tile" | "slope";
