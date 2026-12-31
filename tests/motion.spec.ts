@@ -308,11 +308,14 @@ test.describe("mobile focus", () => {
         const timing = (selector: string, property: string) => {
           const animation = document
             .querySelector(selector)
-            ?.getAnimations()
+            ?.getAnimations({ subtree: selector === ".card" })
             .find(
               (item) =>
                 item instanceof CSSTransition &&
-                item.transitionProperty === property,
+                item.transitionProperty === property &&
+                (selector !== ".card" ||
+                  (item.effect instanceof KeyframeEffect &&
+                    item.effect.pseudoElement === "::before")),
             );
           if (!animation?.effect)
             throw new Error("Missing " + property + " transition");
@@ -320,6 +323,9 @@ test.describe("mobile focus", () => {
           return { delay, endTime };
         };
         return {
+          header: timing(".actions", "max-width"),
+          background: timing(".card", "opacity"),
+          profile: timing("#about-panel", "opacity"),
           character: timing(".greeting", "translate"),
           bubble: timing(".bubble-wrap", "opacity"),
         };
@@ -327,6 +333,8 @@ test.describe("mobile focus", () => {
     await page.getByRole("button", { name: /About/ }).tap();
     await expect(page).toHaveURL("/#about");
     const exit = await timings();
+    expect(exit.background.delay).toBe(160);
+    expect(exit.profile.delay).toBe(400);
     expect(exit.character.delay).toBe(exit.bubble.endTime);
     await expect(menu).toHaveAttribute("aria-expanded", "false");
     await expect(panel).toHaveCSS("translate", "none");
@@ -360,6 +368,13 @@ test.describe("mobile focus", () => {
     await expect(page.locator("footer")).toBeVisible();
     await expect(page.locator("health-score")).toBeVisible();
     await expect(page.locator(".bubble-wrap")).toHaveCSS("opacity", "1");
+
+    await menu.tap();
+    await page.getByRole("button", { name: /About/ }).tap();
+    await expect(page).toHaveURL("/#about");
+    expect(await timings()).toEqual(exit);
+    await expect(panel).toHaveCSS("opacity", "1");
+    await expect(nav).toHaveCSS("width", "334px");
   });
 
   test("the About header follows scroll direction and stays available to the menu", async ({

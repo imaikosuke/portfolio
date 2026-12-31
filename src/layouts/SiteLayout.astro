@@ -80,6 +80,10 @@ const canonical = new URL(
   }
 
   @media (width < 1024px) {
+    .card {
+      --about-delay: 160ms;
+    }
+
     /* Let the browser scroll the document while the profile fills the screen. */
     body:has(#about-panel:not([inert])) {
       height: auto;
@@ -118,8 +122,13 @@ const canonical = new URL(
       background: white;
     }
 
-    .card:has(#about-panel:not([inert]))::before {
+    .card:has(
+        .scroller:not(.is-opening-about) #about-panel:not([inert])
+      )::before {
       opacity: 1;
+      @media (prefers-reduced-motion: no-preference) {
+        transition-delay: var(--about-delay);
+      }
     }
 
     .bg-fluid,

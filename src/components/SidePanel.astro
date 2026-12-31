@@ -140,8 +140,11 @@ const { label } = Astro.props;
 
     #about-panel:not([inert]) {
       position: relative;
+    }
+
+    :global(.scroller:not(.is-opening-about)) #about-panel:not([inert]) {
       opacity: 1;
-      transition-delay: 240ms, 0s;
+      transition-delay: calc(240ms + var(--about-delay)), 0s;
     }
 
     #about-panel .panel-content {
@@ -239,7 +242,7 @@ const { label } = Astro.props;
 
   @media (prefers-reduced-motion: reduce) {
     aside,
-    #about-panel:not([inert]),
+    :global(.scroller:not(.is-opening-about)) #about-panel:not([inert]),
     #about-panel {
       transition-delay: 0s;
     }

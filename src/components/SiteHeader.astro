@@ -232,8 +232,12 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
     .topbar:has([aria-controls="about-panel"][aria-expanded="true"]) {
       position: fixed;
       width: 100%;
-      gap: 0;
       padding: calc(var(--pad) + var(--inset));
+    }
+
+    :global(.scroller:not(.is-opening-about))
+      .topbar:has([aria-controls="about-panel"][aria-expanded="true"]) {
+      gap: 0;
     }
 
     .topbar:has([aria-controls="about-panel"][aria-expanded="true"]) .nav {
@@ -241,7 +245,9 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
       box-shadow: 0 4px 20px rgb(16 54 99 / 10%);
     }
 
-    .topbar:has([aria-controls="about-panel"][aria-expanded="true"]) .actions {
+    :global(.scroller:not(.is-opening-about))
+      .topbar:has([aria-controls="about-panel"][aria-expanded="true"])
+      .actions {
       max-width: 0;
       overflow: clip;
       opacity: 0;

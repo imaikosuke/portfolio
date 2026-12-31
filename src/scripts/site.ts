@@ -190,6 +190,22 @@ function mountNav() {
     { panel: HTMLElement; toggle: HTMLButtonElement; content: HTMLElement }
   >();
   let resetBadges: (() => void) | undefined;
+  const setPanelOpen = (
+    panel: HTMLElement,
+    toggle: HTMLButtonElement,
+    open: boolean,
+  ) => {
+    // Commit the mobile layout change before starting the fades and header
+    // resize. Switching the scroller from flex to block can rebuild its boxes.
+    const openingAbout = open && panel.id === "about-panel" && !desktop.matches;
+    if (openingAbout) scroller.classList.add("is-opening-about");
+    panel.inert = !open;
+    toggle.ariaExpanded = String(open);
+    if (openingAbout) {
+      bar.getBoundingClientRect();
+      scroller.classList.remove("is-opening-about");
+    }
+  };
   const syncPanel = (focus: boolean) => {
     if (desktop.matches && location.hash === "#about+work") {
       // Keep the foreground sheet when a stacked view moves to desktop.
@@ -200,8 +216,7 @@ function mountNav() {
     for (const [name, { panel, toggle, content }] of panels) {
       const open = names.includes(name);
       if (panel.inert === !open) continue;
-      toggle.ariaExpanded = String(open);
-      panel.inert = !open;
+      setPanelOpen(panel, toggle, open);
       bar.classList.remove("is-hidden");
       if (focus && (open || !target)) target = isCompact() ? burger : toggle;
       if (!open) {
