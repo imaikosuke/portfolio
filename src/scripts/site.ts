@@ -1,3 +1,4 @@
+import { preloadModel } from "./model-preload";
 import { navigate } from "astro:transitions/client";
 import { observeDesktop } from "../utils/viewport";
 import { mountBackground } from "./background";
@@ -26,19 +27,50 @@ function bindAboutBadges(panel: HTMLElement, signal: AbortSignal) {
       host?.querySelector(`[data-badge-slot="${key}"]`)?.append(root);
   }, signal);
 
-  let session: AbortController | undefined;
-  signal.addEventListener("abort", () => session?.abort());
-
-  async function mount(key: string, root: HTMLElement, active: AbortSignal) {
+  async function prepare(key: string, root: HTMLElement, active: AbortSignal) {
     if (key === "cube") {
-      const { mountCube } = await import("./cube");
-      if (!active.aborted) await mountCube(root, active);
+      const { prepareCube } = await import("./cube");
+      if (!active.aborted) return prepareCube(root, active);
     } else if (key === "lego") {
-      const { mountLego } = await import("./lego/story");
-      if (!active.aborted) await mountLego(root, active);
+      const { prepareLego } = await import("./lego/story");
+      if (!active.aborted) return prepareLego(root, active);
     }
+    return undefined;
   }
 
+  function createSession(key: string, root: HTMLElement) {
+    const controller = new AbortController();
+    const ready = prepare(key, root, controller.signal).catch(
+      (error: unknown) => {
+        controller.abort();
+        throw error;
+      },
+    );
+    return { controller, ready };
+  }
+
+  const sessions = new Map<string, ReturnType<typeof createSession>>();
+  function getSession(key: string, root: HTMLElement) {
+    const existing = sessions.get(key);
+    if (existing && !existing.controller.signal.aborted) return existing;
+    const next = createSession(key, root);
+    sessions.set(key, next);
+    next.controller.signal.addEventListener("abort", () => {
+      sessions.delete(key);
+    });
+    return next;
+  }
+  signal.addEventListener("abort", () => {
+    for (const session of sessions.values()) session.controller.abort();
+  });
+  for (const [key, root] of badges) {
+    preloadModel(
+      signal,
+      key === "cube" ? 2200 : 3000,
+      () => getSession(key, root).ready,
+    );
+  }
+  let session: AbortController | undefined;
   const select = (key?: string) => {
     session?.abort();
     session = undefined;
@@ -55,22 +87,43 @@ function bindAboutBadges(panel: HTMLElement, signal: AbortSignal) {
     if (!key) return;
     const root = badges.get(key);
     if (!root) return;
-    session = new AbortController();
-    const active = session.signal;
+    const { controller, ready } = getSession(key, root);
+    session = controller;
     const errorMessage = root.querySelector<HTMLElement>('[role="alert"]');
     if (errorMessage) errorMessage.hidden = true;
+    root.removeAttribute("data-loading");
     root.ariaBusy = "true";
-    mount(key, root, active).catch((error: unknown) => {
-      if (active.aborted) return;
-      session?.abort();
-      root.ariaBusy = "false";
-      root.inert = false;
-      if (errorMessage) errorMessage.hidden = false;
-      console.warn("Could not render " + key, error);
-    });
+    const loading = window.setTimeout(() => {
+      if (!controller.signal.aborted) root.setAttribute("data-loading", "");
+    }, 500);
+    ready
+      .finally(() => {
+        clearTimeout(loading);
+        if (session === controller) root.removeAttribute("data-loading");
+      })
+      .then(async (start) => {
+        if (!controller.signal.aborted) await start?.();
+      })
+      .catch((error: unknown) => {
+        if (signal.aborted || session !== controller) return;
+        controller.abort();
+        root.ariaBusy = "false";
+        root.inert = false;
+        if (errorMessage) errorMessage.hidden = false;
+        console.warn("Could not render " + key, error);
+      });
   };
 
   for (const button of buttons) {
+    const key = button.dataset.badge;
+    const root = key && badges.get(key);
+    if (key && root) {
+      const warm = () => {
+        getSession(key, root).ready.catch(() => {});
+      };
+      button.addEventListener("pointerenter", warm, { signal });
+      button.addEventListener("focus", warm, { signal });
+    }
     button.addEventListener(
       "click",
       () => {

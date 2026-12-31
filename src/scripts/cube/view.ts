@@ -130,7 +130,7 @@ export function createView(
   }
 
   setIntroView(0);
-  resize();
+  draw();
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   canvas.addEventListener("webglcontextrestored", draw, { signal });
@@ -138,5 +138,5 @@ export function createView(
     observer.disconnect();
     renderer.dispose();
   });
-  return { draw, orbit, pick, setIntroView };
+  return { draw, resize, orbit, pick, setIntroView };
 }

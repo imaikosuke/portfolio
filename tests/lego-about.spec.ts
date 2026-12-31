@@ -169,3 +169,51 @@ test.describe("touch", () => {
     await expect(story).toBeHidden();
   });
 });
+
+test("3D previews prepare shaders before interaction and reuse their renderers", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const prototype: {
+      createProgram: (this: WebGL2RenderingContext) => WebGLProgram;
+    } = WebGL2RenderingContext.prototype;
+    const createProgram = prototype.createProgram;
+    prototype.createProgram = function () {
+      if (this.canvas instanceof HTMLCanvasElement)
+        this.canvas.dataset.prepared = "true";
+      return createProgram.call(this);
+    };
+  });
+  await openPage(page, "/#about");
+  const ring = page.locator("#health-info canvas");
+  const cube = page.locator("#rubiks-cube");
+  const lego = page.locator("#lego-story");
+  await expect(ring).toHaveAttribute("data-prepared", "true");
+  await expect(ring).not.toHaveAttribute("data-rotatable");
+  for (const root of [cube, lego]) {
+    await expect(root.locator("canvas")).toHaveAttribute(
+      "data-prepared",
+      "true",
+    );
+    await expect(root).toHaveAttribute("inert");
+    await expect(root).toBeHidden();
+  }
+  for (const key of ["cube", "lego"]) {
+    const busy = await page
+      .locator(`[data-badge="${key}"]`)
+      .evaluate(async (button) => {
+        if (!(button instanceof HTMLButtonElement))
+          throw new Error("Missing badge");
+        button.click();
+        await new Promise<void>((resolve) => {
+          requestAnimationFrame(() => {
+            resolve();
+          });
+        });
+        return document.getElementById(
+          button.getAttribute("aria-controls") ?? "",
+        )?.ariaBusy;
+      });
+    expect(busy).toBe("false");
+  }
+});

@@ -41,7 +41,7 @@ import { aboutBadges } from "../../data/about-badges";
     pointer-events: auto;
   }
 
-  [aria-busy="true"]::before {
+  [aria-busy="true"][data-loading]::before {
     content: "読み込み中…";
     position: absolute;
     inset: 0;

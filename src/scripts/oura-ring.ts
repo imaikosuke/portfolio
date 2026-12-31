@@ -80,6 +80,7 @@ export function createRing(canvas: HTMLCanvasElement) {
     tick(start);
   }
 
+  draw();
   return {
     play,
     stop,

@@ -1,3 +1,4 @@
+import { preloadModel } from "./model-preload";
 import type { createRing } from "./oura-ring";
 
 class HealthScore extends HTMLElement {
@@ -12,29 +13,31 @@ class HealthScore extends HTMLElement {
     const { signal } = this.events;
     let ring: ReturnType<typeof createRing> | undefined;
     let open = false;
-    let loading = false;
+    let pending: Promise<void> | undefined;
 
-    // Start fetching Three.js as the pointer enters the header controls.
-    const loadRing = () => import("./oura-ring");
+    const prepare = () => {
+      pending ??= import("./oura-ring")
+        .then(({ createRing }) => {
+          if (!signal.aborted) ring = createRing(canvas);
+        })
+        .catch((error: unknown) => {
+          pending = undefined;
+          throw error;
+        });
+      return pending;
+    };
+    preloadModel(signal, 1500, prepare);
     this.parentElement?.addEventListener(
       "pointerenter",
       () => {
-        loadRing().catch(() => {
-          // Opening the panel will retry and handle a failed load.
-        });
+        prepare().catch(() => {});
       },
       { once: true, signal },
     );
 
     const show = async () => {
-      if (loading) return;
-      if (!ring && !canvas.hidden) {
-        loading = true;
-        const { createRing } = await loadRing();
-        loading = false;
-        if (signal.aborted || !open) return;
-        ring = createRing(canvas);
-      }
+      if (!ring && !canvas.hidden) await prepare();
+      if (signal.aborted || !open) return;
       // The first frame is ready before the bubble begins to fade in.
       ring?.play();
       button.ariaExpanded = "true";
@@ -45,7 +48,6 @@ class HealthScore extends HTMLElement {
       open = next;
       if (open) {
         show().catch((error: unknown) => {
-          loading = false;
           if (signal.aborted) return;
           canvas.hidden = true;
           if (open) button.ariaExpanded = "true";
