@@ -189,6 +189,7 @@ test("the package opens, scrubs and closes around the same inventory", async ({
     await expect(slider).toHaveValue("0");
     await expect(page.locator("[data-title]")).toHaveText("パッケージ");
     const view = page.locator("[data-view]");
+    await expect(view).toHaveAttribute("data-printed", "true");
     const closed = await view.screenshot();
     await page.getByRole("button", { name: "箱を開く" }).click();
     await expect(slider).toHaveValue("100");

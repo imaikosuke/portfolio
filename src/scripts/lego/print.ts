@@ -13,33 +13,45 @@ function print(width: number, height: number, paint: (pen: Pen) => void) {
   sheet.height = height;
   const pen = sheet.getContext("2d");
   if (!pen) throw new Error("Cannot print carton");
-  paint(pen);
-  // Use a repeating, deterministic fibre pattern to break up large ink fields.
-  const grain = document.createElement("canvas");
-  grain.width = grain.height = 128;
-  const brush = grain.getContext("2d");
-  if (brush) {
-    const pixels = brush.createImageData(128, 128);
-    let seed = 41;
-    for (let i = 0; i < pixels.data.length; i += 4) {
-      seed = Math.imul(1664525, seed) + 1013904223;
-      const light = seed < 0 ? 255 : 0;
-      pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = light;
-      pixels.data[i + 3] = (seed >>> 24) % 14;
-    }
-    brush.putImageData(pixels, 0, 0);
-    const pattern = pen.createPattern(grain, "repeat");
-    if (pattern) {
-      pen.resetTransform();
-      pen.globalCompositeOperation = "soft-light";
-      pen.fillStyle = pattern;
-      pen.fillRect(0, 0, width, height);
-    }
-  }
   const texture = new CanvasTexture(sheet);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 4;
-  return texture;
+  const reprint = () => {
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.globalAlpha = 1;
+    pen.globalCompositeOperation = "source-over";
+    pen.shadowColor = "transparent";
+    pen.shadowBlur = 0;
+    pen.shadowOffsetX = 0;
+    pen.shadowOffsetY = 0;
+    pen.clearRect(0, 0, width, height);
+    paint(pen);
+    // Use a repeating, deterministic fibre pattern to break up large ink fields.
+    const grain = document.createElement("canvas");
+    grain.width = grain.height = 128;
+    const brush = grain.getContext("2d");
+    if (brush) {
+      const pixels = brush.createImageData(128, 128);
+      let seed = 41;
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        seed = Math.imul(1664525, seed) + 1013904223;
+        const light = seed < 0 ? 255 : 0;
+        pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = light;
+        pixels.data[i + 3] = (seed >>> 24) % 14;
+      }
+      brush.putImageData(pixels, 0, 0);
+      const pattern = pen.createPattern(grain, "repeat");
+      if (pattern) {
+        pen.resetTransform();
+        pen.globalCompositeOperation = "soft-light";
+        pen.fillStyle = pattern;
+        pen.fillRect(0, 0, width, height);
+      }
+    }
+    texture.needsUpdate = true;
+  };
+  reprint();
+  return { texture, reprint };
 }
 
 function path(p: Pen, shape: string, color: string) {
@@ -310,17 +322,30 @@ export function cartonPrint(
   plane: HTMLCanvasElement,
   top: HTMLCanvasElement,
   count: number,
-): CartonPrint {
+) {
+  let coverPhoto = plane;
+  let topPhoto = top;
+  const coverSheet = print(1600, 1000, (p) => {
+    cover(p, coverPhoto, count);
+  });
+  const undersideSheet = print(1600, 1000, (p) => {
+    back(p, topPhoto, count);
+  });
+  const art: CartonPrint = {
+    cover: coverSheet.texture,
+    spine: print(1600, 300, spine).texture,
+    end: print(1000, 380, end).texture,
+    band: print(1600, 380, band).texture,
+    underside: undersideSheet.texture,
+    lining: print(1200, 750, lining).texture,
+  };
   return {
-    cover: print(1600, 1000, (p) => {
-      cover(p, plane, count);
-    }),
-    spine: print(1600, 300, spine),
-    end: print(1000, 380, end),
-    band: print(1600, 380, band),
-    underside: print(1600, 1000, (p) => {
-      back(p, top, count);
-    }),
-    lining: print(1200, 750, lining),
+    art,
+    refresh(nextPlane: HTMLCanvasElement, nextTop: HTMLCanvasElement) {
+      coverPhoto = nextPlane;
+      topPhoto = nextTop;
+      coverSheet.reprint();
+      undersideSheet.reprint();
+    },
   };
 }

@@ -9,8 +9,8 @@ import type { Build } from "../../data/lego/kit.ts";
 import { createAssembly, cues } from "./assembly.ts";
 import { createPlayer } from "./player.ts";
 import { inventory, placeBuild } from "./build.ts";
-import { type createCarton, pack } from "./carton.ts";
-import { printBox, studio } from "./studio.ts";
+import { pack } from "./carton.ts";
+import { afterPaint, printBox, studio } from "./studio.ts";
 import { createBricks } from "./model.ts";
 import { samples } from "./samples.ts";
 
@@ -28,10 +28,7 @@ function sizeOf(brick: Brick) {
 
 // Produce the whole contact sheet in one render and reuse the same WebGL
 // context for the interactive view.
-function thumbnails(
-  view: ReturnType<typeof studio>,
-  canvas: HTMLCanvasElement,
-) {
+function thumbnails(view: ReturnType<typeof studio>) {
   const sheet = createBricks(samples, "close");
   const columns = 4;
   const rows = Math.ceil(samples.length / columns);
@@ -57,12 +54,12 @@ function thumbnails(
   }
   sheet.sync();
   view.scene.add(sheet.group);
-  view.draw(width * columns, height * rows, rows, false);
+  const photo = view.snapshot(width * columns, height * rows, rows, false);
   tiles.forEach((target, i) => {
     target
       .getContext("2d")
       ?.drawImage(
-        canvas,
+        photo,
         (i % columns) * width,
         Math.floor(i / columns) * height,
         width,
@@ -73,6 +70,7 @@ function thumbnails(
         height,
       );
   });
+  sheet.group.removeFromParent();
   sheet.dispose();
 }
 
@@ -143,7 +141,29 @@ function previewPlayer(
 
 function mount(canvas: HTMLCanvasElement) {
   const view = studio(canvas);
-  thumbnails(view, canvas);
+  let catalogReady = false;
+  function ensureCatalog() {
+    if (catalogReady) return;
+    catalogReady = true;
+    // Keep the first catalogue paint off the GPU readback path.
+    void afterPaint()
+      .then(() => {
+        if (events.signal.aborted) return;
+        const hidden = [parts.group, carton?.group, assembly?.group].flatMap(
+          (object) => (object ? [object] : []),
+        );
+        const visibility = hidden.map((object) => object.visible);
+        for (const object of hidden) object.visible = false;
+        thumbnails(view);
+        hidden.forEach((object, index) => {
+          object.visible = visibility[index] ?? false;
+        });
+        draw();
+      })
+      .catch((error: unknown) => {
+        console.warn("Could not print the catalogue", error);
+      });
+  }
   const modes = document.querySelectorAll<HTMLButtonElement>("[data-mode]");
   const angles = document.querySelectorAll<HTMLButtonElement>("[data-angle]");
   const sides = document.querySelectorAll<HTMLButtonElement>("[data-side]");
@@ -168,7 +188,7 @@ function mount(canvas: HTMLCanvasElement) {
   let frameBuild: ReturnType<typeof placeBuild> | undefined;
   let parts = createBricks([brick], "close");
   let subject = parts.group;
-  let carton: ReturnType<typeof createCarton> | undefined;
+  let carton: ReturnType<typeof printBox> | undefined;
   let progress = 0;
   let frame = 0;
   let elapsed = 0;
@@ -177,8 +197,11 @@ function mount(canvas: HTMLCanvasElement) {
 
   function draw() {
     const set = mode === "set";
-    const ratio =
-      set || player.playing ? Math.min(1.5, window.devicePixelRatio) : 2;
+    const ratio = view.software
+      ? 1
+      : set || player.playing
+        ? Math.min(1.5, window.devicePixelRatio)
+        : 2;
     const width = Math.round(canvas.clientWidth * ratio);
     const height = Math.round(canvas.clientHeight * ratio);
     if (!width || !height) return;
@@ -292,14 +315,14 @@ function mount(canvas: HTMLCanvasElement) {
     parts.group.scale.setScalar(1);
     subject = parts.group;
     if (mode === "story") {
-      carton ??= printBox(view, canvas, parts);
+      carton ??= printBox(view, parts);
       const story = createAssembly(parts, carton);
       assembly = story;
       subject = story.group;
       view.scene.add(subject);
       frameBuild = () => story.seek(player.time);
     } else if (mode === "box") {
-      carton ??= printBox(view, canvas, parts);
+      carton ??= printBox(view, parts);
       pack(parts);
       carton.body.add(parts.group);
       subject = carton.group;
@@ -320,6 +343,26 @@ function mount(canvas: HTMLCanvasElement) {
       draw();
     } else if (frameBuild) angle(0);
     else orient();
+    finishPrint();
+  }
+
+  function finishPrint() {
+    if (!carton) return;
+    if (carton.ready) {
+      canvas.dataset.printed = "true";
+      return;
+    }
+    const pending = carton;
+    void afterPaint()
+      .then(() => {
+        if (events.signal.aborted || pending.ready) return;
+        pending.photograph();
+        draw();
+        canvas.dataset.printed = "true";
+      })
+      .catch((error: unknown) => {
+        console.warn("Could not print the carton", error);
+      });
   }
 
   function display() {
@@ -365,6 +408,7 @@ function mount(canvas: HTMLCanvasElement) {
         " × " +
         String(brick.length);
     }
+    if (mode === "one") ensureCatalog();
     for (const button of modes)
       button.ariaPressed = String(button.dataset.mode === mode);
     for (const swatch of swatches)

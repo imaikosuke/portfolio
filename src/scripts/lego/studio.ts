@@ -17,12 +17,51 @@ const {
   Scene,
   Vector2,
   WebGLRenderer,
+  WebGLRenderTarget,
 } = await import("three");
 const { RoomEnvironment } =
   await import("three/addons/environments/RoomEnvironment.js");
 
+function rendererLabel(gl: WebGLRenderingContext | WebGL2RenderingContext) {
+  const debug = gl.getExtension("WEBGL_debug_renderer_info");
+  const label: unknown = debug
+    ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)
+    : gl.getParameter(gl.RENDERER);
+  return typeof label === "string" ? label : "";
+}
+
+function softwarePath() {
+  const probe = document.createElement("canvas");
+  const gl = probe.getContext("webgl2") ?? probe.getContext("webgl");
+  if (!gl) return false;
+  const software =
+    /swiftshader|llvmpipe|softpipe|software|microsoft basic render/i.test(
+      rendererLabel(gl),
+    );
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return software;
+}
+
+export function afterPaint() {
+  return new Promise<void>((resolve) => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => {
+      channel.port1.close();
+      resolve();
+    };
+    channel.port2.postMessage(null);
+  });
+}
+
 export function studio(canvas: HTMLCanvasElement) {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
+  // SwiftShader and similar software paths stall for seconds on large
+  // multisampled buffers and GPU readbacks.
+  const software = softwarePath();
+  const renderer = new WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: !software,
+  });
   renderer.toneMapping = NeutralToneMapping;
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 300);
   camera.position.z = 150;
@@ -41,7 +80,7 @@ export function studio(canvas: HTMLCanvasElement) {
   key.shadow.camera.far = 28;
   key.shadow.camera.updateProjectionMatrix();
   key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.mapSize.set(software ? 512 : 1024, software ? 512 : 1024);
   key.shadow.normalBias = 0.003;
   key.shadow.bias = -0.00012;
   key.shadow.radius = 2.5;
@@ -63,17 +102,62 @@ export function studio(canvas: HTMLCanvasElement) {
     fill,
   );
 
-  function draw(width: number, height: number, span: number, shadows: boolean) {
-    if (width <= 0 || height <= 0) return;
-    if (canvas.width !== width || canvas.height !== height)
-      renderer.setSize(width, height, false);
+  function frame(
+    width: number,
+    height: number,
+    span: number,
+    shadows: boolean,
+  ) {
     camera.top = span / 2;
     camera.bottom = -camera.top;
     camera.right = (camera.top * width) / height;
     camera.left = -camera.right;
     camera.updateProjectionMatrix();
-    renderer.shadowMap.enabled = shadows;
+    // Software rasterizers spend most of a frame on the shadow map. Keep
+    // shadows for the printed photographs, and skip them while drawing.
+    renderer.shadowMap.enabled = shadows && !software;
+  }
+
+  function draw(width: number, height: number, span: number, shadows: boolean) {
+    if (width <= 0 || height <= 0) return;
+    if (canvas.width !== width || canvas.height !== height)
+      renderer.setSize(width, height, false);
+    frame(width, height, span, shadows);
     renderer.render(scene, camera);
+  }
+
+  // Copy through a render target so software GL does not stall on the
+  // multisampled canvas, and so the visible drawing buffer stays put.
+  function snapshot(
+    width: number,
+    height: number,
+    span: number,
+    shadows: boolean,
+  ) {
+    if (width <= 0 || height <= 0)
+      throw new Error("Cannot capture an empty brick view");
+    const target = new WebGLRenderTarget(width, height);
+    const pixels = new Uint8Array(width * height * 4);
+    frame(width, height, span, shadows);
+    renderer.setRenderTarget(target);
+    renderer.render(scene, camera);
+    renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
+    renderer.setRenderTarget(null);
+    target.dispose();
+
+    const photo = document.createElement("canvas");
+    photo.width = width;
+    photo.height = height;
+    const context = photo.getContext("2d");
+    if (!context) throw new Error("Cannot render the cover model");
+    const image = context.createImageData(width, height);
+    const stride = width * 4;
+    for (let y = 0; y < height; y++) {
+      const source = (height - 1 - y) * stride;
+      image.data.set(pixels.subarray(source, source + stride), y * stride);
+    }
+    context.putImageData(image, 0, 0);
+    return photo;
   }
 
   function drawFramed(
@@ -113,33 +197,113 @@ export function studio(canvas: HTMLCanvasElement) {
     key.shadow.dispose();
     renderer.dispose();
   }
-  return { scene, draw, drawFramed, hit, dispose };
+  return { scene, draw, drawFramed, snapshot, hit, dispose, software };
+}
+
+let photos:
+  | {
+      plane: HTMLCanvasElement;
+      top: HTMLCanvasElement;
+      cover: number;
+      back: number;
+    }
+  | undefined;
+
+function blankPhoto() {
+  const photo = document.createElement("canvas");
+  photo.width = 2;
+  photo.height = 2;
+  return photo;
+}
+
+function remember(parts: ReturnType<typeof createBricks>) {
+  return {
+    position: parts.group.position.clone(),
+    quaternion: parts.group.quaternion.clone(),
+    scale: parts.group.scale.clone(),
+    pieces: parts.pieces.map((piece) => ({
+      position: piece.position.clone(),
+      quaternion: piece.quaternion.clone(),
+      scale: piece.scale.clone(),
+    })),
+  };
+}
+
+function restore(
+  parts: ReturnType<typeof createBricks>,
+  pose: ReturnType<typeof remember>,
+) {
+  parts.group.position.copy(pose.position);
+  parts.group.quaternion.copy(pose.quaternion);
+  parts.group.scale.copy(pose.scale);
+  for (const [index, piece] of parts.pieces.entries()) {
+    const saved = pose.pieces[index];
+    if (!saved) continue;
+    piece.position.copy(saved.position);
+    piece.quaternion.copy(saved.quaternion);
+    piece.scale.copy(saved.scale);
+  }
+  parts.sync();
 }
 
 export function printBox(
   view: ReturnType<typeof studio>,
-  canvas: HTMLCanvasElement,
   parts: ReturnType<typeof createBricks>,
 ) {
-  const frame = placeBuild(parts, "plane");
-  function capture(pitch: number, yaw: number, width: number) {
-    parts.group.rotation.set(pitch, yaw, 0);
-    const size = frame();
-    const height = Math.ceil((width * size.y) / size.x);
-    view.draw(width, height, size.y * 1.012, true);
-    const photo = document.createElement("canvas");
-    photo.width = width;
-    photo.height = height;
-    const context = photo.getContext("2d");
-    if (!context) throw new Error("Cannot render the cover model");
-    context.drawImage(canvas, 0, 0);
-    return photo;
-  }
-  return createCarton(
-    cartonPrint(
-      capture(0.56, -0.8, 1536),
-      capture(Math.PI / 2, 0, 1024),
-      parts.pieces.length,
-    ),
+  const cover = view.software ? 512 : 1536;
+  const back = view.software ? 384 : 1024;
+  const cached =
+    photos !== undefined && photos.cover === cover && photos.back === back;
+  const printed = cartonPrint(
+    photos && cached ? photos.plane : blankPhoto(),
+    photos && cached ? photos.top : blankPhoto(),
+    parts.pieces.length,
   );
+  const carton = createCarton(printed.art);
+  let ready = cached;
+
+  function photograph() {
+    if (ready) return;
+    const pose = remember(parts);
+    const parent = parts.group.parent;
+    const partsVisible = parts.group.visible;
+    const cartonVisible = carton.group.visible;
+    // The packed story keeps the bricks hidden inside the box. Photograph
+    // only the assembled plane, then put the live scene back.
+    carton.group.visible = false;
+    parts.group.visible = true;
+    view.scene.add(parts.group);
+    const frame = placeBuild(parts, "plane");
+    function capture(pitch: number, yaw: number, width: number) {
+      parts.group.rotation.set(pitch, yaw, 0);
+      const size = frame();
+      const height = Math.ceil((width * size.y) / size.x);
+      return view.snapshot(width, height, size.y * 1.012, true);
+    }
+    photos = {
+      plane: capture(0.56, -0.8, cover),
+      top: capture(Math.PI / 2, 0, back),
+      cover,
+      back,
+    };
+    printed.refresh(photos.plane, photos.top);
+    if (parent) parent.add(parts.group);
+    else parts.group.removeFromParent();
+    parts.group.visible = partsVisible;
+    carton.group.visible = cartonVisible;
+    restore(parts, pose);
+    ready = true;
+  }
+
+  return {
+    group: carton.group,
+    body: carton.body,
+    fold: carton.fold,
+    frame: carton.frame,
+    dispose: carton.dispose,
+    photograph,
+    get ready() {
+      return ready;
+    },
+  };
 }

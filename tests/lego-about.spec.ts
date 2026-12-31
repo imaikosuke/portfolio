@@ -56,6 +56,7 @@ test("clicking the model toggles playback and replays from the original box afte
   const canvas = story.locator("canvas");
   const chapter = story.locator("[data-chapter]");
   await expect(story).not.toHaveAttribute("inert");
+  await expect(canvas).toHaveAttribute("data-printed", "true");
   await freeze(page);
   // Keep the keyboard focus outline out of comparisons with pointer gestures.
   const image = async () => {

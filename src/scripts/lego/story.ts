@@ -3,7 +3,11 @@ import { inventory } from "./build.ts";
 import { bindStoryInput } from "./gestures.ts";
 import { createBricks } from "./model.ts";
 import { createPlayer } from "./player.ts";
-import { printBox, studio } from "./studio.ts";
+import { afterPaint, printBox, studio } from "./studio.ts";
+
+function isAborted(signal: AbortSignal) {
+  return signal.aborted;
+}
 
 export async function mountLego(root: HTMLElement, signal: AbortSignal) {
   const canvas = root.querySelector("canvas");
@@ -15,7 +19,7 @@ export async function mountLego(root: HTMLElement, signal: AbortSignal) {
   const parts = createBricks(inventory, "set");
   signal.addEventListener("abort", parts.dispose);
   view.scene.add(parts.group);
-  const carton = printBox(view, canvas, parts);
+  const carton = printBox(view, parts);
   signal.addEventListener("abort", carton.dispose);
   const story = createAssembly(parts, carton);
   signal.addEventListener("abort", story.dispose);
@@ -31,7 +35,11 @@ export async function mountLego(root: HTMLElement, signal: AbortSignal) {
         : "再生";
     const label = "レゴのアニメーションを" + action;
     if (canvas.ariaLabel !== label) canvas.ariaLabel = label;
-    const ratio = player.playing ? Math.min(window.devicePixelRatio, 1.5) : 2;
+    const ratio = view.software
+      ? 1
+      : player.playing
+        ? Math.min(window.devicePixelRatio, 1.5)
+        : 2;
     const width = Math.round(canvas.clientWidth * ratio);
     const height = Math.round(canvas.clientHeight * ratio);
     if (width && height)
@@ -77,4 +85,13 @@ export async function mountLego(root: HTMLElement, signal: AbortSignal) {
   }
   root.inert = false;
   player.start();
+  // Photograph the plane after the box is on screen. Software GL can spend
+  // seconds on that readback, and the story should already be interactive.
+  if (!carton.ready) {
+    await afterPaint();
+    if (isAborted(signal)) return;
+    carton.photograph();
+    draw();
+  }
+  canvas.dataset.printed = "true";
 }

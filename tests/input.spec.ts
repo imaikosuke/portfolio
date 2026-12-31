@@ -146,6 +146,7 @@ test.describe("touch", () => {
     const story = page.locator("#lego-story");
     await expect(story).not.toHaveAttribute("inert");
     const canvas = story.locator("canvas");
+    await expect(canvas).toHaveAttribute("data-printed", "true");
     const bounds = await canvas.boundingBox();
     if (!bounds) throw new Error("Missing story");
     const before = await canvas.screenshot();
