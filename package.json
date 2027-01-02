@@ -35,7 +35,7 @@
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "@types/three": "^0.188.0",
-    "@typescript-eslint/types": "8.77.0",
+    "@typescript-eslint/types": "8.79.0",
     "astro-eslint-parser": "3.2.0",
     "cf": "1.4.0",
     "eslint": "^10.17.0",
